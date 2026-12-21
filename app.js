@@ -81,10 +81,7 @@ function uniqueUserId(existingList) {
   while (used.has(id)) id = genCode5();
   return id;
 }
-
-function buildWhatsappUrl(phone, msg) {
-  const digits = String(phone || "").replace(/\D/g, "").slice(-10);
-  return `https://wa.me/91${digits}?text=${encodeURIComponent(msg)}`;
+?text=${encodeURIComponent(msg)}`;
 }
 
 function loadLocal(key) {
@@ -242,9 +239,7 @@ document.getElementById("studentRegisterForm").addEventListener("submit", async 
 
   document.getElementById("stuOutId").textContent = userId;
   document.getElementById("stuOutPass").textContent = password;
-  const waText = `SIDHI Student Login\nName: ${name}\nClass: ${studentClass}\nSchool: ${school}\nUser ID: ${userId}\nPassword: ${password}\nPortal: ${window.location.href}`;
-  document.getElementById("stuWhatsappBtn").href = buildWhatsappUrl(phone, waText);
-  document.getElementById("stuCredCard").classList.remove("hidden");
+document.getElementById("stuCredCard").classList.remove("hidden");
 
   showBanner(msgEl, `Registered! Your User ID is ${userId} and Password is ${password}.`, "success");
   document.getElementById("studentRegisterForm").reset();
@@ -334,9 +329,7 @@ document.getElementById("teacherRegisterForm").addEventListener("submit", async 
 
   document.getElementById("tchOutId").textContent = userId;
   document.getElementById("tchOutPass").textContent = password;
-  const waText = `SIDHI Teacher Login\nName: ${name}\nSchool: ${school}\nCluster: ${cluster}\nDistrict: ${district}\nUser ID: ${userId}\nPassword: ${password}\nPortal: ${window.location.href}`;
-  document.getElementById("tchWhatsappBtn").href = buildWhatsappUrl(phone, waText);
-  document.getElementById("tchCredCard").classList.remove("hidden");
+document.getElementById("tchCredCard").classList.remove("hidden");
 
   showBanner(msgEl, `Teacher Registered! User ID: ${userId} | Password: ${password}`, "success");
   document.getElementById("teacherRegisterForm").reset();
@@ -441,9 +434,7 @@ document.getElementById("tchAddStuForm").addEventListener("submit", async (e) =>
 
   document.getElementById("tchNewOutId").textContent = userId;
   document.getElementById("tchNewOutPass").textContent = password;
-  const waText = `Hello ${name}, your ${studentClass} login details for ${currentTeacher.school}:\nUser ID: ${userId}\nPassword: ${password}\nOpen Portal: ${window.location.href}`;
-  document.getElementById("tchNewWhatsappBtn").href = buildWhatsappUrl(phone, waText);
-  document.getElementById("tchAddStuCred").classList.remove("hidden");
+document.getElementById("tchAddStuCred").classList.remove("hidden");
 
   showBanner(msgEl, `Added ${name} (${studentClass}) with ID ${userId}.`, "success");
   document.getElementById("tchAddStuForm").reset();
@@ -469,13 +460,12 @@ function renderTeacherStudents() {
 
   const tbody = document.getElementById("tchStuBody");
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">No students found for your school.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">No students found for your school.</td></tr>';
     return;
   }
 
   tbody.innerHTML = list.map((s, i) => {
-    const waText = `Hello ${s.name}, your ${s.studentClass} login:\nUser ID: ${s.userId}\nPassword: ${s.password}\nPortal: ${window.location.href}`;
-    const safeId = escapeHtml(s.userId).replace(/'/g, "\\'");
+const safeId = escapeHtml(s.userId).replace(/'/g, "\\'");
     const safeName = escapeHtml(s.name).replace(/'/g, "\\'");
     return `
       <tr>
@@ -485,8 +475,7 @@ function renderTeacherStudents() {
         <td class="mono">${escapeHtml(s.userId)}</td>
         <td class="mono">${escapeHtml(s.password)}</td>
         <td>${escapeHtml(s.phone)}</td>
-        <td><a class="btn-wa-sm" href="${buildWhatsappUrl(s.phone, waText)}" target="_blank" rel="noopener">WhatsApp</a></td>
-        <td><button type="button" class="btn-del-sm" onclick="deleteStudent('${safeId}', '${safeName}')">Delete</button></td>
+<td><button type="button" class="btn-del-sm" onclick="deleteStudent('${safeId}', '${safeName}')">Delete</button></td>
       </tr>`;
   }).join("");
 }

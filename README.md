@@ -1,4 +1,4 @@
-# SIDHI — Class 1–10 School Portal (v4 — Delete & Manual 5-Char ID Edition)
+# SIDHI — Class 1–10 School Portal (v6 — WhatsApp Sharing Removed After Registration)
 
 ## What Was Added in v4
 - **Teacher Panel:**
@@ -20,3 +20,6 @@
 3. Click **Deploy -> Manage deployments -> Edit (pencil) -> Version: New version -> Deploy** (keep **Execute as: Me**, **Who has access: Anyone**).
 4. Upload `index.html`, `styles.css`, and `app.js` to your GitHub repository **root** (replace old files).
 5. Hard-refresh your live site (`Ctrl+F5`) or open in Incognito.
+
+## v6 Update
+- Removed all WhatsApp sharing buttons after registration (Student, Teacher, and Teacher Add Student) and removed the WhatsApp Share column from the Teacher student table.

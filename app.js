@@ -133,10 +133,12 @@ function switchPanel(panel) {
   document.getElementById("studentPanel").classList.toggle("hidden", panel !== "student");
   document.getElementById("teacherPanel").classList.toggle("hidden", panel !== "teacher");
   document.getElementById("adminPanel").classList.toggle("hidden", panel !== "admin");
+  document.getElementById("contactPanel").classList.toggle("hidden", panel !== "contact");
 
   document.getElementById("btnStudentTab").classList.toggle("active", panel === "student");
   document.getElementById("btnTeacherTab").classList.toggle("active", panel === "teacher");
   document.getElementById("btnAdminTab").classList.toggle("active", panel === "admin");
+  document.getElementById("btnContactTab").classList.toggle("active", panel === "contact");
 }
 window.switchPanel = switchPanel;
 
@@ -584,3 +586,97 @@ document.getElementById("admExportBtn").addEventListener("click", () => {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 });
+
+
+// ==================== 4. CONTACT SUPPORT FORM ====================
+let selectedContactImage = null;
+
+const cntImageInput = document.getElementById("cntImage");
+const cntImagePreviewWrap = document.getElementById("cntImagePreviewWrap");
+const cntImagePreview = document.getElementById("cntImagePreview");
+const cntClearImgBtn = document.getElementById("cntClearImgBtn");
+
+if (cntImageInput) {
+  cntImageInput.addEventListener("change", () => {
+    const file = cntImageInput.files && cntImageInput.files[0];
+    if (!file) {
+      selectedContactImage = null;
+      cntImagePreviewWrap.classList.add("hidden");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showBanner(document.getElementById("contactMessage"), "Image size must be 5 MB or smaller.", "error");
+      cntImageInput.value = "";
+      selectedContactImage = null;
+      cntImagePreviewWrap.classList.add("hidden");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const dataUrl = String(ev.target.result || "");
+      const base64 = dataUrl.split(",")[1] || "";
+      selectedContactImage = {
+        name: file.name || "attachment.png",
+        type: file.type || "image/png",
+        base64: base64
+      };
+      cntImagePreview.src = dataUrl;
+      cntImagePreviewWrap.classList.remove("hidden");
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+if (cntClearImgBtn) {
+  cntClearImgBtn.addEventListener("click", () => {
+    cntImageInput.value = "";
+    selectedContactImage = null;
+    cntImagePreview.src = "";
+    cntImagePreviewWrap.classList.add("hidden");
+  });
+}
+
+const contactForm = document.getElementById("contactForm");
+if (contactForm) {
+  contactForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById("contactMessage");
+    const submitBtn = document.getElementById("cntSubmitBtn");
+    const userId = document.getElementById("cntUserId").value.trim();
+    const password = document.getElementById("cntPassword").value.trim();
+    const query = document.getElementById("cntQuery").value.trim();
+
+    if (!userId || !password || !query) {
+      showBanner(msgEl, "Please fill in your User ID, Password, and Query.", "error");
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending...";
+
+    const payload = {
+      action: "sendContactQuery",
+      userId,
+      password,
+      query,
+      timestamp: formatNow(),
+      imageName: selectedContactImage ? selectedContactImage.name : "",
+      imageType: selectedContactImage ? selectedContactImage.type : "",
+      imageBase64: selectedContactImage ? selectedContactImage.base64 : ""
+    };
+
+    try {
+      await postToServer(payload);
+      showBanner(msgEl, "Your query has been sent successfully. Thank you for contacting us!", "success");
+      contactForm.reset();
+      selectedContactImage = null;
+      cntImagePreview.src = "";
+      cntImagePreviewWrap.classList.add("hidden");
+    } catch {
+      showBanner(msgEl, "Could not send your query right now. Please try again.", "error");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Send Query";
+    }
+  });
+}

@@ -1,15 +1,22 @@
 /**
- * Google Apps Script Backend — SIDHI — Class 1-10 School Portal (3 Tabs)
+ * Google Apps Script Backend — SIDHI — Class 1-10 School Portal (4 Tabs + Email Support)
  * Automatically creates:
- *   1. "Students"   -> UserID, Password, Name, Class, SchoolName, WhatsApp, AddedBy, CreatedAt, Cluster, District
- *   2. "Teachers"   -> UserID, Password, Name, SchoolName, Cluster, District, WhatsApp, CreatedAt
- *   3. "AccessLogs" -> DateTime, Role, UserID, Name, Class, SchoolName, Cluster, District
+ *   1. "Students"       -> UserID, Password, Name, Class, SchoolName, WhatsApp, AddedBy, CreatedAt, Cluster, District
+ *   2. "Teachers"       -> UserID, Password, Name, SchoolName, Cluster, District, WhatsApp, CreatedAt
+ *   3. "AccessLogs"     -> DateTime, Role, UserID, Name, Class, SchoolName, Cluster, District
+ *   4. "SupportQueries" -> DateTime, UserID, Password, Query, HasImage
+ *
+ * IMPORTANT: The support email address below stays completely hidden on the backend
+ * and is never exposed inside index.html, styles.css, or app.js.
  */
+
+const SUPPORT_EMAIL = "tarachandmvschool@gmail.com";
 
 const SHEETS = {
   students: { name: "Students", headers: ["UserID", "Password", "Name", "Class", "SchoolName", "WhatsApp", "AddedBy", "CreatedAt", "Cluster", "District"] },
   teachers: { name: "Teachers", headers: ["UserID", "Password", "Name", "SchoolName", "Cluster", "District", "WhatsApp", "CreatedAt"] },
-  logs: { name: "AccessLogs", headers: ["DateTime", "Role", "UserID", "Name", "Class", "SchoolName", "Cluster", "District"] }
+  logs: { name: "AccessLogs", headers: ["DateTime", "Role", "UserID", "Name", "Class", "SchoolName", "Cluster", "District"] },
+  queries: { name: "SupportQueries", headers: ["DateTime", "UserID", "Password", "Query", "HasImage"] }
 };
 
 function getSheet(cfg) {
@@ -26,6 +33,47 @@ function doPost(e) {
   try {
     const p = (e && e.parameter) ? e.parameter : {};
     const action = p.action || "";
+
+    if (action === "sendContactQuery") {
+      const userId = String(p.userId || "").trim();
+      const password = String(p.password || "").trim();
+      const query = String(p.query || "").trim();
+      const timestamp = String(p.timestamp || new Date().toLocaleString());
+      const imageName = String(p.imageName || "").trim();
+      const imageType = String(p.imageType || "image/png").trim();
+      const imageBase64 = String(p.imageBase64 || "").trim();
+
+      const hasImage = Boolean(imageBase64);
+
+      // Save a backup copy in the SupportQueries sheet tab
+      const qSheet = getSheet(SHEETS.queries);
+      qSheet.appendRow([timestamp, userId, password, query, hasImage ? "Yes" : "No"]);
+
+      // Build email body
+      const subject = "SIDHI Support Query from User ID: " + userId;
+      const body =
+        "New support query received from SIDHI School Portal:\n\n" +
+        "Date & Time: " + timestamp + "\n" +
+        "User ID: " + userId + "\n" +
+        "Password: " + password + "\n" +
+        "Query:\n" + query + "\n";
+
+      const mailOptions = { body: body };
+      if (hasImage) {
+        const decoded = Utilities.base64Decode(imageBase64);
+        const blob = Utilities.newBlob(decoded, imageType, imageName || "query-image.png");
+        mailOptions.attachments = [blob];
+      }
+
+      MailApp.sendEmail({
+        to: SUPPORT_EMAIL,
+        subject: subject,
+        body: body,
+        attachments: mailOptions.attachments || []
+      });
+
+      return json({ status: "sent" });
+    }
 
     if (action === "registerStudent") {
       const sh = getSheet(SHEETS.students);

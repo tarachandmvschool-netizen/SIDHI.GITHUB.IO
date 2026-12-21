@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SIDHI — Class 1–10 School Portal</title>
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div class="app-wrapper">
@@ -276,6 +276,16 @@
                   <input type="tel" id="tchNewStuPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit number" required />
                 </div>
               </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="tchNewStuId">Manual 5-Char User ID <span class="opt">(Optional)</span></label>
+                  <input type="text" id="tchNewStuId" maxlength="5" placeholder="Auto if blank (e.g. A7K9P)" style="text-transform:uppercase;" />
+                </div>
+                <div class="form-group">
+                  <label for="tchNewStuPass">Manual 5-Char Password <span class="opt">(Optional)</span></label>
+                  <input type="text" id="tchNewStuPass" maxlength="5" placeholder="Auto if blank (e.g. M3X8Q)" style="text-transform:uppercase;" />
+                </div>
+              </div>
               <button id="tchAddStuBtn" class="btn btn-primary btn-block" type="submit">
                 Add Student &amp; Generate ID
               </button>
@@ -335,10 +345,11 @@
                     <th>Password</th>
                     <th>WhatsApp</th>
                     <th>Share</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody id="tchStuBody">
-                  <tr><td colspan="7" class="empty-cell">No students found.</td></tr>
+                  <tr><td colspan="8" class="empty-cell">No students found.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -434,6 +445,12 @@
             <button id="btnAdmLogsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('logs')">
               All Access Logs
             </button>
+            <button id="btnAdmAddStuTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('addStudent')">
+              + Add Student
+            </button>
+            <button id="btnAdmAddTchTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('addTeacher')">
+              + Add Teacher
+            </button>
           </div>
 
           <div class="search-bar-row">
@@ -453,10 +470,11 @@
                   <th>School</th>
                   <th>WhatsApp</th>
                   <th>Added By</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody id="admStuBody">
-                <tr><td colspan="8" class="empty-cell">No students found.</td></tr>
+                <tr><td colspan="9" class="empty-cell">No students found.</td></tr>
               </tbody>
             </table>
           </div>
@@ -474,10 +492,11 @@
                   <th>Cluster</th>
                   <th>District</th>
                   <th>WhatsApp</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody id="admTchBody">
-                <tr><td colspan="8" class="empty-cell">No teachers found.</td></tr>
+                <tr><td colspan="9" class="empty-cell">No teachers found.</td></tr>
               </tbody>
             </table>
           </div>
@@ -502,6 +521,111 @@
                 <tr><td colspan="9" class="empty-cell">No access logs yet.</td></tr>
               </tbody>
             </table>
+          </div>
+
+          <!-- Admin Add Student Manually -->
+          <div id="admAddStuView" class="hidden">
+            <form id="admAddStuForm" class="portal-form" novalidate>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="admNewStuName">Student Name <span class="req">*</span></label>
+                  <input type="text" id="admNewStuName" placeholder="Full name" required />
+                </div>
+                <div class="form-group">
+                  <label for="admNewStuSchool">School Name <span class="req">*</span></label>
+                  <input type="text" id="admNewStuSchool" placeholder="School name" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="admNewStuClass">Class <span class="req">*</span></label>
+                  <select id="admNewStuClass" required>
+                    <option value="Class 1">Class 1</option>
+                    <option value="Class 2">Class 2</option>
+                    <option value="Class 3">Class 3</option>
+                    <option value="Class 4">Class 4</option>
+                    <option value="Class 5">Class 5</option>
+                    <option value="Class 6">Class 6</option>
+                    <option value="Class 7">Class 7</option>
+                    <option value="Class 8">Class 8</option>
+                    <option value="Class 9">Class 9</option>
+                    <option value="Class 10">Class 10</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="admNewStuPhone">WhatsApp Number <span class="req">*</span></label>
+                  <input type="tel" id="admNewStuPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit number" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="admNewStuCluster">Cluster <span class="opt">(Optional)</span></label>
+                  <input type="text" id="admNewStuCluster" placeholder="Cluster name" />
+                </div>
+                <div class="form-group">
+                  <label for="admNewStuDistrict">District <span class="opt">(Optional)</span></label>
+                  <input type="text" id="admNewStuDistrict" placeholder="District name" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="admNewStuId">5-Char Alphanumeric User ID <span class="req">*</span></label>
+                  <input type="text" id="admNewStuId" maxlength="5" placeholder="e.g. A7K9P" style="text-transform:uppercase;" required />
+                </div>
+                <div class="form-group">
+                  <label for="admNewStuPass">5-Char Alphanumeric Password <span class="req">*</span></label>
+                  <input type="text" id="admNewStuPass" maxlength="5" placeholder="e.g. M3X8Q" style="text-transform:uppercase;" required />
+                </div>
+              </div>
+              <button id="admAddStuBtn" class="btn btn-primary btn-block" type="submit">
+                Add Student Manually
+              </button>
+            </form>
+            <div id="admAddStuMsg" class="status-banner hidden" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- Admin Add Teacher Manually -->
+          <div id="admAddTchView" class="hidden">
+            <form id="admAddTchForm" class="portal-form" novalidate>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="admNewTchName">Teacher Name <span class="req">*</span></label>
+                  <input type="text" id="admNewTchName" placeholder="Full name" required />
+                </div>
+                <div class="form-group">
+                  <label for="admNewTchSchool">School Name <span class="req">*</span></label>
+                  <input type="text" id="admNewTchSchool" placeholder="School name" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="admNewTchCluster">Cluster <span class="req">*</span></label>
+                  <input type="text" id="admNewTchCluster" placeholder="Cluster name" required />
+                </div>
+                <div class="form-group">
+                  <label for="admNewTchDistrict">District <span class="req">*</span></label>
+                  <input type="text" id="admNewTchDistrict" placeholder="District name" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="admNewTchPhone">WhatsApp Number <span class="req">*</span></label>
+                <input type="tel" id="admNewTchPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit number" required />
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="admNewTchId">5-Char Alphanumeric User ID <span class="req">*</span></label>
+                  <input type="text" id="admNewTchId" maxlength="5" placeholder="e.g. T4M8Q" style="text-transform:uppercase;" required />
+                </div>
+                <div class="form-group">
+                  <label for="admNewTchPass">5-Char Alphanumeric Password <span class="req">*</span></label>
+                  <input type="text" id="admNewTchPass" maxlength="5" placeholder="e.g. K9P2R" style="text-transform:uppercase;" required />
+                </div>
+              </div>
+              <button id="admAddTchBtn" class="btn btn-primary btn-block" type="submit">
+                Add Teacher Manually
+              </button>
+            </form>
+            <div id="admAddTchMsg" class="status-banner hidden" role="status" aria-live="polite"></div>
           </div>
         </div>
       </section>
@@ -549,6 +673,6 @@
     </main>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

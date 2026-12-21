@@ -124,6 +124,34 @@ function doPost(e) {
       return json({ status: "logged" });
     }
 
+    if (action === "deleteStudent") {
+      const uid = String(p.userId || "").trim().toUpperCase();
+      if (uid) {
+        const sh = getSheet(SHEETS.students);
+        const vals = sh.getDataRange().getValues();
+        for (let i = vals.length - 1; i >= 1; i--) {
+          if (String(vals[i][0] || "").trim().toUpperCase() === uid) {
+            sh.deleteRow(i + 1);
+          }
+        }
+      }
+      return json({ status: "deleted" });
+    }
+
+    if (action === "deleteTeacher") {
+      const uid = String(p.userId || "").trim().toUpperCase();
+      if (uid) {
+        const sh = getSheet(SHEETS.teachers);
+        const vals = sh.getDataRange().getValues();
+        for (let i = vals.length - 1; i >= 1; i--) {
+          if (String(vals[i][0] || "").trim().toUpperCase() === uid) {
+            sh.deleteRow(i + 1);
+          }
+        }
+      }
+      return json({ status: "deleted" });
+    }
+
     return json({ status: "unknown_action" });
   } catch (err) {
     return json({ status: "error", message: err.toString() });

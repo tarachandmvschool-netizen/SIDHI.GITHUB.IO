@@ -62,6 +62,10 @@ function formatNow() {
   });
 }
 
+function isValidCode5(val) {
+  return /^[A-Z0-9]{5}$/.test(String(val || "").trim().toUpperCase());
+}
+
 function genCode5() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let out = "";
@@ -179,10 +183,19 @@ function switchAdminTab(tab) {
   document.getElementById("admStuView").classList.toggle("hidden", tab !== "students");
   document.getElementById("admTchView").classList.toggle("hidden", tab !== "teachers");
   document.getElementById("admLogsView").classList.toggle("hidden", tab !== "logs");
+  document.getElementById("admAddStuView").classList.toggle("hidden", tab !== "addStudent");
+  document.getElementById("admAddTchView").classList.toggle("hidden", tab !== "addTeacher");
+
   document.getElementById("btnAdmStuTab").classList.toggle("active", tab === "students");
   document.getElementById("btnAdmTchTab").classList.toggle("active", tab === "teachers");
   document.getElementById("btnAdmLogsTab").classList.toggle("active", tab === "logs");
-  renderAdmin();
+  document.getElementById("btnAdmAddStuTab").classList.toggle("active", tab === "addStudent");
+  document.getElementById("btnAdmAddTchTab").classList.toggle("active", tab === "addTeacher");
+
+  const searchBar = document.getElementById("admSearchInput").parentElement;
+  if (searchBar) searchBar.classList.toggle("hidden", tab === "addStudent" || tab === "addTeacher");
+
+  if (tab === "students" || tab === "teachers" || tab === "logs") renderAdmin();
 }
 window.switchAdminTab = switchAdminTab;
 
@@ -200,9 +213,25 @@ document.getElementById("studentRegisterForm").addEventListener("submit", async 
     return;
   }
 
+  const manualId = document.getElementById("tchNewStuId").value.trim().toUpperCase();
+  const manualPass = document.getElementById("tchNewStuPass").value.trim().toUpperCase();
+
+  if (manualId && !isValidCode5(manualId)) {
+    showBanner(msgEl, "Manual User ID must be exactly 5 alphanumeric characters (A-Z, 0-9).", "error");
+    return;
+  }
+  if (manualPass && !isValidCode5(manualPass)) {
+    showBanner(msgEl, "Manual Password must be exactly 5 alphanumeric characters (A-Z, 0-9).", "error");
+    return;
+  }
+
   await syncFromServer();
-  const userId = uniqueUserId([...allStudents, ...allTeachers]);
-  const password = genCode5();
+  if (manualId && [...allStudents, ...allTeachers].some(x => String(x.userId || "").toUpperCase() === manualId)) {
+    showBanner(msgEl, `User ID ${manualId} is already in use. Choose another 5-character ID.`, "error");
+    return;
+  }
+  const userId = manualId || uniqueUserId([...allStudents, ...allTeachers]);
+  const password = manualPass || genCode5();
   const createdAt = formatNow();
 
   const record = { userId, password, name, studentClass, school, phone, addedBy: "Self", createdAt };
@@ -276,9 +305,25 @@ document.getElementById("teacherRegisterForm").addEventListener("submit", async 
     return;
   }
 
+  const manualId = document.getElementById("tchNewStuId").value.trim().toUpperCase();
+  const manualPass = document.getElementById("tchNewStuPass").value.trim().toUpperCase();
+
+  if (manualId && !isValidCode5(manualId)) {
+    showBanner(msgEl, "Manual User ID must be exactly 5 alphanumeric characters (A-Z, 0-9).", "error");
+    return;
+  }
+  if (manualPass && !isValidCode5(manualPass)) {
+    showBanner(msgEl, "Manual Password must be exactly 5 alphanumeric characters (A-Z, 0-9).", "error");
+    return;
+  }
+
   await syncFromServer();
-  const userId = uniqueUserId([...allStudents, ...allTeachers]);
-  const password = genCode5();
+  if (manualId && [...allStudents, ...allTeachers].some(x => String(x.userId || "").toUpperCase() === manualId)) {
+    showBanner(msgEl, `User ID ${manualId} is already in use. Choose another 5-character ID.`, "error");
+    return;
+  }
+  const userId = manualId || uniqueUserId([...allStudents, ...allTeachers]);
+  const password = manualPass || genCode5();
   const createdAt = formatNow();
 
   const record = { userId, password, name, school, cluster, district, phone, createdAt };
@@ -361,9 +406,25 @@ document.getElementById("tchAddStuForm").addEventListener("submit", async (e) =>
     return;
   }
 
+  const manualId = document.getElementById("tchNewStuId").value.trim().toUpperCase();
+  const manualPass = document.getElementById("tchNewStuPass").value.trim().toUpperCase();
+
+  if (manualId && !isValidCode5(manualId)) {
+    showBanner(msgEl, "Manual User ID must be exactly 5 alphanumeric characters (A-Z, 0-9).", "error");
+    return;
+  }
+  if (manualPass && !isValidCode5(manualPass)) {
+    showBanner(msgEl, "Manual Password must be exactly 5 alphanumeric characters (A-Z, 0-9).", "error");
+    return;
+  }
+
   await syncFromServer();
-  const userId = uniqueUserId([...allStudents, ...allTeachers]);
-  const password = genCode5();
+  if (manualId && [...allStudents, ...allTeachers].some(x => String(x.userId || "").toUpperCase() === manualId)) {
+    showBanner(msgEl, `User ID ${manualId} is already in use. Choose another 5-character ID.`, "error");
+    return;
+  }
+  const userId = manualId || uniqueUserId([...allStudents, ...allTeachers]);
+  const password = manualPass || genCode5();
   const record = {
     userId, password, name, studentClass,
     school: currentTeacher.school,
@@ -408,12 +469,14 @@ function renderTeacherStudents() {
 
   const tbody = document.getElementById("tchStuBody");
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">No students found for your school.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">No students found for your school.</td></tr>';
     return;
   }
 
   tbody.innerHTML = list.map((s, i) => {
     const waText = `Hello ${s.name}, your ${s.studentClass} login:\nUser ID: ${s.userId}\nPassword: ${s.password}\nPortal: ${window.location.href}`;
+    const safeId = escapeHtml(s.userId).replace(/'/g, "\\'");
+    const safeName = escapeHtml(s.name).replace(/'/g, "\\'");
     return `
       <tr>
         <td>${i + 1}</td>
@@ -423,6 +486,7 @@ function renderTeacherStudents() {
         <td class="mono">${escapeHtml(s.password)}</td>
         <td>${escapeHtml(s.phone)}</td>
         <td><a class="btn-wa-sm" href="${buildWhatsappUrl(s.phone, waText)}" target="_blank" rel="noopener">WhatsApp</a></td>
+        <td><button type="button" class="btn-del-sm" onclick="deleteStudent('${safeId}', '${safeName}')">Delete</button></td>
       </tr>`;
   }).join("");
 }
@@ -523,7 +587,8 @@ function renderAdmin() {
         <td>${escapeHtml(s.school)}</td>
         <td>${escapeHtml(s.phone)}</td>
         <td>${escapeHtml(s.addedBy || "Self")}</td>
-      </tr>`).join("") : '<tr><td colspan="8" class="empty-cell">No students found.</td></tr>';
+        <td><button type="button" class="btn-del-sm" onclick="deleteStudent('${escapeHtml(s.userId).replace(/'/g, "\\'")}', '${escapeHtml(s.name).replace(/'/g, "\\'")}')">Delete</button></td>
+      </tr>`).join("") : '<tr><td colspan="9" class="empty-cell">No students found.</td></tr>';
   } else if (activeAdminTab === "teachers") {
     let list = allTeachers.slice();
     if (q) {
@@ -540,7 +605,8 @@ function renderAdmin() {
         <td>${escapeHtml(t.cluster)}</td>
         <td>${escapeHtml(t.district)}</td>
         <td>${escapeHtml(t.phone)}</td>
-      </tr>`).join("") : '<tr><td colspan="8" class="empty-cell">No teachers found.</td></tr>';
+        <td><button type="button" class="btn-del-sm" onclick="deleteTeacher('${escapeHtml(t.userId).replace(/'/g, "\\'")}', '${escapeHtml(t.name).replace(/'/g, "\\'")}')">Delete</button></td>
+      </tr>`).join("") : '<tr><td colspan="9" class="empty-cell">No teachers found.</td></tr>';
   } else {
     let list = allLogs.slice();
     if (q) {
@@ -712,5 +778,114 @@ if (contactForm) {
       submitBtn.disabled = false;
       submitBtn.textContent = "Send Query";
     }
+  });
+}
+
+
+// ==================== 5. DELETE & MANUAL ADD (TEACHER / ADMIN) ====================
+async function deleteStudent(userId, name) {
+  if (!confirm(`Delete student "${name}" (ID: ${userId})? This cannot be undone.`)) return;
+  const uid = String(userId || "").toUpperCase();
+  allStudents = allStudents.filter(s => String(s.userId || "").toUpperCase() !== uid);
+  saveLocal(KEYS.students, allStudents);
+  await postToServer({ action: "deleteStudent", userId: uid });
+  if (currentTeacher) renderTeacherStudents();
+  if (isAdminLoggedIn) renderAdmin();
+}
+window.deleteStudent = deleteStudent;
+
+async function deleteTeacher(userId, name) {
+  if (!confirm(`Delete teacher "${name}" (ID: ${userId})? This cannot be undone.`)) return;
+  const uid = String(userId || "").toUpperCase();
+  allTeachers = allTeachers.filter(t => String(t.userId || "").toUpperCase() !== uid);
+  saveLocal(KEYS.teachers, allTeachers);
+  await postToServer({ action: "deleteTeacher", userId: uid });
+  if (isAdminLoggedIn) renderAdmin();
+}
+window.deleteTeacher = deleteTeacher;
+
+// Admin Add Student Manually (5-Char Alphanumeric ID & Password)
+const admAddStuForm = document.getElementById("admAddStuForm");
+if (admAddStuForm) {
+  admAddStuForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById("admAddStuMsg");
+    const name = document.getElementById("admNewStuName").value.trim();
+    const school = document.getElementById("admNewStuSchool").value.trim();
+    const studentClass = document.getElementById("admNewStuClass").value;
+    const phone = document.getElementById("admNewStuPhone").value.trim();
+    const cluster = document.getElementById("admNewStuCluster").value.trim() || "-";
+    const district = document.getElementById("admNewStuDistrict").value.trim() || "-";
+    const userId = document.getElementById("admNewStuId").value.trim().toUpperCase();
+    const password = document.getElementById("admNewStuPass").value.trim().toUpperCase();
+
+    if (!name || !school || !/^[0-9]{10}$/.test(phone)) {
+      showBanner(msgEl, "Please fill Name, School, and a valid 10-digit WhatsApp number.", "error");
+      return;
+    }
+    if (!isValidCode5(userId) || !isValidCode5(password)) {
+      showBanner(msgEl, "User ID and Password must each be exactly 5 alphanumeric characters (A-Z, 0-9).", "error");
+      return;
+    }
+
+    await syncFromServer();
+    if ([...allStudents, ...allTeachers].some(x => String(x.userId || "").toUpperCase() === userId)) {
+      showBanner(msgEl, `User ID ${userId} already exists. Choose a different 5-character ID.`, "error");
+      return;
+    }
+
+    const record = {
+      userId, password, name, studentClass, school,
+      cluster, district, phone, addedBy: "Admin", createdAt: formatNow()
+    };
+    allStudents.unshift(record);
+    saveLocal(KEYS.students, allStudents);
+    await postToServer({ action: "registerStudent", ...record });
+
+    showBanner(msgEl, `Added Student ${name} (${studentClass}) — User ID: ${userId} | Password: ${password}`, "success");
+    admAddStuForm.reset();
+    document.getElementById("admStatStu").textContent = allStudents.length;
+  });
+}
+
+// Admin Add Teacher Manually (5-Char Alphanumeric ID & Password)
+const admAddTchForm = document.getElementById("admAddTchForm");
+if (admAddTchForm) {
+  admAddTchForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById("admAddTchMsg");
+    const name = document.getElementById("admNewTchName").value.trim();
+    const school = document.getElementById("admNewTchSchool").value.trim();
+    const cluster = document.getElementById("admNewTchCluster").value.trim();
+    const district = document.getElementById("admNewTchDistrict").value.trim();
+    const phone = document.getElementById("admNewTchPhone").value.trim();
+    const userId = document.getElementById("admNewTchId").value.trim().toUpperCase();
+    const password = document.getElementById("admNewTchPass").value.trim().toUpperCase();
+
+    if (!name || !school || !cluster || !district || !/^[0-9]{10}$/.test(phone)) {
+      showBanner(msgEl, "Please fill all fields with a valid 10-digit WhatsApp number.", "error");
+      return;
+    }
+    if (!isValidCode5(userId) || !isValidCode5(password)) {
+      showBanner(msgEl, "User ID and Password must each be exactly 5 alphanumeric characters (A-Z, 0-9).", "error");
+      return;
+    }
+
+    await syncFromServer();
+    if ([...allStudents, ...allTeachers].some(x => String(x.userId || "").toUpperCase() === userId)) {
+      showBanner(msgEl, `User ID ${userId} already exists. Choose a different 5-character ID.`, "error");
+      return;
+    }
+
+    const record = {
+      userId, password, name, school, cluster, district, phone, createdAt: formatNow()
+    };
+    allTeachers.unshift(record);
+    saveLocal(KEYS.teachers, allTeachers);
+    await postToServer({ action: "registerTeacher", ...record });
+
+    showBanner(msgEl, `Added Teacher ${name} (${school}) — User ID: ${userId} | Password: ${password}`, "success");
+    admAddTchForm.reset();
+    document.getElementById("admStatTch").textContent = allTeachers.length;
   });
 }

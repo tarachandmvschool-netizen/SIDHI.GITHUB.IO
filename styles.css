@@ -662,3 +662,28 @@ input[type="file"]:hover {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+
+.opt {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.78rem;
+}
+
+.btn-del-sm {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(229, 9, 20, 0.16);
+  color: #fca5a5;
+  border: 1px solid rgba(229, 9, 20, 0.5);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-del-sm:hover {
+  background: var(--red);
+  color: #fff;
+}

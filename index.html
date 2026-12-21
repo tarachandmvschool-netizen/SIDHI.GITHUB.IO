@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIDHI — Class 1–10 School Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- HEADER -->
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-icon">SI</div>
+        <div>
+          <h1>SIDHI</h1>
+          <p class="brand-sub">Class 1 to 10 Learning Hub</p>
+        </div>
+      </div>
+
+      <nav class="panel-switcher" aria-label="Main Navigation">
+        <button id="btnStudentTab" class="tab-btn active" type="button" onclick="switchPanel('student')">
+          Student
+        </button>
+        <button id="btnTeacherTab" class="tab-btn" type="button" onclick="switchPanel('teacher')">
+          Teacher
+        </button>
+        <button id="btnAdminTab" class="tab-btn" type="button" onclick="switchPanel('admin')">
+          Admin
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== 1. STUDENT PANEL ==================== -->
+      <section id="studentPanel" class="panel-card" aria-labelledby="studentHeading">
+        <div class="card-header">
+          <h2 id="studentHeading">Student Panel</h2>
+          <p>Login with your 5-character User ID &amp; Password, or register to get one.</p>
+        </div>
+
+        <div class="sub-tab-bar">
+          <button id="btnStuLoginTab" class="sub-tab-btn active" type="button" onclick="switchStudentTab('login')">
+            Student Login
+          </button>
+          <button id="btnStuRegTab" class="sub-tab-btn" type="button" onclick="switchStudentTab('register')">
+            New Registration
+          </button>
+        </div>
+
+        <!-- Student Login -->
+        <div id="studentLoginView">
+          <form id="studentLoginForm" class="portal-form" novalidate>
+            <div class="form-group">
+              <label for="stuLoginId">5-Digit User ID <span class="req">*</span></label>
+              <input type="text" id="stuLoginId" maxlength="5" placeholder="e.g. A7K9P" required autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label for="stuLoginPass">5-Digit Password <span class="req">*</span></label>
+              <input type="password" id="stuLoginPass" maxlength="5" placeholder="Enter 5-character password" required autocomplete="current-password" />
+            </div>
+            <button id="stuLoginBtn" class="btn btn-primary btn-block" type="submit">
+              Login &amp; Enter Class
+            </button>
+          </form>
+        </div>
+
+        <!-- Student Self-Registration (NO Cluster or District needed) -->
+        <div id="studentRegisterView" class="hidden">
+          <form id="studentRegisterForm" class="portal-form" novalidate>
+            <div class="form-group">
+              <label for="stuRegName">Student Name <span class="req">*</span></label>
+              <input type="text" id="stuRegName" placeholder="Enter full name" required />
+            </div>
+            <div class="form-group">
+              <label for="stuRegSchool">School Name <span class="req">*</span></label>
+              <input type="text" id="stuRegSchool" placeholder="Enter school name" required />
+            </div>
+            <div class="form-group">
+              <label for="stuRegClass">Class <span class="req">*</span></label>
+              <select id="stuRegClass" required>
+                <option value="" disabled selected>-- Select Class --</option>
+                <option value="Class 1">Class 1</option>
+                <option value="Class 2">Class 2</option>
+                <option value="Class 3">Class 3</option>
+                <option value="Class 4">Class 4</option>
+                <option value="Class 5">Class 5</option>
+                <option value="Class 6">Class 6</option>
+                <option value="Class 7">Class 7</option>
+                <option value="Class 8">Class 8</option>
+                <option value="Class 9">Class 9</option>
+                <option value="Class 10">Class 10</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="stuRegPhone">WhatsApp Mobile Number <span class="req">*</span></label>
+              <input type="tel" id="stuRegPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit WhatsApp number" required />
+            </div>
+            <button id="stuRegBtn" class="btn btn-primary btn-block" type="submit">
+              Register &amp; Get User ID
+            </button>
+          </form>
+
+          <!-- Generated Credentials Card -->
+          <div id="stuCredCard" class="cred-card hidden">
+            <h3>Registration Successful</h3>
+            <p class="cred-note">Save your User ID &amp; Password below:</p>
+            <div class="cred-grid">
+              <div class="cred-item">
+                <span>User ID</span>
+                <strong id="stuOutId">-----</strong>
+              </div>
+              <div class="cred-item">
+                <span>Password</span>
+                <strong id="stuOutPass">-----</strong>
+              </div>
+            </div>
+            <a id="stuWhatsappBtn" class="btn btn-whatsapp btn-block" href="#" target="_blank" rel="noopener">
+              Send ID &amp; Password to My WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <div id="studentMessage" class="status-banner hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- ==================== 2. TEACHER PANEL ==================== -->
+      <section id="teacherPanel" class="panel-card hidden" aria-labelledby="teacherHeading">
+        <div id="teacherAuthView">
+          <div class="card-header">
+            <h2 id="teacherHeading">Teacher Panel</h2>
+            <p>Login to manage your school students &amp; activity, or register as a new teacher.</p>
+          </div>
+
+          <div class="sub-tab-bar">
+            <button id="btnTchLoginTab" class="sub-tab-btn active" type="button" onclick="switchTeacherAuthTab('login')">
+              Teacher Login
+            </button>
+            <button id="btnTchRegTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('register')">
+              New Registration
+            </button>
+          </div>
+
+          <!-- Teacher Login -->
+          <div id="teacherLoginView">
+            <form id="teacherLoginForm" class="portal-form" novalidate>
+              <div class="form-group">
+                <label for="tchLoginId">5-Digit User ID <span class="req">*</span></label>
+                <input type="text" id="tchLoginId" maxlength="5" placeholder="e.g. T4M8Q" required />
+              </div>
+              <div class="form-group">
+                <label for="tchLoginPass">5-Digit Password <span class="req">*</span></label>
+                <input type="password" id="tchLoginPass" maxlength="5" placeholder="Enter 5-character password" required />
+              </div>
+              <button id="tchLoginBtn" class="btn btn-primary btn-block" type="submit">
+                Login to Teacher Dashboard
+              </button>
+            </form>
+          </div>
+
+          <!-- Teacher Registration -->
+          <div id="teacherRegisterView" class="hidden">
+            <form id="teacherRegisterForm" class="portal-form" novalidate>
+              <div class="form-group">
+                <label for="tchRegName">Teacher Name <span class="req">*</span></label>
+                <input type="text" id="tchRegName" placeholder="Enter full name" required />
+              </div>
+              <div class="form-group">
+                <label for="tchRegSchool">School Name <span class="req">*</span></label>
+                <input type="text" id="tchRegSchool" placeholder="Enter school name" required />
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="tchRegCluster">Cluster <span class="req">*</span></label>
+                  <input type="text" id="tchRegCluster" placeholder="Cluster name" required />
+                </div>
+                <div class="form-group">
+                  <label for="tchRegDistrict">District <span class="req">*</span></label>
+                  <input type="text" id="tchRegDistrict" placeholder="District name" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="tchRegPhone">WhatsApp Mobile Number <span class="req">*</span></label>
+                <input type="tel" id="tchRegPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit WhatsApp number" required />
+              </div>
+              <button id="tchRegBtn" class="btn btn-primary btn-block" type="submit">
+                Register &amp; Get User ID
+              </button>
+            </form>
+
+            <div id="tchCredCard" class="cred-card hidden">
+              <h3>Teacher Registration Successful</h3>
+              <p class="cred-note">Save your User ID &amp; Password below:</p>
+              <div class="cred-grid">
+                <div class="cred-item">
+                  <span>User ID</span>
+                  <strong id="tchOutId">-----</strong>
+                </div>
+                <div class="cred-item">
+                  <span>Password</span>
+                  <strong id="tchOutPass">-----</strong>
+                </div>
+              </div>
+              <a id="tchWhatsappBtn" class="btn btn-whatsapp btn-block" href="#" target="_blank" rel="noopener">
+                Send ID &amp; Password to My WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <div id="teacherAuthMessage" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+          <!-- ONLY FOR TEACHER BUTTON -->
+          <div class="teacher-only-wrap">
+            <a href="https://sites.google.com/view/teacherprosan/home" target="_blank" rel="noopener" class="btn btn-teacher-only btn-block">
+              ONLY FOR TEACHER
+            </a>
+          </div>
+        </div>
+
+        <!-- Teacher Dashboard (Logged In) -->
+        <div id="teacherDashboardView" class="hidden">
+          <div class="dashboard-header">
+            <div>
+              <h2 id="tchDashTitle">Teacher Dashboard</h2>
+              <p id="tchDashSub" class="subtitle">School records &amp; student monitoring</p>
+            </div>
+            <div class="toolbar">
+              <a href="https://sites.google.com/view/teacherprosan/home" target="_blank" rel="noopener" class="btn btn-teacher-only">
+                ONLY FOR TEACHER
+              </a>
+              <button id="tchRefreshBtn" class="btn btn-secondary" type="button">Refresh</button>
+              <button id="tchLogoutBtn" class="btn btn-outline" type="button">Logout</button>
+            </div>
+          </div>
+
+          <div class="sub-tab-bar">
+            <button id="btnTchAddStuTab" class="sub-tab-btn active" type="button" onclick="switchTeacherDashTab('add')">
+              Add Student
+            </button>
+            <button id="btnTchMyStuTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('students')">
+              My School Students
+            </button>
+            <button id="btnTchLogsTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('logs')">
+              School Activity Logs
+            </button>
+          </div>
+
+          <!-- Add Student for Teacher's School -->
+          <div id="tchAddStuView">
+            <form id="tchAddStuForm" class="portal-form" novalidate>
+              <div class="form-group">
+                <label for="tchNewStuName">Student Name <span class="req">*</span></label>
+                <input type="text" id="tchNewStuName" placeholder="Full name" required />
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="tchNewStuClass">Class <span class="req">*</span></label>
+                  <select id="tchNewStuClass" required>
+                    <option value="Class 1">Class 1</option>
+                    <option value="Class 2">Class 2</option>
+                    <option value="Class 3">Class 3</option>
+                    <option value="Class 4">Class 4</option>
+                    <option value="Class 5">Class 5</option>
+                    <option value="Class 6">Class 6</option>
+                    <option value="Class 7">Class 7</option>
+                    <option value="Class 8">Class 8</option>
+                    <option value="Class 9">Class 9</option>
+                    <option value="Class 10">Class 10</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="tchNewStuPhone">WhatsApp Number <span class="req">*</span></label>
+                  <input type="tel" id="tchNewStuPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit number" required />
+                </div>
+              </div>
+              <button id="tchAddStuBtn" class="btn btn-primary btn-block" type="submit">
+                Add Student &amp; Generate ID
+              </button>
+            </form>
+
+            <div id="tchAddStuCred" class="cred-card hidden">
+              <h3>Student Added</h3>
+              <div class="cred-grid">
+                <div class="cred-item">
+                  <span>User ID</span>
+                  <strong id="tchNewOutId">-----</strong>
+                </div>
+                <div class="cred-item">
+                  <span>Password</span>
+                  <strong id="tchNewOutPass">-----</strong>
+                </div>
+              </div>
+              <a id="tchNewWhatsappBtn" class="btn btn-whatsapp btn-block" href="#" target="_blank" rel="noopener">
+                Share on WhatsApp with Student
+              </a>
+            </div>
+            <div id="tchDashMsg" class="status-banner hidden" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- My School Students Table -->
+          <div id="tchMyStuView" class="hidden">
+            <div class="stats-row">
+              <div class="stat-box">
+                <span class="stat-label">School Students</span>
+                <span id="tchStatTotal" class="stat-value">0</span>
+              </div>
+            </div>
+            <div class="search-bar-row">
+              <select id="tchFilterClass">
+                <option value="ALL">All Classes</option>
+                <option value="Class 1">Class 1</option>
+                <option value="Class 2">Class 2</option>
+                <option value="Class 3">Class 3</option>
+                <option value="Class 4">Class 4</option>
+                <option value="Class 5">Class 5</option>
+                <option value="Class 6">Class 6</option>
+                <option value="Class 7">Class 7</option>
+                <option value="Class 8">Class 8</option>
+                <option value="Class 9">Class 9</option>
+                <option value="Class 10">Class 10</option>
+              </select>
+              <input type="search" id="tchSearchStu" placeholder="Search name, User ID, or phone..." />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Class</th>
+                    <th>Name</th>
+                    <th>User ID</th>
+                    <th>Password</th>
+                    <th>WhatsApp</th>
+                    <th>Share</th>
+                  </tr>
+                </thead>
+                <tbody id="tchStuBody">
+                  <tr><td colspan="7" class="empty-cell">No students found.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- School Activity Logs -->
+          <div id="tchLogsView" class="hidden">
+            <div class="stats-row">
+              <div class="stat-box">
+                <span class="stat-label">Total Logins</span>
+                <span id="tchStatLogs" class="stat-value">0</span>
+              </div>
+            </div>
+            <div class="search-bar-row">
+              <input type="search" id="tchSearchLogs" placeholder="Search student name, class, or date..." />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Date &amp; Time</th>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Class</th>
+                  </tr>
+                </thead>
+                <tbody id="tchLogsBody">
+                  <tr><td colspan="5" class="empty-cell">No activity recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. ADMIN PANEL ==================== -->
+      <section id="adminPanel" class="panel-card hidden" aria-labelledby="adminHeading">
+        <div id="adminLoginView">
+          <div class="card-header">
+            <h2 id="adminHeading">Admin Panel</h2>
+            <p>Sign in with master admin credentials to view all schools, teachers, students, and logs.</p>
+          </div>
+          <form id="adminLoginForm" class="portal-form" novalidate>
+            <div class="form-group">
+              <label for="admUser">Username <span class="req">*</span></label>
+              <input type="text" id="admUser" placeholder="Admin username" required />
+            </div>
+            <div class="form-group">
+              <label for="admPass">Password <span class="req">*</span></label>
+              <input type="password" id="admPass" placeholder="Admin password" required />
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Login as Admin</button>
+          </form>
+          <div id="adminLoginError" class="status-banner error hidden" role="alert"></div>
+        </div>
+
+        <div id="adminDashboardView" class="hidden">
+          <div class="dashboard-header">
+            <div>
+              <h2>Master Admin Dashboard</h2>
+              <p id="admSummary" class="subtitle">All Schools Overview</p>
+            </div>
+            <div class="toolbar">
+              <button id="admRefreshBtn" class="btn btn-secondary" type="button">Refresh</button>
+              <button id="admExportBtn" class="btn btn-primary" type="button">Download CSV</button>
+              <button id="admLogoutBtn" class="btn btn-outline" type="button">Logout</button>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-label">Students</span>
+              <span id="admStatStu" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Teachers</span>
+              <span id="admStatTch" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Total Logins</span>
+              <span id="admStatLogs" class="stat-value">0</span>
+            </div>
+          </div>
+
+          <div class="sub-tab-bar">
+            <button id="btnAdmStuTab" class="sub-tab-btn active" type="button" onclick="switchAdminTab('students')">
+              All Students
+            </button>
+            <button id="btnAdmTchTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('teachers')">
+              All Teachers
+            </button>
+            <button id="btnAdmLogsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('logs')">
+              All Access Logs
+            </button>
+          </div>
+
+          <div class="search-bar-row">
+            <input type="search" id="admSearchInput" placeholder="Search name, school, class, cluster, district, or ID..." />
+          </div>
+
+          <!-- Admin Students Table -->
+          <div id="admStuView" class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>User ID</th>
+                  <th>Password</th>
+                  <th>Name</th>
+                  <th>Class</th>
+                  <th>School</th>
+                  <th>WhatsApp</th>
+                  <th>Added By</th>
+                </tr>
+              </thead>
+              <tbody id="admStuBody">
+                <tr><td colspan="8" class="empty-cell">No students found.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Admin Teachers Table -->
+          <div id="admTchView" class="table-wrap hidden">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>User ID</th>
+                  <th>Password</th>
+                  <th>Name</th>
+                  <th>School</th>
+                  <th>Cluster</th>
+                  <th>District</th>
+                  <th>WhatsApp</th>
+                </tr>
+              </thead>
+              <tbody id="admTchBody">
+                <tr><td colspan="8" class="empty-cell">No teachers found.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Admin Access Logs Table -->
+          <div id="admLogsView" class="table-wrap hidden">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Date &amp; Time</th>
+                  <th>Role</th>
+                  <th>User ID</th>
+                  <th>Name</th>
+                  <th>Class</th>
+                  <th>School</th>
+                  <th>Cluster</th>
+                  <th>District</th>
+                </tr>
+              </thead>
+              <tbody id="admLogsBody">
+                <tr><td colspan="9" class="empty-cell">No access logs yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

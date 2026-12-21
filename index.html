@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SIDHI — Class 1–10 School Portal</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="app-wrapper">
@@ -18,7 +18,7 @@
         </div>
       </div>
 
-      <nav class="panel-switcher" aria-label="Main Navigation">
+      <nav class="panel-switcher panel-switcher-4" aria-label="Main Navigation">
         <button id="btnStudentTab" class="tab-btn active" type="button" onclick="switchPanel('student')">
           Student
         </button>
@@ -27,6 +27,9 @@
         </button>
         <button id="btnAdminTab" class="tab-btn" type="button" onclick="switchPanel('admin')">
           Admin
+        </button>
+        <button id="btnContactTab" class="tab-btn" type="button" onclick="switchPanel('contact')">
+          Contact
         </button>
       </nav>
     </header>
@@ -502,9 +505,50 @@
           </div>
         </div>
       </section>
+
+      <!-- ==================== 4. CONTACT PANEL ==================== -->
+      <section id="contactPanel" class="panel-card hidden" aria-labelledby="contactHeading">
+        <div class="card-header">
+          <h2 id="contactHeading">Contact Support</h2>
+          <p>Submit your query with your User ID, Password, and an optional image. Our team will respond directly.</p>
+        </div>
+
+        <form id="contactForm" class="portal-form" novalidate>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cntUserId">User ID <span class="req">*</span></label>
+              <input type="text" id="cntUserId" maxlength="20" placeholder="Enter your User ID" required />
+            </div>
+            <div class="form-group">
+              <label for="cntPassword">Password <span class="req">*</span></label>
+              <input type="password" id="cntPassword" maxlength="20" placeholder="Enter your Password" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cntQuery">Your Query / Issue <span class="req">*</span></label>
+            <textarea id="cntQuery" rows="5" placeholder="Describe your problem or question in detail..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="cntImage">Attach Image (Optional, Max 5 MB)</label>
+            <input type="file" id="cntImage" accept="image/*" />
+            <div id="cntImagePreviewWrap" class="img-preview-wrap hidden">
+              <img id="cntImagePreview" src="" alt="Selected attachment preview" />
+              <button id="cntClearImgBtn" type="button" class="btn-danger-sm">Remove Image</button>
+            </div>
+          </div>
+
+          <button id="cntSubmitBtn" class="btn btn-primary btn-block" type="submit">
+            Send Query
+          </button>
+        </form>
+
+        <div id="contactMessage" class="status-banner hidden" role="status" aria-live="polite"></div>
+      </section>
     </main>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

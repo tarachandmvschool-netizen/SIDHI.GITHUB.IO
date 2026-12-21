@@ -1,25 +1,22 @@
-# SIDHI — Class 1–10 School Portal (Red & Black Modern Edition)
+# SIDHI — Class 1–10 School Portal (v3 — Verified with Contact Page)
+
+## Connected Google Apps Script URL
+`https://script.google.com/macros/s/AKfycbyOaO0-Tro1S_tvHVQXfCsHhmzizF8zYOIe9FxwU2vatzP09Y5UC3deBt-OmEk6PNrqVw/exec`
 
 ## Admin Login
 - **Username:** `admin`
 - **Password:** `teacher2026`
 
-## Setup Steps
-1. Create a brand-new Google Sheet in Google Drive.
-2. Go to **Extensions -> Apps Script**, paste `google-apps-script.gs`, and save (`Ctrl+S`).
-3. Click **Deploy -> New deployment -> Web app** -> **Execute as: Me** -> **Who has access: Anyone** -> **Deploy**. Copy the Web App URL (ends with `/exec`).
-4. Paste that URL into line 7 of `app.js`: `const GOOGLE_SCRIPT_URL = "YOUR_URL_HERE";`
-5. Upload `index.html`, `styles.css`, and `app.js` to your GitHub repository root and enable **Settings -> Pages -> Branch: main / (root)**.
+## Included Pages / Tabs
+1. **Student** — Self-registration (Name, School, Class 1–10, WhatsApp — no Cluster/District), unique 5-character User ID & Password, one-tap WhatsApp save button, and login redirecting to Class 1–10 sites.
+2. **Teacher** — `ONLY FOR TEACHER` button (`https://sites.google.com/view/teacherprosan/home`), Teacher registration (with Cluster & District), add students under their school with WhatsApp sharing, view school students, and monitor school activity logs.
+3. **Admin** — View, search, and export CSVs of all Students, Teachers, and Access Logs across all schools.
+4. **Contact** — Submit User ID, Password, Query, and optional image (auto-resized/compressed to max 1280px JPEG 0.78). Emailed directly to the hidden backend support address (`SUPPORT_EMAIL` inside `google-apps-script.gs`) and logged in the `SupportQueries` tab.
 
-## Class & Teacher Links
-- **Class 1:** https://sites.google.com/view/class1prosan/home
-- **Class 2:** https://sites.google.com/view/class2prosan/home
-- **Class 3:** https://sites.google.com/view/class3prosan/home
-- **Class 4:** https://sites.google.com/view/class4prosan/home
-- **Class 5:** https://sites.google.com/view/class5prosan/home
-- **Class 6:** https://sites.google.com/view/class6wisdom/home
-- **Class 7:** https://sites.google.com/view/class7wisdom/home
-- **Class 8:** https://sites.google.com/view/class8wisdom/home
-- **Class 9:** https://sites.google.com/view/class9wisdom2/home
-- **Class 10:** https://sites.google.com/view/class10wisdom2/home
-- **ONLY FOR TEACHER:** https://sites.google.com/view/teacherprosan/home
+## Quick Setup
+1. Open your Google Sheet -> **Extensions -> Apps Script**.
+2. Replace all code in `Code.gs` with `google-apps-script.gs` from this ZIP and save (`Ctrl+S`).
+3. Select `testSupportEmail` in the toolbar and click **Run** once to approve Google's email permission prompt.
+4. Click **Deploy -> Manage deployments -> Edit (pencil) -> Version: New version -> Deploy** (keep **Execute as: Me**, **Who has access: Anyone**).
+5. Upload `index.html`, `styles.css`, and `app.js` to your GitHub repository root (replacing old files).
+6. Open your live site and hard-refresh (`Ctrl+F5`) or open in Incognito.

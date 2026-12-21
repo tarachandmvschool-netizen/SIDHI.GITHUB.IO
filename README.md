@@ -1,4 +1,4 @@
-# SIDHI — Class 1–10 School Portal (Final Connected Edition)
+# SIDHI — Class 1–10 School Portal (Complete Edition)
 
 Your Google Apps Script Web App URL is already connected inside `app.js`:
 `https://script.google.com/macros/s/AKfycbyOaO0-Tro1S_tvHVQXfCsHhmzizF8zYOIe9FxwU2vatzP09Y5UC3deBt-OmEk6PNrqVw/exec`
@@ -16,9 +16,9 @@ Upload `index.html`, `styles.css`, and `app.js` to your GitHub repository root (
 - **Class 3:** https://sites.google.com/view/class3prosan/home
 - **Class 4:** https://sites.google.com/view/class4prosan/home
 - **Class 5:** https://sites.google.com/view/class5prosan/home
-- **Class 6:** https://sites.google.com/view/class6wisdom/home
-- **Class 7:** https://sites.google.com/view/class7wisdom/home
-- **Class 8:** https://sites.google.com/view/class8wisdom/home
-- **Class 9:** https://sites.google.com/view/class9wisdom2/home
-- **Class 10:** https://sites.google.com/view/class10wisdom2/home
+- **Class 6:** https://sites.google.com/view/shikclass6/home
+- **Class 7:** https://sites.google.com/view/class7prosan/home
+- **Class 8:** https://sites.google.com/view/shikhasahayclass8/home
+- **Class 9:** https://sites.google.com/view/shikasahayclass9/home
+- **Class 10:** https://sites.google.com/view/shikhasahayclass10/home
 - **ONLY FOR TEACHER:** https://sites.google.com/view/teacherprosan/home

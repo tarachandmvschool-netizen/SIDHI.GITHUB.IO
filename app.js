@@ -17,11 +17,11 @@ const CLASS_REDIRECT_URLS = {
   "Class 3": "https://sites.google.com/view/class3prosan/home",
   "Class 4": "https://sites.google.com/view/class4prosan/home",
   "Class 5": "https://sites.google.com/view/class5prosan/home",
-  "Class 6": "https://sites.google.com/view/class6wisdom/home",
-  "Class 7": "https://sites.google.com/view/class7wisdom/home",
-  "Class 8": "https://sites.google.com/view/class8wisdom/home",
-  "Class 9": "https://sites.google.com/view/class9wisdom2/home",
-  "Class 10": "https://sites.google.com/view/class10wisdom2/home"
+  "Class 6": "https://sites.google.com/view/shikclass6/home",
+  "Class 7": "https://sites.google.com/view/class7prosan/home",
+  "Class 8": "https://sites.google.com/view/shikhasahayclass8/home",
+  "Class 9": "https://sites.google.com/view/shikasahayclass9/home",
+  "Class 10": "https://sites.google.com/view/shikhasahayclass10/home"
 };
 
 // Local storage fallback keys (allows instant testing offline)

@@ -81,8 +81,7 @@ function uniqueUserId(existingList) {
   while (used.has(id)) id = genCode5();
   return id;
 }
-?text=${encodeURIComponent(msg)}`;
-}
+
 
 function loadLocal(key) {
   try { return JSON.parse(localStorage.getItem(key)) || []; }
@@ -475,7 +474,7 @@ const safeId = escapeHtml(s.userId).replace(/'/g, "\\'");
         <td class="mono">${escapeHtml(s.userId)}</td>
         <td class="mono">${escapeHtml(s.password)}</td>
         <td>${escapeHtml(s.phone)}</td>
-<td><button type="button" class="btn-del-sm" onclick="deleteStudent('${safeId}', '${safeName}')">Delete</button></td>
+<td><button type="button" class="btn-del-sm" onclick="deleteStudent('${safeId}', this)">Delete</button></td>
       </tr>`;
   }).join("");
 }
@@ -576,7 +575,7 @@ function renderAdmin() {
         <td>${escapeHtml(s.school)}</td>
         <td>${escapeHtml(s.phone)}</td>
         <td>${escapeHtml(s.addedBy || "Self")}</td>
-        <td><button type="button" class="btn-del-sm" onclick="deleteStudent('${escapeHtml(s.userId).replace(/'/g, "\\'")}', '${escapeHtml(s.name).replace(/'/g, "\\'")}')">Delete</button></td>
+        <td><button type="button" class="btn-del-sm" onclick="deleteStudent('${escapeHtml(s.userId).replace(/'/g, "\\'")}', this)">Delete</button></td>
       </tr>`).join("") : '<tr><td colspan="9" class="empty-cell">No students found.</td></tr>';
   } else if (activeAdminTab === "teachers") {
     let list = allTeachers.slice();
@@ -594,7 +593,7 @@ function renderAdmin() {
         <td>${escapeHtml(t.cluster)}</td>
         <td>${escapeHtml(t.district)}</td>
         <td>${escapeHtml(t.phone)}</td>
-        <td><button type="button" class="btn-del-sm" onclick="deleteTeacher('${escapeHtml(t.userId).replace(/'/g, "\\'")}', '${escapeHtml(t.name).replace(/'/g, "\\'")}')">Delete</button></td>
+        <td><button type="button" class="btn-del-sm" onclick="deleteTeacher('${escapeHtml(t.userId).replace(/'/g, "\\'")}', this)">Delete</button></td>
       </tr>`).join("") : '<tr><td colspan="9" class="empty-cell">No teachers found.</td></tr>';
   } else {
     let list = allLogs.slice();
@@ -772,8 +771,20 @@ if (contactForm) {
 
 
 // ==================== 5. DELETE & MANUAL ADD (TEACHER / ADMIN) ====================
-async function deleteStudent(userId, name) {
-  if (!confirm(`Delete student "${name}" (ID: ${userId})? This cannot be undone.`)) return;
+async function deleteStudent(userId, btnEl) {
+  if (btnEl && !btnEl.dataset.confirming) {
+    btnEl.dataset.confirming = "1";
+    btnEl.textContent = "Confirm?";
+    btnEl.classList.add("confirming");
+    setTimeout(() => {
+      if (btnEl && btnEl.dataset.confirming) {
+        delete btnEl.dataset.confirming;
+        btnEl.textContent = "Delete";
+        btnEl.classList.remove("confirming");
+      }
+    }, 4000);
+    return;
+  }
   const uid = String(userId || "").toUpperCase();
   allStudents = allStudents.filter(s => String(s.userId || "").toUpperCase() !== uid);
   saveLocal(KEYS.students, allStudents);
@@ -783,8 +794,20 @@ async function deleteStudent(userId, name) {
 }
 window.deleteStudent = deleteStudent;
 
-async function deleteTeacher(userId, name) {
-  if (!confirm(`Delete teacher "${name}" (ID: ${userId})? This cannot be undone.`)) return;
+async function deleteTeacher(userId, btnEl) {
+  if (btnEl && !btnEl.dataset.confirming) {
+    btnEl.dataset.confirming = "1";
+    btnEl.textContent = "Confirm?";
+    btnEl.classList.add("confirming");
+    setTimeout(() => {
+      if (btnEl && btnEl.dataset.confirming) {
+        delete btnEl.dataset.confirming;
+        btnEl.textContent = "Delete";
+        btnEl.classList.remove("confirming");
+      }
+    }, 4000);
+    return;
+  }
   const uid = String(userId || "").toUpperCase();
   allTeachers = allTeachers.filter(t => String(t.userId || "").toUpperCase() !== uid);
   saveLocal(KEYS.teachers, allTeachers);

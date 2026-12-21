@@ -687,3 +687,10 @@ input[type="file"]:hover {
   background: var(--red);
   color: #fff;
 }
+
+
+.btn-del-sm.confirming {
+  background: var(--red);
+  color: #fff;
+  border-color: #ff4d57;
+}

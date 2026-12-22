@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Maths Unit Test — SIDHI Exam</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background: radial-gradient(circle at top right, #23090c 0%, #0b0b0f 55%);
+      color: #f8fafc; min-height: 100vh; padding: 14px; line-height: 1.5;
+    }
+    .wrap { max-width: 800px; margin: 0 auto; }
+    .card { background: #14141b; border: 1px solid #2c2c3a; border-top: 3px solid #e50914; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .timer { background: #e50914; color: #fff; font-weight: 800; padding: 6px 12px; border-radius: 8px; font-family: monospace; font-size: 1rem; }
+    .muted { color: #9ca3af; font-size: 0.9rem; }
+    .warn-box {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.6); color: #fde68a; font-size: 0.9rem;
+    }
+    .reset-alert {
+      margin-bottom: 14px; padding: 12px 14px; border-radius: 10px;
+      background: rgba(229, 9, 20, 0.22); border: 1px solid #e50914; color: #fecaca; font-weight: 700;
+    }
+    .g-pill { display:inline-block; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:999px; background:rgba(59,130,246,0.2); color:#93c5fd; margin-bottom:6px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 4px; }
+    input[type="text"], input[type="password"], select { width: 100%; padding: 11px 13px; border-radius: 9px; border: 1px solid #2c2c3a; background: #0d0d14; color: #f8fafc; font-size: 1rem; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .btn { display: inline-flex; justify-content: center; align-items: center; border: none; border-radius: 10px; padding: 12px 18px; font-weight: 700; font-size: 0.96rem; cursor: pointer; }
+    .btn-primary { background: #e50914; color: #fff; width: 100%; margin-top: 14px; }
+    .btn-secondary { background: #272734; color: #fff; border: 1px solid #3a3a4c; }
+    .btn-sm { background: #272734; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 0.82rem; border: 1px solid #3a3a4c; cursor: pointer; }
+    .opt-btn { display: block; width: 100%; text-align: left; padding: 11px 14px; margin-top: 8px; background: #0d0d14; color: #f8fafc; border: 1px solid #2c2c3a; border-radius: 9px; cursor: pointer; font-size: 0.96rem; }
+    .opts-grid .opt-btn { margin-top: 0; }
+    .opt-btn.selected { border-color: #e50914; background: rgba(229,9,20,0.22); font-weight: 700; }
+    .match-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; margin-top: 8px; }
+    .arrange-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #0d0d14; border: 1px solid #2c2c3a; border-radius: 9px; padding: 10px 12px; margin-top: 8px; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip { padding: 8px 14px; border-radius: 999px; background: #272734; color: #fff; border: 1px solid #4b5563; cursor: pointer; font-weight: 700; user-select: none; }
+    .chip.active { background: #e50914; border-color: #ff4d57; }
+    .drop-slot { display: inline-block; min-width: 90px; padding: 2px 10px; border-bottom: 2px dashed #e50914; color: #fca5a5; font-weight: 800; text-align: center; }
+    .hidden { display: none !important; }
+    .score-big { font-size: 2.2rem; font-weight: 900; color: #fff; margin: 10px 0; }
+    .badge-pass { color: #86efac; font-weight: 800; }
+    .badge-fail { color: #fca5a5; font-weight: 800; }
+    .review-item { text-align: left; background: #1a1a24; border: 1px solid #2c2c3a; border-radius: 9px; padding: 12px; margin-top: 10px; font-size: 0.9rem; }
+    .review-ok { border-left: 4px solid #16a34a; }
+    .review-bad { border-left: 4px solid #e50914; }
+    @media (max-width: 600px) { .row-2, .match-row, .opts-grid { grid-template-columns: 1fr; } }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div id="startCard" class="card">
+      <h1 id="examTitle"></h1>
+      <p id="examMeta" class="muted"></p>
+      <div id="preExamWarn" class="warn-box hidden">
+        <strong>WARNING:</strong> Do <u>NOT</u> minimize this screen, press Home, or switch tabs/apps during the exam. If you leave the exam screen, <strong>all your questions and answers will be reset immediately!</strong>
+      </div>
+      <div class="row-2">
+        <div><label>Student Name *</label><input type="text" id="stuName" placeholder="Enter your full name" required /></div>
+        <div><label>5-Char User ID *</label><input type="text" id="stuId" maxlength="5" placeholder="e.g. A7K9P" style="text-transform:uppercase;" required /></div>
+      </div>
+      <div class="row-2">
+        <div><label>Class</label><input type="text" id="stuClass" /></div>
+        <div><label>School Name</label><input type="text" id="stuSchool" /></div>
+      </div>
+      <div id="passcodeWrap" class="hidden">
+        <label>Exam Passcode *</label>
+        <input type="password" id="stuPasscode" placeholder="Enter exam passcode" />
+      </div>
+      <div id="startErr" class="muted" style="color:#fca5a5;margin-top:8px;"></div>
+      <button class="btn btn-primary" type="button" onclick="startExam()">I Understand — Start Exam</button>
+    </div>
+
+    <div id="examCard" class="card hidden">
+      <div id="resetBanner" class="reset-alert hidden">
+        You minimized or left the exam screen! All questions have been reset and reshuffled. Please start again without leaving this screen.
+      </div>
+      <div class="topbar">
+        <div><strong id="qProgress"></strong></div>
+        <div id="timerBox" class="timer hidden">00:00</div>
+      </div>
+      <div id="qArea" style="margin-top:14px;"></div>
+      <button id="submitExamBtn" class="btn btn-primary" type="button" onclick="finishExam()">Submit Exam</button>
+    </div>
+
+    <div id="resultCard" class="card hidden" style="text-align:center;">
+      <h2>Exam Completed!</h2>
+      <div id="scoreText" class="score-big"></div>
+      <div id="statusText" style="font-size:1.1rem;margin-bottom:6px;"></div>
+      <div id="groupBreakdown" class="muted" style="margin-bottom:8px;"></div>
+      <p id="syncStatus" class="muted" style="margin-bottom:14px;">Syncing your marks to SIDHI Portal...</p>
+
+      <div id="certPreviewWrap" style="margin:14px auto;max-width:760px;">
+        <canvas id="certCanvas" width="1200" height="850" style="width:100%;height:auto;border-radius:10px;border:2px solid #d4af37;box-shadow:0 12px 28px rgba(0,0,0,0.6);display:block;background:#fff;"></canvas>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;">
+        <button type="button" class="btn" style="background:#d4af37;color:#111;padding:12px 20px;" onclick="downloadCertImage()">Save Certificate as Image (PNG)</button>
+        <button type="button" class="btn" style="background:#e50914;color:#fff;padding:12px 20px;" onclick="downloadCertPdf()">Save Certificate as PDF</button>
+        <button id="toggleReviewBtn" type="button" class="btn btn-secondary hidden" onclick="toggleReview()">View Answer Review</button>
+      </div>
+
+      <div id="reviewArea" class="hidden" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {"title":"Maths Unit Test","studentClass":"Class 10","school":"Tarachand MV School","timeMinutes":20,"passPct":40,"negMarks":0,"passcode":"","certLang":"en","certSigner":"Exam Coordinator","schoolLogo":"","shuffleQuestions":true,"shuffleAnswers":true,"keepGroupsTogether":false,"minimizeReset":true,"showReview":true,"horizontalMcq":false,"scriptUrl":"https://script.google.com/macros/s/AKfycbyOaO0-Tro1S_tvHVQXfCsHhmzizF8zYOIe9FxwU2vatzP09Y5UC3deBt-OmEk6PNrqVw/exec","groups":[{"id":"G1","name":"Group 1","pickCount":0,"defaultMarks":1},{"id":"G2","name":"Group 2","pickCount":0,"defaultMarks":1},{"id":"G1797902453497","name":"Group 3","pickCount":0,"defaultMarks":1}],"questions":[{"group":"Group 1","type":"MCQ","question":"What is 5 × 6?","options":["25","30","35","40"],"answer":"B","marks":1},{"group":"Group 1","type":"MCQ","question":"What is 12 + 8?","options":["18","20","22","24"],"answer":"B","marks":1},{"group":"Group 1","type":"TF","question":"The Sun rises in the West.","options":[],"answer":"False","marks":1},{"group":"Group 2","type":"MCQ","question":"Which planet is known as the Red Planet?","options":["Earth","Mars","Jupiter","Venus"],"answer":"B","marks":2},{"group":"Group 2","type":"MATCH","question":"Match country with capital:","options":["India","Japan","France","Bangladesh"],"answer":"New Delhi|Tokyo|Paris|Dhaka","marks":2},{"group":"Group 2","type":"ARRANGE","question":"Arrange smallest to largest:","options":["2","5","9","14"],"answer":"ORDER","marks":2},{"group":"Group 2","type":"DRAG","question":"Water boils at ___ degrees Celsius.","options":["50","100","0","75"],"answer":"100","marks":2}]};
+    let activeQuestions = [];
+    let userAnswers = {};
+    let timerInt = null;
+    let remainingSec = 0;
+    let examActive = false;
+    let resetCount = 0;
+
+    const PENDING_KEY = "sidhi_pending_quiz_sync";
+
+    function retryPendingSync() {
+      try {
+        const raw = localStorage.getItem(PENDING_KEY);
+        if (!raw || !CONFIG.scriptUrl) return;
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr) || !arr.length) return;
+        arr.forEach(payload => {
+          fetch(CONFIG.scriptUrl, {
+            method: "POST", mode: "no-cors",
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+            body: new URLSearchParams(payload).toString()
+          }).catch(() => {});
+        });
+        localStorage.removeItem(PENDING_KEY);
+      } catch (e) {}
+    }
+    retryPendingSync();
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function buildExamSet() {
+      let result = [];
+      CONFIG.groups.forEach(g => {
+        let pool = CONFIG.questions.filter(q => q.group === g.name);
+        if (CONFIG.shuffleQuestions) pool = shuffle(pool);
+        const take = g.pickCount > 0 ? Math.min(g.pickCount, pool.length) : pool.length;
+        result = result.concat(pool.slice(0, take).map(q => Object.assign({}, q)));
+      });
+      if (CONFIG.shuffleQuestions && !CONFIG.keepGroupsTogether) result = shuffle(result);
+      return result;
+    }
+
+    document.getElementById("examTitle").textContent = CONFIG.title;
+    const totalDeliver = CONFIG.groups.reduce((acc, g) => {
+      const pc = CONFIG.questions.filter(q => q.group === g.name).length;
+      return acc + (g.pickCount > 0 ? Math.min(g.pickCount, pc) : pc);
+    }, 0);
+    document.getElementById("examMeta").textContent = CONFIG.studentClass + " • " + totalDeliver + " Questions" +
+      (CONFIG.timeMinutes > 0 ? " • " + CONFIG.timeMinutes + " min" : "") +
+      (CONFIG.negMarks > 0 ? " • Negative: -" + CONFIG.negMarks : "");
+    document.getElementById("stuClass").value = CONFIG.studentClass;
+    document.getElementById("stuSchool").value = CONFIG.school;
+    if (CONFIG.minimizeReset) document.getElementById("preExamWarn").classList.remove("hidden");
+    if (CONFIG.passcode) document.getElementById("passcodeWrap").classList.remove("hidden");
+
+    const up = new URLSearchParams(location.search);
+    if (up.get("uid")) document.getElementById("stuId").value = up.get("uid").toUpperCase();
+    if (up.get("name")) document.getElementById("stuName").value = up.get("name");
+    if (up.get("cls")) document.getElementById("stuClass").value = up.get("cls");
+    if (up.get("school")) document.getElementById("stuSchool").value = up.get("school");
+
+    function startExam() {
+      const err = document.getElementById("startErr");
+      err.textContent = "";
+      if (!document.getElementById("stuName").value.trim() || !document.getElementById("stuId").value.trim()) {
+        err.textContent = "Please enter your Name and 5-character User ID.";
+        return;
+      }
+      if (CONFIG.passcode && document.getElementById("stuPasscode").value.trim() !== CONFIG.passcode) {
+        err.textContent = "Incorrect exam passcode.";
+        return;
+      }
+      document.getElementById("startCard").classList.add("hidden");
+      document.getElementById("examCard").classList.remove("hidden");
+      document.getElementById("resetBanner").classList.add("hidden");
+      examActive = true;
+      resetExamQuestions(false);
+      startTimer();
+    }
+
+    function startTimer() {
+      if (timerInt) clearInterval(timerInt);
+      if (CONFIG.timeMinutes > 0) {
+        remainingSec = CONFIG.timeMinutes * 60;
+        const tb = document.getElementById("timerBox");
+        tb.classList.remove("hidden");
+        timerInt = setInterval(() => {
+          remainingSec--;
+          tb.textContent = String(Math.floor(remainingSec / 60)).padStart(2, "0") + ":" + String(remainingSec % 60).padStart(2, "0");
+          if (remainingSec <= 0) finishExam();
+        }, 1000);
+      }
+    }
+
+    function resetExamQuestions(fromMinimize) {
+      activeQuestions = buildExamSet();
+      userAnswers = {};
+      renderExam();
+      if (fromMinimize) {
+        resetCount++;
+        const rb = document.getElementById("resetBanner");
+        rb.textContent = "WARNING #" + resetCount + ": You minimized or left the exam screen! All questions and answers have been reset.";
+        rb.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    // Reset questions if student minimizes or switches tab/app during exam
+    if (CONFIG.minimizeReset) {
+      document.addEventListener("visibilitychange", () => {
+        if (examActive && document.hidden) {
+          resetExamQuestions(true);
+        }
+      });
+    }
+
+    function renderExam() {
+      const area = document.getElementById("qArea");
+      document.getElementById("qProgress").textContent = activeQuestions.length + " Questions";
+      const optWrapClass = CONFIG.horizontalMcq ? "opts-grid" : "";
+      area.innerHTML = activeQuestions.map((q, idx) => {
+        let body = "";
+        if (q.type === "MCQ") {
+          const letters = ["A", "B", "C", "D"];
+          const ansIdx = letters.indexOf(String(q.answer || "").trim().toUpperCase());
+          let opts = q.options.map((text, oi) => ({ text, isCorrect: oi === ansIdx }));
+          if (CONFIG.shuffleAnswers) opts = shuffle(opts);
+          q._renderedOpts = opts;
+          body = '<div class="' + optWrapClass + '">' + opts.map((opt, oi) =>
+            '<button type="button" class="opt-btn" data-q="' + idx + '" onclick="pickMcq(' + idx + ', ' + oi + ', this)">' + letters[oi] + '. ' + esc(opt.text) + '</button>'
+          ).join("") + '</div>';
+        } else if (q.type === "TF") {
+          let vals = ["True", "False"];
+          if (CONFIG.shuffleAnswers) vals = shuffle(vals);
+          body = '<div class="' + optWrapClass + '">' + vals.map(v =>
+            '<button type="button" class="opt-btn" data-q="' + idx + '" onclick="pickMcqVal(' + idx + ', '' + v + '', this)">' + v + '</button>'
+          ).join("") + '</div>';
+        } else if (q.type === "MATCH") {
+          const rights = shuffle(String(q.answer || "").split("|").map(x => x.trim()));
+          userAnswers[idx] = {};
+          body = q.options.map((left, li) =>
+            '<div class="match-row"><div><strong>' + esc(left) + '</strong></div>' +
+            '<select onchange="pickMatch(' + idx + ', ' + li + ', this.value)">' +
+            '<option value="">-- Select match --</option>' +
+            rights.map(r => '<option value="' + esc(r) + '">' + esc(r) + '</option>').join("") +
+            '</select></div>'
+          ).join("");
+        } else if (q.type === "ARRANGE") {
+          const items = shuffle(q.options);
+          userAnswers[idx] = items.slice();
+          body = '<div id="arrBox-' + idx + '">' + renderArrangeHtml(idx, userAnswers[idx]) + '</div>';
+        } else if (q.type === "DRAG") {
+          const chips = CONFIG.shuffleAnswers ? shuffle(q.options) : q.options;
+          const parts = esc(q.question).replace("___", '<span id="slot-' + idx + '" class="drop-slot">___</span>');
+          body = '<div style="margin-bottom:8px;font-size:1.05rem;">' + parts + '</div>' +
+            '<div class="chip-wrap">' + chips.map(w =>
+              '<span class="chip" data-q="' + idx + '" onclick="pickDrag(' + idx + ', '' + esc(w).replace(/'/g,"\'") + '', this)">' + esc(w) + '</span>'
+            ).join("") + '</div>';
+        }
+        const gLabel = q.group ? '<span class="g-pill">' + esc(q.group) + ' • ' + (Number(q.marks) || 1) + 'm</span>' : '';
+        const heading = q.type === "DRAG" ? "" : '<div style="font-size:1.05rem;font-weight:700;margin-bottom:6px;">' + (idx + 1) + '. ' + esc(q.question) + '</div>';
+        return '<div class="card" style="background:#1a1a24;border-top:none;border-left:3px solid #e50914;">' + gLabel + heading + body + '</div>';
+      }).join("");
+    }
+
+    function renderArrangeHtml(idx, arr) {
+      return arr.map((it, pos) =>
+        '<div class="arrange-item"><span>' + (pos + 1) + '. ' + esc(it) + '</span>' +
+        '<div><button type="button" class="btn-sm" onclick="moveArr(' + idx + ',' + pos + ',-1)">&#9650;</button> ' +
+        '<button type="button" class="btn-sm" onclick="moveArr(' + idx + ',' + pos + ',1)">&#9660;</button></div></div>'
+      ).join("");
+    }
+
+    function moveArr(idx, pos, dir) {
+      const a = userAnswers[idx];
+      const np = pos + dir;
+      if (np < 0 || np >= a.length) return;
+      [a[pos], a[np]] = [a[np], a[pos]];
+      document.getElementById("arrBox-" + idx).innerHTML = renderArrangeHtml(idx, a);
+    }
+
+    function pickMcq(idx, oi, btn) {
+      userAnswers[idx] = oi;
+      document.querySelectorAll('.opt-btn[data-q="' + idx + '"]').forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function pickMcqVal(idx, val, btn) {
+      userAnswers[idx] = val;
+      document.querySelectorAll('.opt-btn[data-q="' + idx + '"]').forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function pickMatch(idx, li, val) {
+      if (!userAnswers[idx]) userAnswers[idx] = {};
+      userAnswers[idx][li] = val;
+    }
+
+    function pickDrag(idx, word, el) {
+      userAnswers[idx] = word;
+      document.getElementById("slot-" + idx).textContent = word;
+      document.querySelectorAll('.chip[data-q="' + idx + '"]').forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function toggleReview() {
+      const ra = document.getElementById("reviewArea");
+      ra.classList.toggle("hidden");
+    }
+
+    function finishExam() {
+      examActive = false;
+      if (timerInt) clearInterval(timerInt);
+      let obtained = 0, total = 0;
+      const gStats = {};
+      const reviewItems = [];
+
+      activeQuestions.forEach((q, idx) => {
+        const m = Number(q.marks) || 1;
+        total += m;
+        const gName = q.group || "General";
+        if (!gStats[gName]) gStats[gName] = { got: 0, tot: 0 };
+        gStats[gName].tot += m;
+
+        const ua = userAnswers[idx];
+        let isOk = false;
+        let userText = "Not Answered";
+        let correctText = q.answer;
+
+        if (q.type === "MCQ") {
+          const cObj = (q._renderedOpts || []).find(o => o.isCorrect);
+          correctText = cObj ? cObj.text : q.answer;
+          if (typeof ua === "number" && q._renderedOpts && q._renderedOpts[ua]) {
+            userText = q._renderedOpts[ua].text;
+            isOk = !!q._renderedOpts[ua].isCorrect;
+            if (!isOk && CONFIG.negMarks > 0) obtained -= CONFIG.negMarks;
+          }
+        } else if (q.type === "TF" || q.type === "DRAG") {
+          userText = ua || "Not Answered";
+          isOk = String(ua || "").trim().toLowerCase() === String(q.answer || "").trim().toLowerCase();
+        } else if (q.type === "MATCH") {
+          const correctRights = String(q.answer || "").split("|").map(x => x.trim().toLowerCase());
+          let rightCount = 0;
+          correctRights.forEach((cr, li) => {
+            if (ua && String(ua[li] || "").trim().toLowerCase() === cr) rightCount++;
+          });
+          isOk = correctRights.length > 0 && rightCount === correctRights.length;
+          userText = rightCount + "/" + correctRights.length + " matched";
+        } else if (q.type === "ARRANGE") {
+          isOk = Array.isArray(ua) && ua.join("|") === q.options.join("|");
+          userText = Array.isArray(ua) ? ua.join(" → ") : "";
+          correctText = q.options.join(" → ");
+        }
+
+        if (isOk) { obtained += m; gStats[gName].got += m; }
+        reviewItems.push({ idx: idx + 1, q: q.question, isOk, userText, correctText });
+      });
+
+      if (obtained < 0) obtained = 0;
+      obtained = Math.round(obtained * 100) / 100;
+      const pct = total ? Math.round((obtained / total) * 100) : 0;
+      const status = pct >= (CONFIG.passPct || 40) ? "Passed" : "Needs Practice";
+      const breakdownStr = Object.entries(gStats).map(([k, v]) => k + ": " + v.got + "/" + v.tot).join(" • ");
+
+      document.getElementById("examCard").classList.add("hidden");
+      document.getElementById("resultCard").classList.remove("hidden");
+      document.getElementById("scoreText").textContent = obtained + " / " + total + " (" + pct + "%)";
+      document.getElementById("statusText").innerHTML = status === "Passed" ? '<span class="badge-pass">PASSED</span>' : '<span class="badge-fail">NEEDS PRACTICE</span>';
+      document.getElementById("groupBreakdown").textContent = breakdownStr;
+
+      if (CONFIG.showReview) {
+        document.getElementById("toggleReviewBtn").classList.remove("hidden");
+        document.getElementById("reviewArea").innerHTML = reviewItems.map(r =>
+          '<div class="review-item ' + (r.isOk ? 'review-ok' : 'review-bad') + '">' +
+          '<strong>Q' + r.idx + ':</strong> ' + esc(r.q) + '<br/>' +
+          '<span>Your Answer: <strong>' + esc(r.userText) + '</strong></span> | ' +
+          '<span>Correct: <strong>' + esc(r.correctText) + '</strong></span></div>'
+        ).join("");
+      }
+
+      const stuNameVal = document.getElementById("stuName").value.trim();
+      const stuIdVal = document.getElementById("stuId").value.trim().toUpperCase();
+      const stuClassVal = document.getElementById("stuClass").value.trim();
+      const stuSchoolVal = document.getElementById("stuSchool").value.trim();
+      const nowStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+      const certNo = "SIDHI-" + stuIdVal + "-" + String(Date.now()).slice(-5);
+
+      window._lastCertMeta = {
+        certNo, name: stuNameVal, userId: stuIdVal, studentClass: stuClassVal,
+        school: stuSchoolVal, quizTitle: CONFIG.title,
+        scoreText: obtained + " / " + total + " (" + pct + "%)",
+        status: status, dateStr: nowStr, signer: CONFIG.certSigner || "Exam Coordinator",
+        lang: CONFIG.certLang || "en", logo: CONFIG.schoolLogo || ""
+      };
+      drawCertificate(window._lastCertMeta);
+
+      const syncPayload = {
+        action: "logQuizResult",
+        timestamp: new Date().toLocaleString("en-IN"),
+        userId: stuIdVal,
+        name: stuNameVal,
+        studentClass: stuClassVal,
+        school: stuSchoolVal,
+        quizTitle: CONFIG.title + (breakdownStr ? " [" + breakdownStr + "]" : ""),
+        score: obtained + "/" + total,
+        status: status
+      };
+
+      if (CONFIG.scriptUrl && CONFIG.scriptUrl.startsWith("https://")) {
+        fetch(CONFIG.scriptUrl, {
+          method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: new URLSearchParams(syncPayload).toString()
+        }).then(() => {
+          document.getElementById("syncStatus").textContent = "Marks synced to SIDHI Portal!";
+        }).catch(() => {
+          try {
+            const q = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]");
+            q.push(syncPayload);
+            localStorage.setItem(PENDING_KEY, JSON.stringify(q));
+          } catch (e) {}
+          document.getElementById("syncStatus").textContent = "Offline: Saved locally and will retry when back online.";
+        });
+      }
+    }
+
+    function drawCertificate(info) {
+      const canvas = document.getElementById("certCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const isBn = info.lang === "bn";
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#fffdf7");
+      bg.addColorStop(1, "#f7f1e1");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#8b0000";
+      ctx.lineWidth = 22;
+      ctx.strokeRect(20, 20, W - 40, H - 40);
+
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 5;
+      ctx.strokeRect(46, 46, W - 92, H - 92);
+
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(56, 56, W - 112, H - 112);
+
+      const finishDraw = () => {
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#8b0000";
+        ctx.font = "bold 36px Georgia, serif";
+        ctx.fillText(String(info.school || "SIDHI SCHOOL PORTAL").toUpperCase(), W / 2, 130);
+
+        ctx.fillStyle = "#b8860b";
+        ctx.font = "bold 18px Arial, sans-serif";
+        ctx.fillText(isBn ? "সিদ্ধি • প্রথম–দশম শ্রেণি ডিজিটাল শিক্ষামঞ্চ" : "SIDHI • CLASS 1–10 DIGITAL LEARNING HUB", W / 2, 165);
+
+        ctx.strokeStyle = "#d4af37";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(220, 185); ctx.lineTo(W - 220, 185); ctx.stroke();
+
+        ctx.fillStyle = "#1f2937";
+        ctx.font = "bold 52px Georgia, serif";
+        ctx.fillText(isBn ? "কৃতিত্বের শংসাপত্র" : "CERTIFICATE OF ACHIEVEMENT", W / 2, 255);
+
+        ctx.fillStyle = "#4b5563";
+        ctx.font = "italic 24px Georgia, serif";
+        ctx.fillText(isBn ? "এই শংসাপত্রটি সাদরে প্রদান করা হচ্ছে" : "This certificate is proudly presented to", W / 2, 310);
+
+        ctx.fillStyle = "#8b0000";
+        ctx.font = "bold 50px Georgia, serif";
+        ctx.fillText(info.name, W / 2, 380);
+
+        ctx.strokeStyle = "#d4af37";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(260, 398); ctx.lineTo(W - 260, 398); ctx.stroke();
+
+        ctx.fillStyle = "#1f2937";
+        ctx.font = "23px Arial, sans-serif";
+        ctx.fillText(isBn ? "নিম্নলিখিত অনলাইন পরীক্ষায় সফলভাবে অংশগ্রহণের জন্য:" : "for successfully completing the online examination", W / 2, 448);
+
+        ctx.fillStyle = "#111827";
+        ctx.font = "bold 30px Georgia, serif";
+        ctx.fillText('"' + info.quizTitle + '"', W / 2, 495);
+
+        ctx.fillStyle = "rgba(139, 0, 0, 0.05)";
+        ctx.fillRect(150, 535, W - 300, 120);
+        ctx.strokeStyle = "#d4af37";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(150, 535, W - 300, 120);
+
+        const cols = [
+          { label: isBn ? "ইউজার আইডি" : "USER ID", val: info.userId, x: 255 },
+          { label: isBn ? "শ্রেণি" : "CLASS", val: info.studentClass, x: 455 },
+          { label: isBn ? "নম্বর" : "SCORE", val: info.scoreText, x: 695 },
+          { label: isBn ? "ফলাফল" : "RESULT", val: info.status.toUpperCase(), x: 935 }
+        ];
+        cols.forEach(c => {
+          ctx.fillStyle = "#6b7280";
+          ctx.font = "bold 14px Arial, sans-serif";
+          ctx.fillText(c.label, c.x, 575);
+          ctx.fillStyle = c.x === 935 ? (info.status === "Passed" ? "#15803d" : "#b91c1c") : "#111827";
+          ctx.font = "bold 24px Arial, sans-serif";
+          ctx.fillText(c.val, c.x, 618);
+        });
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#374151";
+        ctx.font = "bold 18px Arial, sans-serif";
+        ctx.fillText((isBn ? "তারিখ: " : "Date: ") + info.dateStr, 110, 720);
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "13px monospace";
+        ctx.fillText("Verify: " + info.certNo, 110, 748);
+
+        ctx.beginPath();
+        ctx.arc(W / 2, 725, 48, 0, Math.PI * 2);
+        ctx.fillStyle = "#d4af37"; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = "#8b0000"; ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#111";
+        ctx.font = "bold 14px Arial, sans-serif";
+        ctx.fillText("VERIFIED", W / 2, 722);
+        ctx.font = "bold 12px Arial, sans-serif";
+        ctx.fillText("SIDHI", W / 2, 740);
+
+        ctx.textAlign = "center";
+        ctx.strokeStyle = "#374151"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(W - 320, 720); ctx.lineTo(W - 110, 720); ctx.stroke();
+        ctx.fillStyle = "#111827";
+        ctx.font = "bold 18px Georgia, serif";
+        ctx.fillText(info.signer, W - 215, 748);
+        ctx.fillStyle = "#6b7280";
+        ctx.font = "14px Arial, sans-serif";
+        ctx.fillText(isBn ? "স্বাক্ষরকারী" : "Authorized Signatory", W - 215, 770);
+      };
+
+      if (info.logo) {
+        const li = new Image();
+        li.onload = () => {
+          ctx.drawImage(li, 85, 80, 95, 95);
+          finishDraw();
+        };
+        li.onerror = finishDraw;
+        li.src = info.logo;
+      } else {
+        finishDraw();
+      }
+    }
+
+    function downloadCertImage() {
+      const canvas = document.getElementById("certCanvas");
+      if (!canvas) return;
+      const info = window._lastCertMeta || {};
+      const fname = ("SIDHI_Certificate_" + (info.name || "Student") + "_" + (info.userId || "")).replace(/[^a-zA-Z0-9_-]+/g, "_") + ".png";
+      const link = document.createElement("a");
+      link.download = fname;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function downloadCertPdf() {
+      const canvas = document.getElementById("certCanvas");
+      if (!canvas) return;
+      const info = window._lastCertMeta || {};
+      const fname = ("SIDHI_Certificate_" + (info.name || "Student") + "_" + (info.userId || "")).replace(/[^a-zA-Z0-9_-]+/g, "_") + ".pdf";
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 297, 210);
+        pdf.save(fname);
+      } else {
+        window.print();
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+Upload index.html to a GitHub Pages folder/repository.

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SIDHI — Class 1–10 School Portal</title>
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <div class="app-wrapper">
@@ -52,7 +52,7 @@
         <div class="sub-tab-bar">
           <button id="btnStuLoginTab" class="sub-tab-btn active" type="button" onclick="switchStudentTab('login')" data-i18n="stuLoginTab">Student Login</button>
           <button id="btnStuRegTab" class="sub-tab-btn" type="button" onclick="switchStudentTab('register')" data-i18n="stuRegTab">New Registration</button>
-          <button id="btnStuForgotTab" class="sub-tab-btn" type="button" onclick="switchStudentTab('forgot')" data-i18n="forgotTab">Forgot Password?</button>
+          <button id="btnStuForgotTab" class="sub-tab-btn" type="button" onclick="switchStudentTab('forgot')" data-i18n="forgotTab">Forgot ID / Password?</button>
         </div>
 
         <!-- Student Login -->
@@ -120,18 +120,14 @@
           </div>
         </div>
 
-        <!-- Student Forgot Password -->
+        <!-- Student Forgot ID & Password (Mobile Number Only) -->
         <div id="studentForgotView" class="hidden">
           <form id="studentForgotForm" class="portal-form" novalidate>
             <div class="form-group">
-              <label for="stuForgotId"><span data-i18n="lblUserId">5-Digit User ID</span> <span class="req">*</span></label>
-              <input type="text" id="stuForgotId" maxlength="5" placeholder="e.g. A7K9P" required style="text-transform:uppercase;" />
-            </div>
-            <div class="form-group">
               <label for="stuForgotPhone"><span data-i18n="lblPhone">Registered 10-digit WhatsApp Number</span> <span class="req">*</span></label>
-              <input type="tel" id="stuForgotPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit number" required />
+              <input type="tel" id="stuForgotPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Enter 10-digit mobile number" required />
             </div>
-            <button class="btn btn-primary btn-block" type="submit" data-i18n="btnRecover">Recover Password</button>
+            <button class="btn btn-primary btn-block" type="submit" data-i18n="btnRecover">Find User ID &amp; Password</button>
           </form>
         </div>
 
@@ -149,7 +145,7 @@
           <div class="sub-tab-bar">
             <button id="btnTchLoginTab" class="sub-tab-btn active" type="button" onclick="switchTeacherAuthTab('login')" data-i18n="tchLoginTab">Teacher Login</button>
             <button id="btnTchRegTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('register')" data-i18n="stuRegTab">New Registration</button>
-            <button id="btnTchForgotTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('forgot')" data-i18n="forgotTab">Forgot Password?</button>
+            <button id="btnTchForgotTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('forgot')" data-i18n="forgotTab">Forgot ID / Password?</button>
           </div>
 
           <!-- Teacher Login -->
@@ -211,18 +207,14 @@
             </div>
           </div>
 
-          <!-- Teacher Forgot Password -->
+          <!-- Teacher Forgot ID & Password (Mobile Number Only) -->
           <div id="teacherForgotView" class="hidden">
             <form id="teacherForgotForm" class="portal-form" novalidate>
               <div class="form-group">
-                <label for="tchForgotId">5-Digit User ID <span class="req">*</span></label>
-                <input type="text" id="tchForgotId" maxlength="5" placeholder="e.g. T4M8Q" required style="text-transform:uppercase;" />
-              </div>
-              <div class="form-group">
                 <label for="tchForgotPhone">Registered 10-digit WhatsApp Number <span class="req">*</span></label>
-                <input type="tel" id="tchForgotPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit number" required />
+                <input type="tel" id="tchForgotPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Enter 10-digit mobile number" required />
               </div>
-              <button class="btn btn-primary btn-block" type="submit" data-i18n="btnRecover">Recover Password</button>
+              <button class="btn btn-primary btn-block" type="submit" data-i18n="btnRecover">Find User ID &amp; Password</button>
             </form>
           </div>
 
@@ -902,6 +894,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

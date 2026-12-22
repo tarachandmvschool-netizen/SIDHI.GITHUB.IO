@@ -1,4 +1,4 @@
-# SIDHI — Class 1–10 School Portal (v10 Complete Edition)
+# SIDHI — Class 1–10 School Portal (v11 — Mobile-Only ID & Password Recovery)
 
 ## Connected Google Apps Script URL
 `https://script.google.com/macros/s/AKfycbyOaO0-Tro1S_tvHVQXfCsHhmzizF8zYOIe9FxwU2vatzP09Y5UC3deBt-OmEk6PNrqVw/exec`
@@ -23,3 +23,6 @@
 3. Click **Deploy -> Manage deployments -> Edit (pencil) -> Version: New version -> Deploy** (keep **Execute as: Me**, **Who has access: Anyone**).
 4. Upload `index.html`, `styles.css`, and `app.js` directly to your GitHub repository root (replace old files).
 5. Hard-refresh (`Ctrl+F5`) or open in Incognito.
+
+## v11 Update
+- **Forgot ID / Password?** now asks for the **10-digit registered mobile number only** and displays both **User ID** and **Password** (including multiple student accounts sharing one parent phone number).

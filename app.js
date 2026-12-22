@@ -64,7 +64,7 @@ const I18N = {
     stuSub: "Login with your 5-character User ID & Password, or register to get one.",
     stuLoginTab: "Student Login",
     stuRegTab: "New Registration",
-    forgotTab: "Forgot Password?",
+    forgotTab: "Forgot ID / Password?",
     lblUserId: "5-Digit User ID",
     lblPass: "5-Digit Password",
     lblStuName: "Student Name",
@@ -73,7 +73,7 @@ const I18N = {
     lblPhone: "WhatsApp Mobile Number",
     btnStuLogin: "Login & Enter Class",
     btnRegister: "Register & Get User ID",
-    btnRecover: "Recover Password",
+    btnRecover: "Find User ID & Password",
     regSuccess: "Registration Successful",
     saveCredNote: "Save your User ID & Password below:",
     txtUserId: "User ID",
@@ -100,7 +100,7 @@ const I18N = {
     stuSub: "আপনার ৫ অক্ষরের ইউজার আইডি ও পাসওয়ার্ড দিয়ে লগইন করুন বা নতুন রেজিস্ট্রেশন করুন।",
     stuLoginTab: "লগইন",
     stuRegTab: "নতুন রেজিস্ট্রেশন",
-    forgotTab: "পাসওয়ার্ড ভুলে গেছেন?",
+    forgotTab: "আইডি / পাসওয়ার্ড ভুলে গেছেন?",
     lblUserId: "৫ অক্ষরের ইউজার আইডি",
     lblPass: "৫ অক্ষরের পাসওয়ার্ড",
     lblStuName: "ছাত্র/ছাত্রীর নাম",
@@ -109,7 +109,7 @@ const I18N = {
     lblPhone: "হোয়াটসঅ্যাপ মোবাইল নম্বর",
     btnStuLogin: "লগইন ও শ্রেণিতে প্রবেশ করুন",
     btnRegister: "রেজিস্ট্রেশন ও আইডি নিন",
-    btnRecover: "পাসওয়ার্ড জানুন",
+    btnRecover: "ইউজার আইডি ও পাসওয়ার্ড দেখুন",
     regSuccess: "রেজিস্ট্রেশন সফল হয়েছে",
     saveCredNote: "আপনার ইউজার আইডি এবং পাসওয়ার্ড লিখে রাখুন:",
     txtUserId: "ইউজার আইডি",
@@ -381,21 +381,21 @@ document.getElementById("studentLoginForm").addEventListener("submit", async (e)
 document.getElementById("studentForgotForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msgEl = document.getElementById("studentMessage");
-  const id = document.getElementById("stuForgotId").value.trim().toUpperCase();
   const phone = document.getElementById("stuForgotPhone").value.trim();
 
-  if (!id || !/^[0-9]{10}$/.test(phone)) {
-    showBanner(msgEl, "Enter your 5-character User ID and registered 10-digit WhatsApp number.", "error");
+  if (!/^[0-9]{10}$/.test(phone)) {
+    showBanner(msgEl, "Please enter a valid 10-digit registered mobile number.", "error");
     return;
   }
 
   await syncFromServer();
-  const stu = allStudents.find(s => String(s.userId || "").toUpperCase() === id && String(s.phone || "").replace(/\D/g, "").slice(-10) === phone);
-  if (!stu) {
-    showBanner(msgEl, "No matching student record found. Check your User ID and phone number.", "error");
+  const matches = allStudents.filter(s => String(s.phone || "").replace(/\D/g, "").slice(-10) === phone);
+  if (!matches.length) {
+    showBanner(msgEl, "No student account found for this mobile number.", "error");
     return;
   }
-  showBanner(msgEl, `Found! ${stu.name} (${stu.studentClass}) — Password: ${stu.password}`, "success");
+  const summary = matches.map(s => `${s.name} (${s.studentClass}) — User ID: ${s.userId} | Password: ${s.password}`).join("  •  ");
+  showBanner(msgEl, `Found ${matches.length} account(s): ${summary}`, "success");
 });
 
 // ==================== 2. TEACHER REGISTER, LOGIN, FORGOT & DASHBOARD ====================
@@ -460,21 +460,21 @@ document.getElementById("teacherLoginForm").addEventListener("submit", async (e)
 document.getElementById("teacherForgotForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msgEl = document.getElementById("teacherAuthMessage");
-  const id = document.getElementById("tchForgotId").value.trim().toUpperCase();
   const phone = document.getElementById("tchForgotPhone").value.trim();
 
-  if (!id || !/^[0-9]{10}$/.test(phone)) {
-    showBanner(msgEl, "Enter your 5-character User ID and registered 10-digit WhatsApp number.", "error");
+  if (!/^[0-9]{10}$/.test(phone)) {
+    showBanner(msgEl, "Please enter a valid 10-digit registered mobile number.", "error");
     return;
   }
 
   await syncFromServer();
-  const tch = allTeachers.find(t => String(t.userId || "").toUpperCase() === id && String(t.phone || "").replace(/\D/g, "").slice(-10) === phone);
-  if (!tch) {
-    showBanner(msgEl, "No matching teacher record found.", "error");
+  const matches = allTeachers.filter(t => String(t.phone || "").replace(/\D/g, "").slice(-10) === phone);
+  if (!matches.length) {
+    showBanner(msgEl, "No teacher account found for this mobile number.", "error");
     return;
   }
-  showBanner(msgEl, `Found! ${tch.name} (${tch.school}) — Password: ${tch.password}`, "success");
+  const summary = matches.map(t => `${t.name} (${t.school}) — User ID: ${t.userId} | Password: ${t.password}`).join("  •  ");
+  showBanner(msgEl, `Found ${matches.length} account(s): ${summary}`, "success");
 });
 
 document.getElementById("tchLogoutBtn").addEventListener("click", () => {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SIDHI — Class 1–10 School Portal</title>
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <div class="app-wrapper">
@@ -13,74 +13,76 @@
       <div class="brand">
         <div class="brand-icon">SI</div>
         <div>
-          <h1>SIDHI</h1>
-          <p class="brand-sub">Class 1 to 10 Learning Hub</p>
+          <h1 data-i18n="brandTitle">SIDHI</h1>
+          <p class="brand-sub" data-i18n="brandSub">Class 1 to 10 Learning Hub</p>
         </div>
       </div>
 
-      <nav class="panel-switcher panel-switcher-4" aria-label="Main Navigation">
-        <button id="btnStudentTab" class="tab-btn active" type="button" onclick="switchPanel('student')">
-          Student
-        </button>
-        <button id="btnTeacherTab" class="tab-btn" type="button" onclick="switchPanel('teacher')">
-          Teacher
-        </button>
-        <button id="btnAdminTab" class="tab-btn" type="button" onclick="switchPanel('admin')">
-          Admin
-        </button>
-        <button id="btnContactTab" class="tab-btn" type="button" onclick="switchPanel('contact')">
-          Contact
-        </button>
-      </nav>
+      <div class="header-right">
+        <div class="lang-toggle" role="group" aria-label="Language toggle">
+          <button id="btnLangEn" class="lang-btn active" type="button" onclick="setLanguage('en')">EN</button>
+          <button id="btnLangBn" class="lang-btn" type="button" onclick="setLanguage('bn')">বাংলা</button>
+        </div>
+
+        <nav class="panel-switcher panel-switcher-4" aria-label="Main Navigation">
+          <button id="btnStudentTab" class="tab-btn active" type="button" onclick="switchPanel('student')" data-i18n="tabStudent">Student</button>
+          <button id="btnTeacherTab" class="tab-btn" type="button" onclick="switchPanel('teacher')" data-i18n="tabTeacher">Teacher</button>
+          <button id="btnAdminTab" class="tab-btn" type="button" onclick="switchPanel('admin')" data-i18n="tabAdmin">Admin</button>
+          <button id="btnContactTab" class="tab-btn" type="button" onclick="switchPanel('contact')" data-i18n="tabContact">Contact</button>
+        </nav>
+      </div>
     </header>
+
+    <!-- NOTICE BOARD BANNER -->
+    <div id="noticeBoardBanner" class="notice-banner hidden" role="region" aria-label="Announcements">
+      <div class="notice-badge" data-i18n="noticeLabel">NOTICE</div>
+      <div class="notice-marquee-wrap">
+        <div id="noticeListText" class="notice-list-text"></div>
+      </div>
+    </div>
 
     <main class="main-content">
       <!-- ==================== 1. STUDENT PANEL ==================== -->
       <section id="studentPanel" class="panel-card" aria-labelledby="studentHeading">
         <div class="card-header">
-          <h2 id="studentHeading">Student Panel</h2>
-          <p>Login with your 5-character User ID &amp; Password, or register to get one.</p>
+          <h2 id="studentHeading" data-i18n="stuHeading">Student Panel</h2>
+          <p data-i18n="stuSub">Login with your 5-character User ID &amp; Password, or register to get one.</p>
         </div>
 
         <div class="sub-tab-bar">
-          <button id="btnStuLoginTab" class="sub-tab-btn active" type="button" onclick="switchStudentTab('login')">
-            Student Login
-          </button>
-          <button id="btnStuRegTab" class="sub-tab-btn" type="button" onclick="switchStudentTab('register')">
-            New Registration
-          </button>
+          <button id="btnStuLoginTab" class="sub-tab-btn active" type="button" onclick="switchStudentTab('login')" data-i18n="stuLoginTab">Student Login</button>
+          <button id="btnStuRegTab" class="sub-tab-btn" type="button" onclick="switchStudentTab('register')" data-i18n="stuRegTab">New Registration</button>
+          <button id="btnStuForgotTab" class="sub-tab-btn" type="button" onclick="switchStudentTab('forgot')" data-i18n="forgotTab">Forgot Password?</button>
         </div>
 
         <!-- Student Login -->
         <div id="studentLoginView">
           <form id="studentLoginForm" class="portal-form" novalidate>
             <div class="form-group">
-              <label for="stuLoginId">5-Digit User ID <span class="req">*</span></label>
-              <input type="text" id="stuLoginId" maxlength="5" placeholder="e.g. A7K9P" required autocomplete="username" />
+              <label for="stuLoginId"><span data-i18n="lblUserId">5-Digit User ID</span> <span class="req">*</span></label>
+              <input type="text" id="stuLoginId" maxlength="5" placeholder="e.g. A7K9P" required autocomplete="username" style="text-transform:uppercase;" />
             </div>
             <div class="form-group">
-              <label for="stuLoginPass">5-Digit Password <span class="req">*</span></label>
+              <label for="stuLoginPass"><span data-i18n="lblPass">5-Digit Password</span> <span class="req">*</span></label>
               <input type="password" id="stuLoginPass" maxlength="5" placeholder="Enter 5-character password" required autocomplete="current-password" />
             </div>
-            <button id="stuLoginBtn" class="btn btn-primary btn-block" type="submit">
-              Login &amp; Enter Class
-            </button>
+            <button id="stuLoginBtn" class="btn btn-primary btn-block" type="submit" data-i18n="btnStuLogin">Login &amp; Enter Class</button>
           </form>
         </div>
 
-        <!-- Student Self-Registration (NO Cluster or District needed) -->
+        <!-- Student Self-Registration -->
         <div id="studentRegisterView" class="hidden">
           <form id="studentRegisterForm" class="portal-form" novalidate>
             <div class="form-group">
-              <label for="stuRegName">Student Name <span class="req">*</span></label>
+              <label for="stuRegName"><span data-i18n="lblStuName">Student Name</span> <span class="req">*</span></label>
               <input type="text" id="stuRegName" placeholder="Enter full name" required />
             </div>
             <div class="form-group">
-              <label for="stuRegSchool">School Name <span class="req">*</span></label>
+              <label for="stuRegSchool"><span data-i18n="lblSchool">School Name</span> <span class="req">*</span></label>
               <input type="text" id="stuRegSchool" placeholder="Enter school name" required />
             </div>
             <div class="form-group">
-              <label for="stuRegClass">Class <span class="req">*</span></label>
+              <label for="stuRegClass"><span data-i18n="lblClass">Class</span> <span class="req">*</span></label>
               <select id="stuRegClass" required>
                 <option value="" disabled selected>-- Select Class --</option>
                 <option value="Class 1">Class 1</option>
@@ -96,29 +98,41 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="stuRegPhone">WhatsApp Mobile Number <span class="req">*</span></label>
+              <label for="stuRegPhone"><span data-i18n="lblPhone">WhatsApp Mobile Number</span> <span class="req">*</span></label>
               <input type="tel" id="stuRegPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit WhatsApp number" required />
             </div>
-            <button id="stuRegBtn" class="btn btn-primary btn-block" type="submit">
-              Register &amp; Get User ID
-            </button>
+            <button id="stuRegBtn" class="btn btn-primary btn-block" type="submit" data-i18n="btnRegister">Register &amp; Get User ID</button>
           </form>
 
-          <!-- Generated Credentials Card -->
           <div id="stuCredCard" class="cred-card hidden">
-            <h3>Registration Successful</h3>
-            <p class="cred-note">Save your User ID &amp; Password below:</p>
+            <h3 data-i18n="regSuccess">Registration Successful</h3>
+            <p class="cred-note" data-i18n="saveCredNote">Save your User ID &amp; Password below:</p>
             <div class="cred-grid">
               <div class="cred-item">
-                <span>User ID</span>
+                <span data-i18n="txtUserId">User ID</span>
                 <strong id="stuOutId">-----</strong>
               </div>
               <div class="cred-item">
-                <span>Password</span>
+                <span data-i18n="txtPass">Password</span>
                 <strong id="stuOutPass">-----</strong>
               </div>
             </div>
-</div>
+          </div>
+        </div>
+
+        <!-- Student Forgot Password -->
+        <div id="studentForgotView" class="hidden">
+          <form id="studentForgotForm" class="portal-form" novalidate>
+            <div class="form-group">
+              <label for="stuForgotId"><span data-i18n="lblUserId">5-Digit User ID</span> <span class="req">*</span></label>
+              <input type="text" id="stuForgotId" maxlength="5" placeholder="e.g. A7K9P" required style="text-transform:uppercase;" />
+            </div>
+            <div class="form-group">
+              <label for="stuForgotPhone"><span data-i18n="lblPhone">Registered 10-digit WhatsApp Number</span> <span class="req">*</span></label>
+              <input type="tel" id="stuForgotPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit number" required />
+            </div>
+            <button class="btn btn-primary btn-block" type="submit" data-i18n="btnRecover">Recover Password</button>
+          </form>
         </div>
 
         <div id="studentMessage" class="status-banner hidden" role="status" aria-live="polite"></div>
@@ -128,33 +142,28 @@
       <section id="teacherPanel" class="panel-card hidden" aria-labelledby="teacherHeading">
         <div id="teacherAuthView">
           <div class="card-header">
-            <h2 id="teacherHeading">Teacher Panel</h2>
-            <p>Login to manage your school students &amp; activity, or register as a new teacher.</p>
+            <h2 id="teacherHeading" data-i18n="tchHeading">Teacher Panel</h2>
+            <p data-i18n="tchSub">Login to manage your school students &amp; activity, or register as a new teacher.</p>
           </div>
 
           <div class="sub-tab-bar">
-            <button id="btnTchLoginTab" class="sub-tab-btn active" type="button" onclick="switchTeacherAuthTab('login')">
-              Teacher Login
-            </button>
-            <button id="btnTchRegTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('register')">
-              New Registration
-            </button>
+            <button id="btnTchLoginTab" class="sub-tab-btn active" type="button" onclick="switchTeacherAuthTab('login')" data-i18n="tchLoginTab">Teacher Login</button>
+            <button id="btnTchRegTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('register')" data-i18n="stuRegTab">New Registration</button>
+            <button id="btnTchForgotTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('forgot')" data-i18n="forgotTab">Forgot Password?</button>
           </div>
 
           <!-- Teacher Login -->
           <div id="teacherLoginView">
             <form id="teacherLoginForm" class="portal-form" novalidate>
               <div class="form-group">
-                <label for="tchLoginId">5-Digit User ID <span class="req">*</span></label>
-                <input type="text" id="tchLoginId" maxlength="5" placeholder="e.g. T4M8Q" required />
+                <label for="tchLoginId"><span data-i18n="lblUserId">5-Digit User ID</span> <span class="req">*</span></label>
+                <input type="text" id="tchLoginId" maxlength="5" placeholder="e.g. T4M8Q" required style="text-transform:uppercase;" />
               </div>
               <div class="form-group">
-                <label for="tchLoginPass">5-Digit Password <span class="req">*</span></label>
+                <label for="tchLoginPass"><span data-i18n="lblPass">5-Digit Password</span> <span class="req">*</span></label>
                 <input type="password" id="tchLoginPass" maxlength="5" placeholder="Enter 5-character password" required />
               </div>
-              <button id="tchLoginBtn" class="btn btn-primary btn-block" type="submit">
-                Login to Teacher Dashboard
-              </button>
+              <button id="tchLoginBtn" class="btn btn-primary btn-block" type="submit" data-i18n="btnTchLogin">Login to Teacher Dashboard</button>
             </form>
           </div>
 
@@ -183,14 +192,12 @@
                 <label for="tchRegPhone">WhatsApp Mobile Number <span class="req">*</span></label>
                 <input type="tel" id="tchRegPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit WhatsApp number" required />
               </div>
-              <button id="tchRegBtn" class="btn btn-primary btn-block" type="submit">
-                Register &amp; Get User ID
-              </button>
+              <button id="tchRegBtn" class="btn btn-primary btn-block" type="submit" data-i18n="btnRegister">Register &amp; Get User ID</button>
             </form>
 
             <div id="tchCredCard" class="cred-card hidden">
-              <h3>Teacher Registration Successful</h3>
-              <p class="cred-note">Save your User ID &amp; Password below:</p>
+              <h3 data-i18n="regSuccess">Registration Successful</h3>
+              <p class="cred-note" data-i18n="saveCredNote">Save your User ID &amp; Password below:</p>
               <div class="cred-grid">
                 <div class="cred-item">
                   <span>User ID</span>
@@ -201,20 +208,32 @@
                   <strong id="tchOutPass">-----</strong>
                 </div>
               </div>
-</div>
+            </div>
+          </div>
+
+          <!-- Teacher Forgot Password -->
+          <div id="teacherForgotView" class="hidden">
+            <form id="teacherForgotForm" class="portal-form" novalidate>
+              <div class="form-group">
+                <label for="tchForgotId">5-Digit User ID <span class="req">*</span></label>
+                <input type="text" id="tchForgotId" maxlength="5" placeholder="e.g. T4M8Q" required style="text-transform:uppercase;" />
+              </div>
+              <div class="form-group">
+                <label for="tchForgotPhone">Registered 10-digit WhatsApp Number <span class="req">*</span></label>
+                <input type="tel" id="tchForgotPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit number" required />
+              </div>
+              <button class="btn btn-primary btn-block" type="submit" data-i18n="btnRecover">Recover Password</button>
+            </form>
           </div>
 
           <div id="teacherAuthMessage" class="status-banner hidden" role="status" aria-live="polite"></div>
 
-          <!-- ONLY FOR TEACHER BUTTON -->
           <div class="teacher-only-wrap">
-            <a href="https://sites.google.com/view/teacherprosan/home" target="_blank" rel="noopener" class="btn btn-teacher-only btn-block">
-              ONLY FOR TEACHER
-            </a>
+            <a href="https://sites.google.com/view/teacherprosan/home" target="_blank" rel="noopener" class="btn btn-teacher-only btn-block">ONLY FOR TEACHER</a>
           </div>
         </div>
 
-        <!-- Teacher Dashboard (Logged In) -->
+        <!-- Teacher Dashboard -->
         <div id="teacherDashboardView" class="hidden">
           <div class="dashboard-header">
             <div>
@@ -222,27 +241,21 @@
               <p id="tchDashSub" class="subtitle">School records &amp; student monitoring</p>
             </div>
             <div class="toolbar">
-              <a href="https://sites.google.com/view/teacherprosan/home" target="_blank" rel="noopener" class="btn btn-teacher-only">
-                ONLY FOR TEACHER
-              </a>
+              <a href="https://sites.google.com/view/teacherprosan/home" target="_blank" rel="noopener" class="btn btn-teacher-only">ONLY FOR TEACHER</a>
               <button id="tchRefreshBtn" class="btn btn-secondary" type="button">Refresh</button>
               <button id="tchLogoutBtn" class="btn btn-outline" type="button">Logout</button>
             </div>
           </div>
 
           <div class="sub-tab-bar">
-            <button id="btnTchAddStuTab" class="sub-tab-btn active" type="button" onclick="switchTeacherDashTab('add')">
-              Add Student
-            </button>
-            <button id="btnTchMyStuTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('students')">
-              My School Students
-            </button>
-            <button id="btnTchLogsTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('logs')">
-              School Activity Logs
-            </button>
+            <button id="btnTchAddStuTab" class="sub-tab-btn active" type="button" onclick="switchTeacherDashTab('add')">Add Student</button>
+            <button id="btnTchBulkTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('bulk')">Bulk CSV Import</button>
+            <button id="btnTchMyStuTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('students')">My School Students</button>
+            <button id="btnTchLogsTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('logs')">Activity Logs</button>
+            <button id="btnTchQuizTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('quiz')">Quiz Results</button>
           </div>
 
-          <!-- Add Student for Teacher's School -->
+          <!-- Teacher Add Student -->
           <div id="tchAddStuView">
             <form id="tchAddStuForm" class="portal-form" novalidate>
               <div class="form-group">
@@ -273,16 +286,14 @@
               <div class="form-row-2">
                 <div class="form-group">
                   <label for="tchNewStuId">Manual 5-Char User ID <span class="opt">(Optional)</span></label>
-                  <input type="text" id="tchNewStuId" maxlength="5" placeholder="Auto if blank (e.g. A7K9P)" style="text-transform:uppercase;" />
+                  <input type="text" id="tchNewStuId" maxlength="5" placeholder="Auto if blank" style="text-transform:uppercase;" />
                 </div>
                 <div class="form-group">
                   <label for="tchNewStuPass">Manual 5-Char Password <span class="opt">(Optional)</span></label>
-                  <input type="text" id="tchNewStuPass" maxlength="5" placeholder="Auto if blank (e.g. M3X8Q)" style="text-transform:uppercase;" />
+                  <input type="text" id="tchNewStuPass" maxlength="5" placeholder="Auto if blank" style="text-transform:uppercase;" />
                 </div>
               </div>
-              <button id="tchAddStuBtn" class="btn btn-primary btn-block" type="submit">
-                Add Student &amp; Generate ID
-              </button>
+              <button id="tchAddStuBtn" class="btn btn-primary btn-block" type="submit">Add Student &amp; Generate ID</button>
             </form>
 
             <div id="tchAddStuCred" class="cred-card hidden">
@@ -297,11 +308,29 @@
                   <strong id="tchNewOutPass">-----</strong>
                 </div>
               </div>
-</div>
+            </div>
             <div id="tchDashMsg" class="status-banner hidden" role="status" aria-live="polite"></div>
           </div>
 
-          <!-- My School Students Table -->
+          <!-- Teacher Bulk CSV Import -->
+          <div id="tchBulkView" class="hidden">
+            <div class="card-subheader">
+              <p>Upload a <strong>.csv</strong> file with columns: <code>Name, Class, Phone</code> (example: <code>Rahul Das, Class 6, 9876543210</code>). Unique 5-character User IDs and Passwords will be generated automatically.</p>
+            </div>
+            <div class="portal-form">
+              <div class="form-group">
+                <label for="tchBulkCsv">Select CSV File</label>
+                <input type="file" id="tchBulkCsv" accept=".csv,text/csv" />
+              </div>
+              <div class="toolbar">
+                <button id="tchBulkImportBtn" class="btn btn-primary" type="button" onclick="handleBulkImport('teacher')">Import Students</button>
+                <button class="btn btn-outline" type="button" onclick="downloadSampleCsv('teacher')">Download Sample CSV</button>
+              </div>
+            </div>
+            <div id="tchBulkMsg" class="status-banner hidden" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- Teacher My School Students -->
           <div id="tchMyStuView" class="hidden">
             <div class="stats-row">
               <div class="stat-box">
@@ -324,6 +353,7 @@
                 <option value="Class 10">Class 10</option>
               </select>
               <input type="search" id="tchSearchStu" placeholder="Search name, User ID, or phone..." />
+              <button class="btn btn-secondary" type="button" onclick="printStudentList('teacher')">Print List</button>
             </div>
             <div class="table-wrap">
               <table>
@@ -345,7 +375,7 @@
             </div>
           </div>
 
-          <!-- School Activity Logs -->
+          <!-- Teacher Activity Logs -->
           <div id="tchLogsView" class="hidden">
             <div class="stats-row">
               <div class="stat-box">
@@ -373,6 +403,32 @@
               </table>
             </div>
           </div>
+
+          <!-- Teacher Quiz Results -->
+          <div id="tchQuizView" class="hidden">
+            <div class="search-bar-row">
+              <input type="search" id="tchSearchQuiz" placeholder="Search student, class, or quiz..." />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Date &amp; Time</th>
+                    <th>User ID</th>
+                    <th>Student Name</th>
+                    <th>Class</th>
+                    <th>Quiz Title</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tchQuizBody">
+                  <tr><td colspan="8" class="empty-cell">No quiz results recorded yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -381,7 +437,7 @@
         <div id="adminLoginView">
           <div class="card-header">
             <h2 id="adminHeading">Admin Panel</h2>
-            <p>Sign in with master admin credentials to view all schools, teachers, students, and logs.</p>
+            <p>Sign in with master admin credentials to manage schools, notices, teachers, students, and quiz results.</p>
           </div>
           <form id="adminLoginForm" class="portal-form" novalidate>
             <div class="form-group">
@@ -423,28 +479,43 @@
               <span class="stat-label">Total Logins</span>
               <span id="admStatLogs" class="stat-value">0</span>
             </div>
+            <div class="stat-box">
+              <span class="stat-label">Quiz Results</span>
+              <span id="admStatQuiz" class="stat-value">0</span>
+            </div>
           </div>
 
           <div class="sub-tab-bar">
-            <button id="btnAdmStuTab" class="sub-tab-btn active" type="button" onclick="switchAdminTab('students')">
-              All Students
-            </button>
-            <button id="btnAdmTchTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('teachers')">
-              All Teachers
-            </button>
-            <button id="btnAdmLogsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('logs')">
-              All Access Logs
-            </button>
-            <button id="btnAdmAddStuTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('addStudent')">
-              + Add Student
-            </button>
-            <button id="btnAdmAddTchTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('addTeacher')">
-              + Add Teacher
-            </button>
+            <button id="btnAdmStuTab" class="sub-tab-btn active" type="button" onclick="switchAdminTab('students')">Students</button>
+            <button id="btnAdmTchTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('teachers')">Teachers</button>
+            <button id="btnAdmLogsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('logs')">Access Logs</button>
+            <button id="btnAdmQuizTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('quiz')">Quiz Results</button>
+            <button id="btnAdmNoticesTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('notices')">Notices</button>
+            <button id="btnAdmPromoteTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('promote')">Promote Class</button>
+            <button id="btnAdmBulkTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('bulk')">Bulk CSV</button>
+            <button id="btnAdmAddStuTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('addStudent')">+ Add Student</button>
+            <button id="btnAdmAddTchTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('addTeacher')">+ Add Teacher</button>
           </div>
 
-          <div class="search-bar-row">
+          <div id="admFilterRow" class="search-bar-row">
+            <select id="admFilterSchool">
+              <option value="ALL">All Schools</option>
+            </select>
+            <select id="admFilterClass">
+              <option value="ALL">All Classes</option>
+              <option value="Class 1">Class 1</option>
+              <option value="Class 2">Class 2</option>
+              <option value="Class 3">Class 3</option>
+              <option value="Class 4">Class 4</option>
+              <option value="Class 5">Class 5</option>
+              <option value="Class 6">Class 6</option>
+              <option value="Class 7">Class 7</option>
+              <option value="Class 8">Class 8</option>
+              <option value="Class 9">Class 9</option>
+              <option value="Class 10">Class 10</option>
+            </select>
             <input type="search" id="admSearchInput" placeholder="Search name, school, class, cluster, district, or ID..." />
+            <button class="btn btn-secondary" type="button" onclick="printStudentList('admin')">Print List</button>
           </div>
 
           <!-- Admin Students Table -->
@@ -513,6 +584,118 @@
             </table>
           </div>
 
+          <!-- Admin Quiz Results Table -->
+          <div id="admQuizView" class="table-wrap hidden">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Date &amp; Time</th>
+                  <th>User ID</th>
+                  <th>Student Name</th>
+                  <th>Class</th>
+                  <th>School</th>
+                  <th>Quiz Title</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="admQuizBody">
+                <tr><td colspan="9" class="empty-cell">No quiz results recorded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Admin Notices Management -->
+          <div id="admNoticesView" class="hidden">
+            <form id="admNoticeForm" class="portal-form" novalidate>
+              <div class="form-group">
+                <label for="admNoticeText">New Announcement / Notice <span class="req">*</span></label>
+                <textarea id="admNoticeText" rows="3" placeholder="e.g. Half-yearly exams start next Monday for Classes 6–10." required></textarea>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">Post Notice</button>
+            </form>
+            <div id="admNoticeMsg" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+            <div class="table-wrap" style="margin-top:16px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Date &amp; Time</th>
+                    <th>Notice Message</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admNoticesBody">
+                  <tr><td colspan="4" class="empty-cell">No active notices.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Admin Promote Class -->
+          <div id="admPromoteView" class="hidden">
+            <form id="admPromoteForm" class="portal-form" novalidate>
+              <div class="form-group">
+                <label for="prmSchool">Select School <span class="req">*</span></label>
+                <select id="prmSchool" required>
+                  <option value="ALL">All Schools</option>
+                </select>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="prmFromClass">From Class <span class="req">*</span></label>
+                  <select id="prmFromClass" required>
+                    <option value="Class 1">Class 1</option>
+                    <option value="Class 2">Class 2</option>
+                    <option value="Class 3">Class 3</option>
+                    <option value="Class 4">Class 4</option>
+                    <option value="Class 5">Class 5</option>
+                    <option value="Class 6">Class 6</option>
+                    <option value="Class 7">Class 7</option>
+                    <option value="Class 8">Class 8</option>
+                    <option value="Class 9">Class 9</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="prmToClass">To Class <span class="req">*</span></label>
+                  <select id="prmToClass" required>
+                    <option value="Class 2">Class 2</option>
+                    <option value="Class 3">Class 3</option>
+                    <option value="Class 4">Class 4</option>
+                    <option value="Class 5">Class 5</option>
+                    <option value="Class 6">Class 6</option>
+                    <option value="Class 7">Class 7</option>
+                    <option value="Class 8">Class 8</option>
+                    <option value="Class 9">Class 9</option>
+                    <option value="Class 10">Class 10</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">Promote Students (Keep Same ID &amp; Password)</button>
+            </form>
+            <div id="admPromoteMsg" class="status-banner hidden" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- Admin Bulk CSV Import -->
+          <div id="admBulkView" class="hidden">
+            <div class="card-subheader">
+              <p>Upload a <strong>.csv</strong> file with columns: <code>Name, School, Class, Phone</code> (optional 5th/6th: <code>Cluster, District</code>).</p>
+            </div>
+            <div class="portal-form">
+              <div class="form-group">
+                <label for="admBulkCsv">Select CSV File</label>
+                <input type="file" id="admBulkCsv" accept=".csv,text/csv" />
+              </div>
+              <div class="toolbar">
+                <button class="btn btn-primary" type="button" onclick="handleBulkImport('admin')">Import Students</button>
+                <button class="btn btn-outline" type="button" onclick="downloadSampleCsv('admin')">Download Sample CSV</button>
+              </div>
+            </div>
+            <div id="admBulkMsg" class="status-banner hidden" role="status" aria-live="polite"></div>
+          </div>
+
           <!-- Admin Add Student Manually -->
           <div id="admAddStuView" class="hidden">
             <form id="admAddStuForm" class="portal-form" novalidate>
@@ -567,9 +750,7 @@
                   <input type="text" id="admNewStuPass" maxlength="5" placeholder="e.g. M3X8Q" style="text-transform:uppercase;" required />
                 </div>
               </div>
-              <button id="admAddStuBtn" class="btn btn-primary btn-block" type="submit">
-                Add Student Manually
-              </button>
+              <button id="admAddStuBtn" class="btn btn-primary btn-block" type="submit">Add Student Manually</button>
             </form>
             <div id="admAddStuMsg" class="status-banner hidden" role="status" aria-live="polite"></div>
           </div>
@@ -611,9 +792,7 @@
                   <input type="text" id="admNewTchPass" maxlength="5" placeholder="e.g. K9P2R" style="text-transform:uppercase;" required />
                 </div>
               </div>
-              <button id="admAddTchBtn" class="btn btn-primary btn-block" type="submit">
-                Add Teacher Manually
-              </button>
+              <button id="admAddTchBtn" class="btn btn-primary btn-block" type="submit">Add Teacher Manually</button>
             </form>
             <div id="admAddTchMsg" class="status-banner hidden" role="status" aria-live="polite"></div>
           </div>
@@ -623,29 +802,29 @@
       <!-- ==================== 4. CONTACT PANEL ==================== -->
       <section id="contactPanel" class="panel-card hidden" aria-labelledby="contactHeading">
         <div class="card-header">
-          <h2 id="contactHeading">Contact Support</h2>
-          <p>Submit your query with your User ID, Password, and an optional image. Our team will respond directly.</p>
+          <h2 id="contactHeading" data-i18n="cntHeading">Contact Support</h2>
+          <p data-i18n="cntSub">Submit your query with your User ID, Password, and an optional image. Our team will respond directly.</p>
         </div>
 
         <form id="contactForm" class="portal-form" novalidate>
           <div class="form-row-2">
             <div class="form-group">
-              <label for="cntUserId">User ID <span class="req">*</span></label>
+              <label for="cntUserId"><span data-i18n="lblUserId">User ID</span> <span class="req">*</span></label>
               <input type="text" id="cntUserId" maxlength="20" placeholder="Enter your User ID" required />
             </div>
             <div class="form-group">
-              <label for="cntPassword">Password <span class="req">*</span></label>
+              <label for="cntPassword"><span data-i18n="lblPass">Password</span> <span class="req">*</span></label>
               <input type="password" id="cntPassword" maxlength="20" placeholder="Enter your Password" required />
             </div>
           </div>
 
           <div class="form-group">
-            <label for="cntQuery">Your Query / Issue <span class="req">*</span></label>
+            <label for="cntQuery"><span data-i18n="lblQuery">Your Query / Issue</span> <span class="req">*</span></label>
             <textarea id="cntQuery" rows="5" placeholder="Describe your problem or question in detail..." required></textarea>
           </div>
 
           <div class="form-group">
-            <label for="cntImage">Attach Image (Optional, Max 5 MB)</label>
+            <label for="cntImage" data-i18n="lblAttach">Attach Image (Optional, Max 5 MB)</label>
             <input type="file" id="cntImage" accept="image/*" />
             <div id="cntImagePreviewWrap" class="img-preview-wrap hidden">
               <img id="cntImagePreview" src="" alt="Selected attachment preview" />
@@ -653,9 +832,7 @@
             </div>
           </div>
 
-          <button id="cntSubmitBtn" class="btn btn-primary btn-block" type="submit">
-            Send Query
-          </button>
+          <button id="cntSubmitBtn" class="btn btn-primary btn-block" type="submit" data-i18n="btnSendQuery">Send Query</button>
         </form>
 
         <div id="contactMessage" class="status-banner hidden" role="status" aria-live="polite"></div>
@@ -663,6 +840,68 @@
     </main>
   </div>
 
-  <script src="app.js?v=8"></script>
+  <!-- IN-PAGE EDIT MODAL (No browser popups / No URLs shown) -->
+  <div id="editModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="editModalTitle">Edit Record</h3>
+        <button type="button" class="btn-close-modal" onclick="closeEditModal()">&times;</button>
+      </div>
+      <form id="editRecordForm" class="portal-form" novalidate>
+        <input type="hidden" id="editRole" />
+        <input type="hidden" id="editUserId" />
+        <div class="form-group">
+          <label for="editName">Name <span class="req">*</span></label>
+          <input type="text" id="editName" required />
+        </div>
+        <div id="editClassWrap" class="form-group">
+          <label for="editClass">Class <span class="req">*</span></label>
+          <select id="editClass">
+            <option value="Class 1">Class 1</option>
+            <option value="Class 2">Class 2</option>
+            <option value="Class 3">Class 3</option>
+            <option value="Class 4">Class 4</option>
+            <option value="Class 5">Class 5</option>
+            <option value="Class 6">Class 6</option>
+            <option value="Class 7">Class 7</option>
+            <option value="Class 8">Class 8</option>
+            <option value="Class 9">Class 9</option>
+            <option value="Class 10">Class 10</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editSchool">School Name <span class="req">*</span></label>
+          <input type="text" id="editSchool" required />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="editPhone">WhatsApp Number <span class="req">*</span></label>
+            <input type="tel" id="editPhone" maxlength="10" pattern="[0-9]{10}" required />
+          </div>
+          <div class="form-group">
+            <label for="editPassword">5-Char Password <span class="req">*</span></label>
+            <input type="text" id="editPassword" maxlength="5" style="text-transform:uppercase;" required />
+          </div>
+        </div>
+        <div id="editExtraWrap" class="form-row-2 hidden">
+          <div class="form-group">
+            <label for="editCluster">Cluster</label>
+            <input type="text" id="editCluster" />
+          </div>
+          <div class="form-group">
+            <label for="editDistrict">District</label>
+            <input type="text" id="editDistrict" />
+          </div>
+        </div>
+        <div class="toolbar">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <button type="button" class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+        </div>
+      </form>
+      <div id="editModalMsg" class="status-banner hidden"></div>
+    </div>
+  </div>
+
+  <script src="app.js?v=10"></script>
 </body>
 </html>

@@ -46,21 +46,51 @@ const I18N = {
     brandTitle: "SIDHI", brandSub: "Unified Class 1–10 Learning & Exam Portal",
     tabStudent: "Student", tabTeacher: "Teacher", tabAdmin: "Admin", tabContact: "Contact",
     noticeLabel: "NOTICE", stuHeading: "Student Panel",
-    stuSub: "Login to read chapters, track your progress, give exams, and download certificates."
+    stuSub: "Login to read chapters, track your progress, give exams, and download certificates.",
+    stuLoginTab: "Student Login", stuRegTab: "New Registration", forgotTab: "Forgot ID / Password?",
+    lblUserId: "5-Digit User ID", lblPass: "5-Digit Password", btnStuLogin: "Login to Learning Dashboard",
+    btnRegister: "Register & Get User ID", btnVerify: "Verify & Find ID / Password",
+    stuChaptersTab: "Study Chapters", stuExamsTab: "Take Exams", stuHistoryTab: "My Results & Progress",
+    btnLearnTab: "Learn (Chapters)", btnTestTab: "Test (Admin Exams)", btnMyScoresTab: "My Scores",
+    btnRefresh: "Refresh", btnLogout: "Logout",
+    tchHeading: "Teacher Panel", tchLoginTab: "Teacher Login", btnTchLogin: "Login to Teacher Dashboard",
+    tchSummaryTab: "Progress Summary", tchStudentsTab: "My Students", tchProgressTab: "Chapter Logs",
+    tchQuizTab: "Exam Logs", tchAddStuTab: "+ Add Student", btnExportCsv: "Export CSV", btnPrint: "Print",
+    admHeading: "Admin Panel", btnAdmLogin: "Login as Admin",
+    admBuilderTab: "Content Builder (Cloud Repo)", admChaptersTab: "Manage Chapters", admExamsTab: "Manage Exams",
+    admProgressTab: "Reading Progress", admQuizTab: "Exam Results", admStudentsTab: "Students",
+    admTeachersTab: "Teachers", admNoticesTab: "Notices",
+    cntHeading: "Contact Support", btnSendQuery: "Send Query"
   },
   bn: {
     brandTitle: "সিদ্ধি (SIDHI)", brandSub: "প্রথম থেকে দশম শ্রেণির সমন্বিত শিক্ষামঞ্চ",
     tabStudent: "ছাত্র-ছাত্রী", tabTeacher: "শিক্ষক", tabAdmin: "অ্যাডমিন", tabContact: "যোগাযোগ",
     noticeLabel: "বিজ্ঞপ্তি", stuHeading: "ছাত্র-ছাত্রী প্যানেল",
-    stuSub: "অধ্যায় পড়ুন, পরীক্ষা দিন, অগ্রগতি দেখুন এবং সার্টিফিকেট ডাউনলোড করুন।"
+    stuSub: "অধ্যায় পড়ুন, পরীক্ষা দিন, অগ্রগতি দেখুন এবং সার্টিফিকেট ডাউনলোড করুন।",
+    stuLoginTab: "ছাত্র-ছাত্রী লগইন", stuRegTab: "নতুন নিবন্ধন", forgotTab: "আইডি / পাসওয়ার্ড ভুলে গেছেন?",
+    lblUserId: "৫-অক্ষরের ইউজার আইডি", lblPass: "৫-অক্ষরের পাসওয়ার্ড", btnStuLogin: "লার্নিং ড্যাশবোর্ডে লগইন করুন",
+    btnRegister: "নিবন্ধন করুন ও আইডি নিন", btnVerify: "যাচাই করুন ও আইডি/পাসওয়ার্ড দেখুন",
+    stuChaptersTab: "অধ্যায় পড়ুন", stuExamsTab: "পরীক্ষা দিন", stuHistoryTab: "আমার ফলাফল ও অগ্রগতি",
+    btnLearnTab: "পড়াশোনা (অধ্যায়)", btnTestTab: "পরীক্ষা (অ্যাডমিন টেস্ট)", btnMyScoresTab: "আমার নম্বর",
+    btnRefresh: "রিফ্রেশ", btnLogout: "লগআউট",
+    tchHeading: "শিক্ষক প্যানেল", tchLoginTab: "শিক্ষক লগইন", btnTchLogin: "শিক্ষক ড্যাশবোর্ডে লগইন করুন",
+    tchSummaryTab: "অগ্রগতির সারসংক্ষেপ", tchStudentsTab: "আমার ছাত্র-ছাত্রী", tchProgressTab: "অধ্যায় লগ",
+    tchQuizTab: "পরীক্ষার লগ", tchAddStuTab: "+ ছাত্র-ছাত্রী যোগ করুন", btnExportCsv: "CSV ডাউনলোড", btnPrint: "প্রিন্ট",
+    admHeading: "অ্যাডমিন প্যানেল", btnAdmLogin: "অ্যাডমিন হিসেবে লগইন করুন",
+    admBuilderTab: "কনটেন্ট বিল্ডার", admChaptersTab: "অধ্যায় পরিচালনা", admExamsTab: "পরীক্ষা পরিচালনা",
+    admProgressTab: "পড়ার অগ্রগতি", admQuizTab: "পরীক্ষার ফলাফল", admStudentsTab: "ছাত্র-ছাত্রী",
+    admTeachersTab: "শিক্ষকবৃন্দ", admNoticesTab: "বিজ্ঞপ্তিসমূহ",
+    cntHeading: "সহায়তা ও যোগাযোগ", btnSendQuery: "প্রশ্ন পাঠান"
   }
 };
 
 function setLanguage(l) {
-  currentLang = l;
-  document.getElementById("btnLangEn").classList.toggle("active", l === "en");
-  document.getElementById("btnLangBn").classList.toggle("active", l === "bn");
-  const d = I18N[l] || I18N.en;
+  currentLang = (l === "bn") ? "bn" : "en";
+  try { localStorage.setItem("sidhi_lang", currentLang); } catch {}
+  document.documentElement.lang = currentLang === "bn" ? "bn" : "en";
+  document.getElementById("btnLangEn").classList.toggle("active", currentLang === "en");
+  document.getElementById("btnLangBn").classList.toggle("active", currentLang === "bn");
+  const d = I18N[currentLang] || I18N.en;
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const k = el.getAttribute("data-i18n");
     if (d[k]) el.textContent = d[k];
@@ -1341,5 +1371,6 @@ async function publishExamPackageToCloudRepo() {
 async function publishSingleExamHtmlToCloudRepo() { return publishExamPackageToCloudRepo(); }
 
 loadGhSettings();
+try { const savedLang = localStorage.getItem("sidhi_lang"); if (savedLang) setLanguage(savedLang); } catch {}
 flushPendingSync();
 syncAll();

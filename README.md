@@ -1,4 +1,4 @@
-# SIDHI v33 — Complete Clean Setup Guide
+# SIDHI v34 — Full Bengali (বাংলা) UI Translation — Complete Clean Setup Guide
 
 ## What Is Included in This ZIP
 - `index.html` — Student, Teacher, Admin, and Contact panels (Red & Black mobile-first UI, `?v=33`).

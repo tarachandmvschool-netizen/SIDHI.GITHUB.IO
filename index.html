@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SIDHI v33 — Unified School Learning Portal (LMS)</title>
-  <link rel="stylesheet" href="styles.css?v=33" />
+  <title>SIDHI v34 — Unified School Learning Portal (LMS)</title>
+  <link rel="stylesheet" href="styles.css?v=34" />
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
@@ -100,7 +100,7 @@
                 <label for="stuRegBirthYear">Birth Year (4-Digit Security PIN) <span class="req">*</span></label>
                 <input type="tel" id="stuRegBirthYear" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="e.g. 2012" required />
               </div>
-              <button class="btn btn-primary btn-block" type="submit">Register &amp; Get User ID</button>
+              <button class="btn btn-primary btn-block" type="submit" data-i18n="btnRegister">Register &amp; Get User ID</button>
             </form>
             <div id="stuCredCard" class="cred-card hidden">
               <h3>Registration Successful</h3>
@@ -122,7 +122,7 @@
                 <label for="stuForgotPin">Birth Year (4-Digit PIN) <span class="req">*</span></label>
                 <input type="tel" id="stuForgotPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="e.g. 2012" required />
               </div>
-              <button class="btn btn-primary btn-block" type="submit">Verify &amp; Find ID / Password</button>
+              <button class="btn btn-primary btn-block" type="submit" data-i18n="btnVerify">Verify &amp; Find ID / Password</button>
             </form>
           </div>
           <div id="studentMessage" class="status-banner hidden"></div>
@@ -136,8 +136,8 @@
               <p id="stuDashMeta" class="subtitle"></p>
             </div>
             <div class="toolbar">
-              <button class="btn btn-secondary" type="button" onclick="refreshAllAndRender('student')">Refresh</button>
-              <button class="btn btn-outline" type="button" onclick="studentLogout()">Logout</button>
+              <button class="btn btn-secondary" type="button" onclick="refreshAllAndRender('student')" data-i18n="btnRefresh">Refresh</button>
+              <button class="btn btn-outline" type="button" onclick="studentLogout()" data-i18n="btnLogout">Logout</button>
             </div>
           </div>
 
@@ -162,9 +162,9 @@
 
           <div class="sub-tab-bar" style="margin-top:14px;">
             <button id="btnStuHomeTab" class="sub-tab-btn active" type="button" onclick="switchStudentDashTab('home')">Home</button>
-            <button id="btnStuChaptersTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('chapters')">Learn (Chapters)</button>
-            <button id="btnStuExamsTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('exams')">Test (Admin Exams)</button>
-            <button id="btnStuHistoryTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('history')">My Scores</button>
+            <button id="btnStuChaptersTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('chapters')" data-i18n="btnLearnTab">Learn (Chapters)</button>
+            <button id="btnStuExamsTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('exams')" data-i18n="btnTestTab">Test (Admin Exams)</button>
+            <button id="btnStuHistoryTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('history')" data-i18n="btnMyScoresTab">My Scores</button>
           </div>
 
           <!-- Student Home (keeps the 2 big options visible) -->
@@ -239,19 +239,19 @@
       <section id="teacherPanel" class="panel-card hidden">
         <div id="teacherAuthView">
           <div class="card-header">
-            <h2>Teacher Panel</h2>
+            <h2 data-i18n="tchHeading">Teacher Panel</h2>
             <p>Monitor your school students' chapter reading progress and live exam marks automatically.</p>
           </div>
           <div class="sub-tab-bar">
-            <button id="btnTchLoginTab" class="sub-tab-btn active" type="button" onclick="switchTeacherAuthTab('login')">Teacher Login</button>
-            <button id="btnTchRegTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('register')">New Registration</button>
-            <button id="btnTchForgotTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('forgot')">Forgot ID / Password?</button>
+            <button id="btnTchLoginTab" class="sub-tab-btn active" type="button" onclick="switchTeacherAuthTab('login')" data-i18n="tchLoginTab">Teacher Login</button>
+            <button id="btnTchRegTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('register')" data-i18n="stuRegTab">New Registration</button>
+            <button id="btnTchForgotTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('forgot')" data-i18n="forgotTab">Forgot ID / Password?</button>
           </div>
           <div id="teacherLoginView">
             <form id="teacherLoginForm" class="portal-form" novalidate>
               <div class="form-group"><label>5-Digit User ID *</label><input type="text" id="tchLoginId" maxlength="5" style="text-transform:uppercase;" required /></div>
               <div class="form-group"><label>5-Digit Password *</label><input type="password" id="tchLoginPass" maxlength="5" required /></div>
-              <button class="btn btn-primary btn-block" type="submit">Login to Teacher Dashboard</button>
+              <button class="btn btn-primary btn-block" type="submit" data-i18n="btnTchLogin">Login to Teacher Dashboard</button>
             </form>
           </div>
           <div id="teacherRegisterView" class="hidden">
@@ -278,7 +278,7 @@
             <form id="teacherForgotForm" class="portal-form" novalidate>
               <div class="form-group"><label>Registered 10-digit Mobile *</label><input type="tel" id="tchForgotPhone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" required /></div>
               <div class="form-group"><label>Birth Year (4-Digit PIN) *</label><input type="tel" id="tchForgotPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="e.g. 1990" required /></div>
-              <button class="btn btn-primary btn-block" type="submit">Verify &amp; Find ID / Password</button>
+              <button class="btn btn-primary btn-block" type="submit" data-i18n="btnVerify">Verify &amp; Find ID / Password</button>
             </form>
           </div>
           <div id="teacherAuthMessage" class="status-banner hidden"></div>
@@ -288,16 +288,16 @@
           <div class="dashboard-header">
             <div><h2 id="tchDashTitle">Teacher Dashboard</h2><p id="tchDashSub" class="subtitle"></p></div>
             <div class="toolbar">
-              <button class="btn btn-secondary" type="button" onclick="refreshAllAndRender('teacher')">Refresh</button>
-              <button class="btn btn-outline" type="button" onclick="teacherLogout()">Logout</button>
+              <button class="btn btn-secondary" type="button" onclick="refreshAllAndRender('teacher')" data-i18n="btnRefresh">Refresh</button>
+              <button class="btn btn-outline" type="button" onclick="teacherLogout()" data-i18n="btnLogout">Logout</button>
             </div>
           </div>
           <div class="sub-tab-bar">
-            <button id="btnTchSummaryTab" class="sub-tab-btn active" type="button" onclick="switchTeacherDashTab('summary')">Progress Summary</button>
-            <button id="btnTchStudentsTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('students')">My Students</button>
-            <button id="btnTchProgressTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('progress')">Chapter Logs</button>
-            <button id="btnTchQuizTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('quiz')">Exam Logs</button>
-            <button id="btnTchAddStuTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('add')">+ Add Student</button>
+            <button id="btnTchSummaryTab" class="sub-tab-btn active" type="button" onclick="switchTeacherDashTab('summary')" data-i18n="tchSummaryTab">Progress Summary</button>
+            <button id="btnTchStudentsTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('students')" data-i18n="tchStudentsTab">My Students</button>
+            <button id="btnTchProgressTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('progress')" data-i18n="tchProgressTab">Chapter Logs</button>
+            <button id="btnTchQuizTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('quiz')" data-i18n="tchQuizTab">Exam Logs</button>
+            <button id="btnTchAddStuTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('add')" data-i18n="tchAddStuTab">+ Add Student</button>
           </div>
           <div id="tchSummaryView">
             <div class="toolbar" style="margin-bottom:10px;justify-content:space-between;">
@@ -313,8 +313,8 @@
                 <input type="text" id="tchSumSearch" placeholder="Search Name or User ID..." oninput="renderTeacherDash()" style="width:200px;padding:8px 10px;" />
               </div>
               <div class="toolbar">
-                <button class="btn btn-secondary" type="button" onclick="exportTeacherSummaryCsv()">Export CSV</button>
-                <button class="btn btn-outline" type="button" onclick="window.print()">Print</button>
+                <button class="btn btn-secondary" type="button" onclick="exportTeacherSummaryCsv()" data-i18n="btnExportCsv">Export CSV</button>
+                <button class="btn btn-outline" type="button" onclick="window.print()" data-i18n="btnPrint">Print</button>
               </div>
             </div>
             <div class="table-wrap">
@@ -351,11 +351,11 @@
       <!-- ==================== 3. ADMIN PANEL ==================== -->
       <section id="adminPanel" class="panel-card hidden">
         <div id="adminLoginView">
-          <div class="card-header"><h2>Admin Panel</h2><p>Manage students, teachers, bulk chapter content, bulk exam bank, and monitor all progress.</p></div>
+          <div class="card-header"><h2 data-i18n="admHeading">Admin Panel</h2><p>Manage students, teachers, bulk chapter content, bulk exam bank, and monitor all progress.</p></div>
           <form id="adminLoginForm" class="portal-form" novalidate>
             <div class="form-group"><label>Username *</label><input type="text" id="admUser" required /></div>
             <div class="form-group"><label>Password *</label><input type="password" id="admPass" required /></div>
-            <button class="btn btn-primary btn-block" type="submit">Login as Admin</button>
+            <button class="btn btn-primary btn-block" type="submit" data-i18n="btnAdmLogin">Login as Admin</button>
           </form>
           <div id="adminLoginError" class="status-banner error hidden"></div>
         </div>
@@ -364,8 +364,8 @@
           <div class="dashboard-header">
             <div><h2>Master Admin LMS</h2><p class="subtitle">Bulk Chapter &amp; Exam Control + Live Progress Monitor</p></div>
             <div class="toolbar">
-              <button class="btn btn-secondary" type="button" onclick="refreshAllAndRender('admin')">Refresh</button>
-              <button class="btn btn-outline" type="button" onclick="adminLogout()">Logout</button>
+              <button class="btn btn-secondary" type="button" onclick="refreshAllAndRender('admin')" data-i18n="btnRefresh">Refresh</button>
+              <button class="btn btn-outline" type="button" onclick="adminLogout()" data-i18n="btnLogout">Logout</button>
             </div>
           </div>
 
@@ -378,14 +378,14 @@
           </div>
 
           <div class="sub-tab-bar">
-            <button id="btnAdmBuilderTab" class="sub-tab-btn active" type="button" onclick="switchAdminTab('builder')">Content Builder (Cloud Repo)</button>
-            <button id="btnAdmChaptersTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('chapters')">Manage Chapters</button>
-            <button id="btnAdmExamsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('exams')">Manage Exams</button>
-            <button id="btnAdmProgressTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('progress')">Reading Progress</button>
-            <button id="btnAdmQuizTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('quiz')">Exam Results</button>
-            <button id="btnAdmStudentsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('students')">Students</button>
-            <button id="btnAdmTeachersTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('teachers')">Teachers</button>
-            <button id="btnAdmNoticesTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('notices')">Notices</button>
+            <button id="btnAdmBuilderTab" class="sub-tab-btn active" type="button" onclick="switchAdminTab('builder')" data-i18n="admBuilderTab">Content Builder (Cloud Repo)</button>
+            <button id="btnAdmChaptersTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('chapters')" data-i18n="admChaptersTab">Manage Chapters</button>
+            <button id="btnAdmExamsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('exams')" data-i18n="admExamsTab">Manage Exams</button>
+            <button id="btnAdmProgressTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('progress')" data-i18n="admProgressTab">Reading Progress</button>
+            <button id="btnAdmQuizTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('quiz')" data-i18n="admQuizTab">Exam Results</button>
+            <button id="btnAdmStudentsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('students')" data-i18n="admStudentsTab">Students</button>
+            <button id="btnAdmTeachersTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('teachers')" data-i18n="admTeachersTab">Teachers</button>
+            <button id="btnAdmNoticesTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('notices')" data-i18n="admNoticesTab">Notices</button>
           </div>
 
           <!-- Admin Content Builder & Cloud Repo Direct Push -->
@@ -521,20 +521,20 @@
 
       <!-- ==================== 4. CONTACT PANEL ==================== -->
       <section id="contactPanel" class="panel-card hidden">
-        <div class="card-header"><h2>Contact Support</h2><p>Submit your query with User ID &amp; Password. Our support team will assist you.</p></div>
+        <div class="card-header"><h2 data-i18n="cntHeading">Contact Support</h2><p>Submit your query with User ID &amp; Password. Our support team will assist you.</p></div>
         <form id="contactForm" class="portal-form" novalidate>
           <div class="form-row-2">
             <div class="form-group"><label>User ID *</label><input type="text" id="cntUserId" required /></div>
             <div class="form-group"><label>Password *</label><input type="password" id="cntPassword" required /></div>
           </div>
           <div class="form-group"><label>Your Query *</label><textarea id="cntQuery" rows="4" required></textarea></div>
-          <button id="cntSubmitBtn" class="btn btn-primary btn-block" type="submit">Send Query</button>
+          <button id="cntSubmitBtn" class="btn btn-primary btn-block" type="submit" data-i18n="btnSendQuery">Send Query</button>
         </form>
         <div id="contactMessage" class="status-banner hidden"></div>
       </section>
     </main>
   </div>
 
-  <script src="app.js?v=33"></script>
+  <script src="app.js?v=34"></script>
 </body>
 </html>

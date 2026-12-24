@@ -84,17 +84,87 @@ const I18N = {
   }
 };
 
+const BN_EXTRAS = {
+  stuSub: "অধ্যায় পড়ুন, অগ্রগতি দেখুন, পরীক্ষা দিন এবং সার্টিফিকেট ডাউনলোড করুন।",
+  phUserId: "যেমন A7K9P", phPass: "৫-অক্ষরের পাসওয়ার্ড লিখুন",
+  phFullName: "পূর্ণ নাম", phSchool: "বিদ্যালয়ের নাম", phPhone: "১০ সংখ্যার নম্বর",
+  phBirthYear: "যেমন ২০১২", phSearch: "নাম বা আইডি খুঁজুন...",
+  lblStuName: "ছাত্র/ছাত্রীর নাম", lblSchool: "বিদ্যালয়ের নাম", lblClass: "শ্রেণি",
+  lblPhone: "হোয়াটসঅ্যাপ মোবাইল", lblPin: "জন্মসাল (৪-অঙ্কের পিন)",
+  lblUsername: "ইউজারনেম *", lblPassword: "পাসওয়ার্ড *", lblQuery: "আপনার প্রশ্ন *",
+  btnAddStu: "ছাত্র/ছাত্রী যোগ করুন", btnPostNotice: "বিজ্ঞপ্তি প্রকাশ করুন",
+  btnImportCh: "অধ্যায় আমদানি", btnImportEx: "পরীক্ষা আমদানি", btnTemplate: "টেমপ্লেট ডাউনলোড",
+  btnCertPng: "সার্টিফিকেট (PNG)", btnCertPdf: "সার্টিফিকেট (PDF)", btnBackDash: "ড্যাশবোর্ডে ফিরুন",
+  resDone: "পরীক্ষা সম্পন্ন ও সিঙ্ক হয়েছে!",
+  statStudents: "ছাত্র-ছাত্রী", statChapters: "অধ্যায়", statExams: "পরীক্ষা",
+  statReadingLogs: "পড়ার লগ", statExamResults: "পরীক্ষার ফল",
+  statChRead: "পঠিত অধ্যায়", statExamsGiven: "দেওয়া পরীক্ষা",
+  cntSub: "ছাত্র বা শিক্ষক নির্বাচন করুন, আইডি ও পাসওয়ার্ড যাচাই করুন, আপনার ইমেইল দিন এবং tarachandmvschool@gmail.com-এ পাঠান।",
+  cntRoleLbl: "ভূমিকা নির্বাচন করুন *", btnVerifyAccount: "অ্যাকাউন্ট যাচাই করুন",
+  cntEmailLbl: "আপনার ইমেইল আইডি *", btnSendMail: "tarachandmvschool@gmail.com-এ মেইল পাঠান",
+  btnChangeAcc: "অ্যাকাউন্ট পরিবর্তন",
+  saveCredNote: "নিচে আপনার ইউজার আইডি ও পাসওয়ার্ড সংরক্ষণ করুন:",
+  regSuccess: "নিবন্ধন সফল হয়েছে",
+  tchRegSuccess: "শিক্ষক নিবন্ধন সফল হয়েছে",
+  lblShortUid: "ইউজার আইডি", lblShortPass: "পাসওয়ার্ড",
+  cls1: "প্রথম শ্রেণি", cls2: "দ্বিতীয় শ্রেণি", cls3: "তৃতীয় শ্রেণি", cls4: "চতুর্থ শ্রেণি",
+  cls5: "পঞ্চম শ্রেণি", cls6: "ষষ্ঠ শ্রেণি", cls7: "সপ্তম শ্রেণি", cls8: "অষ্টম শ্রেণি",
+  cls9: "নবম শ্রেণি", cls10: "দশম শ্রেণি", allClasses: "সব শ্রেণি",
+  bulkChTitle: "এক্সেল / CSV থেকে অধ্যায় আপলোড",
+  bulkExTitle: "এক্সেল / CSV থেকে পরীক্ষা ও প্রশ্ন আপলোড",
+  singleExTitle: "একক HTML পরীক্ষা ফাইল আপলোড",
+  autoSyncNote: "শিক্ষক ও অ্যাডমিন ড্যাশবোর্ডে স্বয়ংক্রিয়ভাবে সিঙ্ক হয়েছে।",
+  btnPrev: "আগেরটি", btnNext: "পরেরটি", btnSubmitExam: "পরীক্ষা জমা দিন ও সিঙ্ক করুন", btnExit: "বের হন"
+};
+
+const TH_BN = {
+  "#": "#", "Date": "তারিখ", "Subject": "বিষয়", "Exam": "পরীক্ষা", "Score": "নম্বর",
+  "Status": "অবস্থা", "Class": "শ্রেণি", "Student Name": "ছাত্র/ছাত্রীর নাম",
+  "User ID": "ইউজার আইডি", "Chapters Read": "পঠিত অধ্যায়", "Attempts": "চেষ্টা",
+  "Avg %": "গড় %", "Latest Exam / MCQ": "সর্বশেষ পরীক্ষা", "Latest Score": "সর্বশেষ নম্বর",
+  "Name": "নাম", "Password": "পাসওয়ার্ড", "WhatsApp": "হোয়াটসঅ্যাপ", "Action": "পদক্ষেপ",
+  "Chapter": "অধ্যায়", "Ch": "অঃ", "Title": "শিরোনাম", "Link": "লিংক",
+  "Exam Title": "পরীক্ষার শিরোনাম", "Questions": "প্রশ্ন", "School": "বিদ্যালয়",
+  "Cluster": "ক্লাস্টার", "District": "জেলা", "Message": "বার্তা"
+};
+
+function translateTableHeaders(toBn) {
+  document.querySelectorAll("thead th").forEach(th => {
+    if (!th.dataset.enText) th.dataset.enText = th.textContent.trim();
+    const enT = th.dataset.enText;
+    th.textContent = toBn ? (TH_BN[enT] || enT) : enT;
+  });
+}
+
 function setLanguage(l) {
   currentLang = (l === "bn") ? "bn" : "en";
   try { localStorage.setItem("sidhi_lang", currentLang); } catch {}
   document.documentElement.lang = currentLang === "bn" ? "bn" : "en";
   document.getElementById("btnLangEn").classList.toggle("active", currentLang === "en");
   document.getElementById("btnLangBn").classList.toggle("active", currentLang === "bn");
-  const d = I18N[currentLang] || I18N.en;
+  const d = Object.assign({}, I18N.en, currentLang === "bn" ? I18N.bn : {}, currentLang === "bn" ? BN_EXTRAS : {});
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const k = el.getAttribute("data-i18n");
     if (d[k]) el.textContent = d[k];
   });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+    const k = el.getAttribute("data-i18n-ph");
+    if (d[k]) el.placeholder = d[k];
+  });
+  translateTableHeaders(currentLang === "bn");
+  const isBn = currentLang === "bn";
+  const learnTitle = document.querySelector(".choice-learn .choice-title");
+  const testTitle = document.querySelector(".choice-test .choice-title");
+  const learnSub = document.querySelector(".choice-learn .choice-sub");
+  const testSub = document.querySelector(".choice-test .choice-sub");
+  if (learnTitle) learnTitle.textContent = isBn ? "পড়াশোনা" : "Learn";
+  if (testTitle) testTitle.textContent = isBn ? "পরীক্ষা" : "Test";
+  if (learnSub) learnSub.textContent = isBn ? "অ্যাডমিন প্রকাশিত অধ্যায় পড়ুন" : "Read chapters published by Admin for your class";
+  if (testSub) testSub.textContent = isBn ? "অ্যাডমিন নির্ধারিত পরীক্ষা দিন (নম্বর সিঙ্ক হবে)" : "Give exams set by Admin (scores sync to Teacher & Admin)";
+  const warnB = document.getElementById("runWarnBanner");
+  if (warnB) warnB.innerHTML = isBn
+    ? "<strong>সতর্কতা:</strong> পরীক্ষার সময় স্ক্রিন মিনিমাইজ বা ট্যাব বদলাবেন না। দুইবার বের হলে সব প্রশ্ন রিসেট হবে।"
+    : "<strong>Warning:</strong> Do not minimize or switch tabs during the exam. Leaving twice resets all questions.";
 }
 
 function esc(s) {
@@ -1270,13 +1340,75 @@ document.getElementById("admNoticeForm").addEventListener("submit", async (e) =>
   e.target.reset();
 });
 
+let verifiedContactUser = null;
+
+async function verifyContactAccount() {
+  const role = (document.getElementById("cntRole").value || "Student").trim();
+  const uid = (document.getElementById("cntUserId").value || "").trim().toUpperCase();
+  const pass = (document.getElementById("cntPassword").value || "").trim().toUpperCase();
+  if (!uid || !pass) {
+    showMsg("contactMessage", currentLang === "bn" ? "ইউজার আইডি ও পাসওয়ার্ড দিন।" : "Enter User ID and Password.", "error");
+    return;
+  }
+  await syncAll();
+  const list = role === "Teacher" ? db.teachers : db.students;
+  const found = list.find(u => String(u.userId).toUpperCase() === uid && String(u.password).toUpperCase() === pass);
+  if (!found) {
+    verifiedContactUser = null;
+    showMsg("contactMessage", currentLang === "bn" ? "ভূমিকা, ইউজার আইডি বা পাসওয়ার্ড মেলেনি।" : "Role, User ID, or Password did not match.", "error");
+    return;
+  }
+  verifiedContactUser = Object.assign({}, found, { role });
+  document.getElementById("cntVerifyBox").classList.add("hidden");
+  document.getElementById("contactForm").classList.remove("hidden");
+  document.getElementById("cntVerifiedInfo").innerHTML = `
+    <strong>${esc(role)} Verified</strong>
+    <p class="subtitle">Name: <strong>${esc(found.name)}</strong> • ID: <span class="mono">${esc(found.userId)}</span> • School: <strong>${esc(found.school)}</strong>${found.studentClass ? " • " + esc(found.studentClass) : ""}</p>
+  `;
+  showMsg("contactMessage", currentLang === "bn" ? "যাচাই সফল! এবার আপনার ইমেইল আইডি ও প্রশ্ন লিখুন।" : "Verified! Now enter your Email ID and query.", "success");
+}
+
+function resetContactVerify() {
+  verifiedContactUser = null;
+  document.getElementById("contactForm").classList.add("hidden");
+  document.getElementById("cntVerifyBox").classList.remove("hidden");
+}
+
 document.getElementById("contactForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const userId = document.getElementById("cntUserId").value.trim();
-  const password = document.getElementById("cntPassword").value.trim();
-  const query = document.getElementById("cntQuery").value.trim();
-  await postApi({ action: "sendContactQuery", userId, password, query, timestamp: nowStr() });
-  showMsg("contactMessage", "Query sent successfully!", "success");
+  if (!verifiedContactUser) {
+    showMsg("contactMessage", "Please verify your account first.", "error");
+    return;
+  }
+  const senderEmail = (document.getElementById("cntSenderEmail").value || "").trim();
+  const query = (document.getElementById("cntQuery").value || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) || !query) {
+    showMsg("contactMessage", currentLang === "bn" ? "সঠিক ইমেইল আইডি ও প্রশ্ন লিখুন।" : "Enter a valid Email ID and query.", "error");
+    return;
+  }
+  const targetMail = "tarachandmvschool@gmail.com";
+  const rec = {
+    action: "sendContactQuery",
+    targetEmail: targetMail,
+    senderEmail,
+    role: verifiedContactUser.role,
+    userId: verifiedContactUser.userId,
+    name: verifiedContactUser.name,
+    studentClass: verifiedContactUser.studentClass || "",
+    school: verifiedContactUser.school || "",
+    phone: verifiedContactUser.phone || "",
+    query,
+    timestamp: nowStr()
+  };
+  await postApi(rec);
+  const subject = encodeURIComponent(`SIDHI ${verifiedContactUser.role} Query - ${verifiedContactUser.name} (${verifiedContactUser.userId})`);
+  const body = encodeURIComponent(
+    `Role: ${verifiedContactUser.role}\nName: ${verifiedContactUser.name}\nUser ID: ${verifiedContactUser.userId}\nClass: ${verifiedContactUser.studentClass || "-"}\nSchool: ${verifiedContactUser.school || "-"}\nPhone: ${verifiedContactUser.phone || "-"}\nEmail: ${senderEmail}\nDate: ${rec.timestamp}\n\nQuery:\n${query}`
+  );
+  window.open(`mailto:${targetMail}?subject=${subject}&body=${body}`, "_blank", "noopener");
+  showMsg("contactMessage", currentLang === "bn"
+    ? `রেকর্ড সংরক্ষিত ও ${targetMail}-এ মেইল প্রস্তুত হয়েছে!`
+    : `Logged and prepared mail to ${targetMail}!`, "success");
   e.target.reset();
 });
 

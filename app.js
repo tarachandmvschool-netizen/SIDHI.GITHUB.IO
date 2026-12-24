@@ -19,6 +19,7 @@ let examTimerInt = null;
 let examRemainSec = 0;
 let examRunning = false;
 let examLeaveCount = 0;
+let currentQIndex = 0;
 const PENDING_SYNC_KEY = "sidhi_v15_pending_sync";
 
 async function flushPendingSync() {
@@ -68,6 +69,31 @@ function setLanguage(l) {
 
 function esc(s) {
   return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function formatMathText(s) {
+  let out = esc(s);
+  // Support explicit <sup>...</sup> and <sub>...</sub> tags from Excel/CSV
+  out = out.replace(/&lt;sup&gt;(.*?)&lt;\/sup&gt;/gi, "<sup>$1</sup>");
+  out = out.replace(/&lt;sub&gt;(.*?)&lt;\/sub&gt;/gi, "<sub>$1</sub>");
+  // Support caret superscripts like x^2, (a+b)^2, 10^-3, e^x
+  out = out.replace(/([A-Za-z0-9\)\]]+|\))?\^([+-]?[A-Za-z0-9]+)/g, (m, base, exp) => {
+    return (base || "") + "<sup>" + exp + "</sup>";
+  });
+  // Support underscore subscripts like H_2O, CO_2, a_n, log_10
+  out = out.replace(/([A-Za-z]+)_([A-Za-z0-9]+)/g, "$1<sub>$2</sub>");
+  return out;
+}
+
+function plainMathText(s) {
+  const supMap = { "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","-":"⁻","n":"ⁿ" };
+  const subMap = { "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉","a":"ₐ","e":"ₑ","i":"ᵢ","o":"ₒ","n":"ₙ" };
+  let t = String(s || "")
+    .replace(/<sup>(.*?)<\/sup>/gi, (_, g) => [...g].map(ch => supMap[ch] || ("^" + ch)).join(""))
+    .replace(/<sub>(.*?)<\/sub>/gi, (_, g) => [...g].map(ch => subMap[ch] || ("_" + ch)).join(""));
+  t = t.replace(/\^([+-]?[A-Za-z0-9]+)/g, (_, g) => [...g].map(ch => supMap[ch] || ch).join(""));
+  t = t.replace(/([A-Za-z]+)_([A-Za-z0-9]+)/g, (_, b, g) => b + [...g].map(ch => subMap[ch] || ch).join(""));
+  return t;
 }
 
 function showMsg(id, txt, type = "success") {
@@ -159,10 +185,35 @@ function switchStudentAuthTab(tab) {
   document.getElementById("btnStuForgotTab").classList.toggle("active", tab === "forgot");
 }
 
+function normalizeClassKey(cls) {
+  const raw = String(cls || "").trim();
+  if (/^class\s*\d+$/i.test(raw)) {
+    return "Class " + raw.replace(/\D+/g, "");
+  }
+  return raw;
+}
+
+function sanitizeHttpUrl(url) {
+  const u = String(url || "").trim();
+  if (!u) return "";
+  if (/^https?:\/\//i.test(u)) return u;
+  return "https://" + u.replace(/^\/+/, "");
+}
+
+function openStudentLearn() {
+  switchStudentDashTab("chapters");
+}
+
 function switchStudentDashTab(tab) {
+  const hub = document.getElementById("stuChoiceHub");
+  if (hub) hub.classList.toggle("hidden", tab !== "home");
+  const homeV = document.getElementById("stuHomeView");
+  if (homeV) homeV.classList.toggle("hidden", tab !== "home");
   document.getElementById("stuChaptersView").classList.toggle("hidden", tab !== "chapters");
   document.getElementById("stuExamsView").classList.toggle("hidden", tab !== "exams");
   document.getElementById("stuHistoryView").classList.toggle("hidden", tab !== "history");
+  const btnHome = document.getElementById("btnStuHomeTab");
+  if (btnHome) btnHome.classList.toggle("active", tab === "home");
   document.getElementById("btnStuChaptersTab").classList.toggle("active", tab === "chapters");
   document.getElementById("btnStuExamsTab").classList.toggle("active", tab === "exams");
   document.getElementById("btnStuHistoryTab").classList.toggle("active", tab === "history");
@@ -200,6 +251,7 @@ document.getElementById("studentLoginForm").addEventListener("submit", async (e)
   await postApi({ action: "logAccess", timestamp: nowStr(), role: "Student", userId: stu.userId, name: stu.name, studentClass: stu.studentClass, school: stu.school });
   document.getElementById("studentAuthView").classList.add("hidden");
   document.getElementById("studentDashView").classList.remove("hidden");
+  switchStudentDashTab("home");
   renderStudentDash();
 });
 
@@ -233,33 +285,86 @@ function renderStudentDash() {
   document.getElementById("stuDashName").textContent = currentStudent.name;
   document.getElementById("stuDashMeta").textContent = `${currentStudent.studentClass} • ${currentStudent.school} • ID: ${currentStudent.userId}`;
 
-  const myClassCh = db.chapters.filter(c => c.studentClass === currentStudent.studentClass && c.active !== "No");
+  const myClassCh = db.chapters.filter(c => normalizeClassKey(c.studentClass) === normalizeClassKey(currentStudent.studentClass) && c.active !== "No");
   const myDoneIds = new Set(db.chapterProgress.filter(p => String(p.userId).toUpperCase() === String(currentStudent.userId).toUpperCase()).map(p => p.chapterId));
-  const myExams = db.exams.filter(ex => ex.studentClass === currentStudent.studentClass && ex.active !== "No");
+  const myExams = db.exams.filter(ex => normalizeClassKey(ex.studentClass) === normalizeClassKey(currentStudent.studentClass) && ex.active !== "No");
   const myRes = db.quizResults.filter(r => String(r.userId).toUpperCase() === String(currentStudent.userId).toUpperCase());
 
   document.getElementById("stuStatChRead").textContent = myDoneIds.size;
   document.getElementById("stuStatExams").textContent = myRes.length;
 
-  document.getElementById("stuChaptersList").innerHTML = myClassCh.length ? myClassCh.map(c => {
-    const isDone = myDoneIds.has(c.chapterId);
-    const safeLink = c.contentUrl ? `<a href="${esc(c.contentUrl)}" target="_blank" rel="noopener" class="btn btn-secondary">Read Chapter</a>` : "";
-    return `<div class="lms-card">
-      <span class="lms-badge ${isDone ? 'done-badge' : ''}">${esc(c.subject)} • Ch ${esc(c.chapterNo)} ${isDone ? '✓ Read' : ''}</span>
-      <strong>${esc(c.title)}</strong>
-      <p class="subtitle">${esc(c.notes || "")}</p>
-      <div class="toolbar">${safeLink}
-        ${isDone ? '<span class="lms-badge done-badge">Completed</span>' : `<button class="btn-ok-sm" type="button" onclick="markChapterDone('${esc(c.chapterId)}','${esc(c.subject).replace(/'/g,"\\'")}','${esc(c.title).replace(/'/g,"\\'")}')">Mark as Read</button>`}
+  const learnBanner = document.getElementById("stuLearnBanner");
+  if (learnBanner) {
+    const key = normalizeClassKey(currentStudent.studentClass);
+    learnBanner.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <strong>${esc(key)} Study Chapters (Published by Admin)</strong>
+        <p class="subtitle">Only ${esc(key)} chapters and tests appear here. Click <em>Open Chapter</em> to study and <em>Mark as Read</em> when finished.</p>
       </div>
+      <button type="button" class="btn btn-secondary" onclick="refreshAllAndRender('student')">Sync Latest</button>
     </div>`;
-  }).join("") : '<p class="subtitle">No chapters published for your class yet.</p>';
+  }
+
+  // Group Chapters -> Subjects -> Chapters -> Learning Modules (1, 2, ...) + Test Sets
+  const subjMap = {};
+  myClassCh.forEach(c => {
+    const sKey = String(c.subject || "General").trim();
+    if (!subjMap[sKey]) subjMap[sKey] = {};
+    const chKey = String(c.chapterNo || "1").trim();
+    if (!subjMap[sKey][chKey]) subjMap[sKey][chKey] = { chapterNo: chKey, modules: [] };
+    subjMap[sKey][chKey].modules.push(c);
+  });
+
+  const examBySubjCh = {};
+  myExams.forEach(ex => {
+    const sKey = String(ex.subject || "General").trim();
+    const chKey = String(ex.chapter || "Ch 1").replace(/^ch\s*/i, "").trim();
+    if (!examBySubjCh[sKey]) examBySubjCh[sKey] = {};
+    if (!examBySubjCh[sKey][chKey]) examBySubjCh[sKey][chKey] = [];
+    examBySubjCh[sKey][chKey].push(ex);
+  });
+
+  const subjKeys = Object.keys(subjMap).sort((a, b) => a.localeCompare(b));
+  document.getElementById("stuChaptersList").innerHTML = subjKeys.length ? `<div class="hierarchy-stack">${subjKeys.map(sKey => {
+    const chObj = subjMap[sKey];
+    const chKeys = Object.keys(chObj).sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+    return `<div class="subj-block">
+      <div class="subj-header"><span class="subj-title">📘 ${esc(sKey)}</span><span class="lms-badge">${chKeys.length} Chapter(s)</span></div>
+      ${chKeys.map(chKey => {
+        const chData = chObj[chKey];
+        const chSets = (examBySubjCh[sKey] && examBySubjCh[sKey][chKey]) || [];
+        const modsHtml = chData.modules.map((m, mIdx) => {
+          const isDone = myDoneIds.has(m.chapterId);
+          const modLabel = m.module || `Module ${mIdx + 1}`;
+          const safeLink = m.contentUrl ? `<a href="${esc(sanitizeHttpUrl(m.contentUrl))}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding:6px 10px;font-size:0.78rem;">Open ${esc(modLabel)}</a>` : "";
+          return `<div class="mod-tile">
+            <span class="lms-badge ${isDone ? 'done-badge' : ''}">${esc(modLabel)} ${isDone ? '✓' : ''}</span>
+            <strong style="font-size:0.88rem;">${esc(m.title)}</strong>
+            <div class="toolbar">${safeLink}
+              ${isDone ? '<span class="lms-badge done-badge">Read</span>' : `<button class="btn-ok-sm" type="button" onclick="markChapterDone('${esc(m.chapterId)}','${esc(m.subject).replace(/'/g,"\\'")}','${esc(m.title).replace(/'/g,"\\'")}')">Mark Read</button>`}
+            </div>
+          </div>`;
+        }).join("");
+        const setsHtml = chSets.length ? `<div class="set-strip">${chSets.map(ex =>
+          ex.externalUrl
+            ? `<a href="${esc(sanitizeHttpUrl(ex.externalUrl))}" target="_blank" rel="noopener" class="btn btn-primary" style="padding:6px 11px;font-size:0.78rem;">📝 ${formatMathText(ex.title)}</a>`
+            : `<button class="btn btn-primary" style="padding:6px 11px;font-size:0.78rem;" type="button" onclick="startBuiltInExam('${esc(ex.examId)}')">📝 ${formatMathText(ex.title)}</button>`
+        ).join("")}</div>` : "";
+        return `<div class="ch-block">
+          <div class="ch-title">Chapter ${esc(chKey)}</div>
+          <div class="mod-list">${modsHtml}</div>
+          ${setsHtml}
+        </div>`;
+      }).join("")}
+    </div>`;
+  }).join("")}</div>` : '<p class="subtitle">No subjects or chapters published for your class yet.</p>';
 
   document.getElementById("stuExamsList").innerHTML = myExams.length ? myExams.map(ex => `
     <div class="lms-card">
-      <span class="lms-badge">${esc(ex.subject)} • ${esc(ex.chapter)}</span>
-      <strong>${esc(ex.title)}</strong>
-      <p class="subtitle">${(ex.questions || []).length} Questions • ${ex.timeMin || 15} min • Pass ${ex.passPct || 40}%</p>
-      <button class="btn btn-primary" type="button" onclick="startBuiltInExam('${esc(ex.examId)}')">Start Exam</button>
+      <span class="lms-badge">${esc(ex.subject)} • ${esc(ex.chapter)} ${ex.setName ? '• ' + esc(ex.setName) : ''}</span>
+      <strong>${formatMathText(ex.title)}</strong>
+      <p class="subtitle">${(ex.questions || []).length ? (ex.questions || []).length + ' Questions • ' : 'HTML/Folder Test • '}${ex.timeMin || 15} min • Pass ${ex.passPct || 40}%</p>
+      ${ex.externalUrl ? `<a href="${esc(sanitizeHttpUrl(ex.externalUrl))}" target="_blank" rel="noopener" class="btn btn-primary">Open Test Page</a>` : `<button class="btn btn-primary" type="button" onclick="startBuiltInExam('${esc(ex.examId)}')">Start Exam</button>`}
     </div>`).join("") : '<p class="subtitle">No exams published for your class yet.</p>';
 
   document.getElementById("stuHistoryBody").innerHTML = myRes.length ? myRes.map((r, i) => `
@@ -311,24 +416,111 @@ function startBuiltInExam(examId) {
   }
 }
 
-function resetRunnerQuestions(fromMin) {
-  activeQuestions = shuffle(activeExam.questions.map(q => Object.assign({}, q)));
-  userAnswers = {};
-  document.getElementById("runQArea").innerHTML = activeQuestions.map((q, idx) => {
-    const letters = ["A", "B", "C", "D"];
-    let body = "";
-    if (q.type === "TF") {
-      body = ["True", "False"].map(v => `<button type="button" class="opt-btn" data-q="${idx}" onclick="pickAns(${idx},'${v}',this)">${v}</button>`).join("");
-    } else {
-      const opts = (q.options || []).map((t, i) => ({ t, letter: letters[i] }));
-      body = opts.map(o => `<button type="button" class="opt-btn" data-q="${idx}" onclick="pickAns(${idx},'${o.letter}',this)">${o.letter}. ${esc(o.t)}</button>`).join("");
+function prepareShuffledQuestion(q) {
+  const copy = Object.assign({}, q);
+  const letters = ["A", "B", "C", "D"];
+  if (copy.type === "TF") {
+    const tfOpts = shuffle([
+      { label: "T", value: "True", text: "True" },
+      { label: "F", value: "False", text: "False" }
+    ]);
+    copy._shuffledOpts = tfOpts;
+    copy._correctValue = String(copy.answer || "").trim().toLowerCase() === "true" ? "True" : "False";
+  } else {
+    const rawOpts = Array.isArray(copy.options) ? copy.options.slice() : [];
+    const ansRaw = String(copy.answer || "").trim().toUpperCase();
+    let ansIdx = letters.indexOf(ansRaw);
+    if (ansIdx === -1) {
+      ansIdx = rawOpts.findIndex(o => String(o || "").trim().toUpperCase() === ansRaw);
     }
-    return `<div class="lms-card" style="margin-bottom:12px;"><strong>${idx + 1}. ${esc(q.question)} <span class="subtitle">(${q.marks || 1}m)</span></strong>${body}</div>`;
-  }).join("");
+    const paired = rawOpts.map((text, idx) => ({
+      text,
+      isCorrect: idx === ansIdx
+    }));
+    const shuffledPaired = shuffle(paired);
+    copy._shuffledOpts = shuffledPaired.map((item, idx) => ({
+      label: letters[idx] || String(idx + 1),
+      value: letters[idx] || String(idx + 1),
+      text: item.text,
+      isCorrect: item.isCorrect
+    }));
+    const correctObj = copy._shuffledOpts.find(o => o.isCorrect);
+    copy._correctValue = correctObj ? correctObj.value : ansRaw;
+  }
+  return copy;
+}
+
+function resetRunnerQuestions(fromMin) {
+  const rawPool = Array.isArray(activeExam.questions) ? activeExam.questions : [];
+  activeQuestions = shuffle(rawPool).map(prepareShuffledQuestion);
+  userAnswers = {};
+  currentQIndex = 0;
+  renderCurrentMcqCard();
   if (fromMin) {
     document.getElementById("runResetAlert").classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+}
+
+function stepExamQuestion(delta) {
+  const next = currentQIndex + delta;
+  if (next < 0 || next >= activeQuestions.length) return;
+  currentQIndex = next;
+  renderCurrentMcqCard();
+}
+
+function jumpToQuestion(idx) {
+  if (idx < 0 || idx >= activeQuestions.length) return;
+  currentQIndex = idx;
+  renderCurrentMcqCard();
+}
+
+function updateAnsweredHud() {
+  const total = activeQuestions.length || 0;
+  const done = Object.keys(userAnswers).filter(k => userAnswers[k] !== undefined && userAnswers[k] !== "").length;
+  const pill = document.getElementById("runAnsweredPill");
+  const fill = document.getElementById("runProgressFill");
+  if (pill) pill.textContent = `${done} / ${total} Answered`;
+  if (fill) fill.style.width = total ? `${Math.round((done / total) * 100)}%` : "0%";
+}
+
+function renderCurrentMcqCard() {
+  const q = activeQuestions[currentQIndex];
+  if (!q) return;
+  const letters = ["A", "B", "C", "D"];
+  const picked = userAnswers[currentQIndex];
+
+  const opts = Array.isArray(q._shuffledOpts) ? q._shuffledOpts : [];
+  const optsHtml = opts.map((o) => {
+    const sel = picked === o.value ? "selected" : "";
+    const safeVal = String(o.value).replace(/'/g, "\'");
+    return `<button type="button" class="mcq-opt-pill ${sel}" onclick="pickAns(${currentQIndex},'${safeVal}')"><span class="mcq-opt-key">${esc(o.label)}</span><span>${formatMathText(o.text)}</span></button>`;
+  }).join("");
+
+  const dotsHtml = activeQuestions.map((_, idx) => {
+    const cls = ["q-dot-btn"];
+    if (idx === currentQIndex) cls.push("current");
+    else if (userAnswers[idx]) cls.push("answered");
+    return `<button type="button" class="${cls.join(" ")}" onclick="jumpToQuestion(${idx})">${idx + 1}</button>`;
+  }).join("");
+
+  document.getElementById("runQArea").innerHTML = `
+    <div class="mcq-hero-card">
+      <div class="mcq-q-head">
+        <span class="mcq-q-num">Question ${currentQIndex + 1} of ${activeQuestions.length} • ${esc(q.type || "MCQ")}</span>
+        <span class="mcq-q-marks">${q.marks || 1} Mark${(q.marks || 1) > 1 ? "s" : ""}</span>
+      </div>
+      <div class="mcq-q-text">${formatMathText(q.question)}</div>
+      ${optsHtml}
+    </div>
+    <div class="q-jump-strip">${dotsHtml}</div>
+  `;
+
+  const prevBtn = document.getElementById("runPrevBtn");
+  const nextBtn = document.getElementById("runNextBtn");
+  if (prevBtn) prevBtn.disabled = currentQIndex === 0;
+  if (nextBtn) nextBtn.disabled = currentQIndex >= activeQuestions.length - 1;
+  updateAnsweredHud();
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -348,10 +540,9 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-function pickAns(idx, val, btn) {
+function pickAns(idx, val) {
   userAnswers[idx] = val;
-  document.querySelectorAll(`.opt-btn[data-q="${idx}"]`).forEach(b => b.classList.remove("selected"));
-  btn.classList.add("selected");
+  renderCurrentMcqCard();
 }
 
 function exitExamRunner() {
@@ -376,7 +567,7 @@ async function submitBuiltInExam() {
     const m = Number(q.marks) || 1;
     total += m;
     const ua = String(userAnswers[idx] || "").trim().toUpperCase();
-    const ca = String(q.answer || "").trim().toUpperCase();
+    const ca = String(q._correctValue || q.answer || "").trim().toUpperCase();
     if (ua && ua === ca) got += m;
     else if (ua && neg > 0) got -= neg;
   });
@@ -434,7 +625,7 @@ function drawCertificate(info) {
   ctx.fillStyle = "#1f2937"; ctx.font = "bold 52px Georgia, serif"; ctx.fillText("CERTIFICATE OF ACHIEVEMENT", W / 2, 240);
   ctx.fillStyle = "#4b5563"; ctx.font = "italic 24px Georgia, serif"; ctx.fillText("Presented to", W / 2, 300);
   ctx.fillStyle = "#8b0000"; ctx.font = "bold 48px Georgia, serif"; ctx.fillText(info.name, W / 2, 370);
-  ctx.fillStyle = "#111827"; ctx.font = "bold 28px Georgia, serif"; ctx.fillText(`"${info.quizTitle}"`, W / 2, 460);
+  ctx.fillStyle = "#111827"; ctx.font = "bold 28px Georgia, serif"; ctx.fillText(`"${plainMathText(info.quizTitle)}"`, W / 2, 460);
   ctx.font = "bold 24px Arial, sans-serif"; ctx.fillText(`ID: ${info.userId}  |  ${info.studentClass}  |  Score: ${info.scoreText}  |  ${info.status.toUpperCase()}`, W / 2, 560);
   ctx.fillStyle = "#374151"; ctx.font = "18px Arial, sans-serif"; ctx.fillText(`Date: ${info.dateStr}`, W / 2, 680);
   window._certInfo = info;
@@ -564,10 +755,18 @@ function renderTeacherDash() {
     const classChTotal = db.chapters.filter(c => c.studentClass === s.studentClass && c.active !== "No").length;
     const stuQz = qz.filter(r => String(r.userId).toUpperCase() === uid);
     const latestQz = stuQz[0];
+    const pcts = stuQz.map(r => {
+      const m = String(r.score || "").match(/([0-9.]+)\s*\/\s*([0-9.]+)/);
+      if (!m) return null;
+      const den = Number(m[2]);
+      return den ? (Number(m[1]) / den) * 100 : null;
+    }).filter(v => v !== null);
+    const avgPct = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) + "%" : "-";
     return {
       studentClass: s.studentClass, name: s.name, userId: s.userId,
       readText: `${readSet.size}${classChTotal ? " / " + classChTotal : ""}`,
       attempts: stuQz.length,
+      avgPct,
       latestTitle: latestQz ? latestQz.quizTitle : "-",
       latestScore: latestQz ? latestQz.score : "-",
       latestStatus: latestQz ? latestQz.status : "-"
@@ -583,6 +782,7 @@ function renderTeacherDash() {
       <td class="mono">${esc(row.userId)}</td>
       <td><strong>${esc(row.readText)}</strong></td>
       <td>${row.attempts}</td>
+      <td><strong>${esc(row.avgPct)}</strong></td>
       <td>${esc(row.latestTitle)}</td>
       <td><strong>${esc(row.latestScore)}</strong></td>
       <td>${esc(row.latestStatus)}</td>
@@ -630,11 +830,193 @@ function adminLogout() {
 }
 
 function switchAdminTab(tab) {
-  ["chapters", "exams", "progress", "quiz", "students", "teachers", "notices"].forEach(k => {
+  ["builder", "chapters", "exams", "progress", "quiz", "students", "teachers", "notices"].forEach(k => {
     const cap = k.charAt(0).toUpperCase() + k.slice(1);
-    document.getElementById(`adm${cap}View`).classList.toggle("hidden", k !== tab);
-    document.getElementById(`btnAdm${cap}Tab`).classList.toggle("active", k === tab);
+    const v = document.getElementById(`adm${cap}View`);
+    const b = document.getElementById(`btnAdm${cap}Tab`);
+    if (v) v.classList.toggle("hidden", k !== tab);
+    if (b) b.classList.toggle("active", k === tab);
   });
+}
+
+
+function getSubjectsForClass(cls) {
+  const key = normalizeClassKey(cls);
+  const set = new Set();
+  (db.chapters || []).forEach(c => {
+    if (normalizeClassKey(c.studentClass) === key && c.subject) {
+      const s = String(c.subject).trim();
+      if (s) set.add(s);
+    }
+  });
+  (db.exams || []).forEach(ex => {
+    if (normalizeClassKey(ex.studentClass) === key && ex.subject) {
+      const s = String(ex.subject).trim();
+      if (s) set.add(s);
+    }
+  });
+  return Array.from(set).sort((a, b) => a.localeCompare(b));
+}
+
+function toggleNewSubjectInput(prefix) {
+  const sel = document.getElementById(prefix + "SubjectSelect");
+  const inp = document.getElementById(prefix + "Subject");
+  if (!sel || !inp) return;
+  if (sel.value === "__NEW__") {
+    inp.classList.remove("hidden");
+    inp.focus();
+  } else {
+    inp.classList.add("hidden");
+    inp.value = sel.value;
+  }
+}
+
+function refreshSubjectDropdowns() {
+  ["bld", "exHtml"].forEach(prefix => {
+    const clsEl = document.getElementById(prefix + "Class");
+    const sel = document.getElementById(prefix + "SubjectSelect");
+    const inp = document.getElementById(prefix + "Subject");
+    if (!clsEl || !sel || !inp) return;
+    const prev = sel.value;
+    const subjects = getSubjectsForClass(clsEl.value);
+    const opts = subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")
+      + `<option value="__NEW__">+ Add New Subject</option>`;
+    sel.innerHTML = opts;
+    if (subjects.includes(prev)) {
+      sel.value = prev;
+    } else if (subjects.length) {
+      sel.value = subjects[0];
+    } else {
+      sel.value = "__NEW__";
+    }
+    toggleNewSubjectInput(prefix);
+  });
+}
+
+function getSelectedSubject(prefix) {
+  const sel = document.getElementById(prefix + "SubjectSelect");
+  const inp = document.getElementById(prefix + "Subject");
+  if (sel && sel.value && sel.value !== "__NEW__") {
+    return sel.value.trim();
+  }
+  return inp ? inp.value.trim() : "";
+}
+
+const GH_CFG_KEY = "sidhi_v25_gh_cfg";
+function loadGhSettings() {
+  try {
+    const cfg = JSON.parse(localStorage.getItem(GH_CFG_KEY) || "{}");
+    if (cfg.repo && document.getElementById("ghOwnerRepo")) document.getElementById("ghOwnerRepo").value = cfg.repo;
+    if (cfg.branch && document.getElementById("ghBranch")) document.getElementById("ghBranch").value = cfg.branch;
+    if (cfg.token && document.getElementById("ghToken")) document.getElementById("ghToken").value = cfg.token;
+    if (cfg.pagesBase && document.getElementById("ghPagesBase")) document.getElementById("ghPagesBase").value = cfg.pagesBase;
+  } catch {}
+}
+function saveGhSettings() {
+  const cfg = {
+    repo: (document.getElementById("ghOwnerRepo").value || "").trim(),
+    branch: (document.getElementById("ghBranch").value || "main").trim(),
+    token: (document.getElementById("ghToken").value || "").trim(),
+    pagesBase: (document.getElementById("ghPagesBase").value || "").trim().replace(/\/+$/, "")
+  };
+  localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
+  showMsg("bldMsg", "Cloud Repo settings saved locally in this browser.", "success");
+  return cfg;
+}
+function slugify(s) {
+  return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "item";
+}
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const res = String(fr.result || "");
+      const idx = res.indexOf(",");
+      resolve(idx >= 0 ? res.slice(idx + 1) : res);
+    };
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
+async function ghPutFile(repo, branch, token, path, contentB64, message) {
+  const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+  let sha = "";
+  const headRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.cloud-repo+json" }
+  });
+  if (headRes.ok) {
+    const headJson = await headRes.json();
+    if (headJson && headJson.sha) sha = headJson.sha;
+  }
+  const payload = { message, content: contentB64, branch };
+  if (sha) payload.sha = sha;
+  const putRes = await fetch(apiUrl, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.cloud-repo+json",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+  if (!putRes.ok) {
+    const errTxt = await putRes.text();
+    throw new Error(`Cloud Repo upload failed (${path}): ${errTxt.slice(0, 180)}`);
+  }
+}
+async function publishChapterToCloudRepo() {
+  const cfg = saveGhSettings();
+  const cls = normalizeClassKey(document.getElementById("bldClass").value);
+  const subj = getSelectedSubject("bld");
+  const chNo = (document.getElementById("bldChapterNo").value || "").trim() || "1";
+  const title = (document.getElementById("bldTitle").value || "").trim();
+  const singleHtml = (document.getElementById("bldSingleHtml") && document.getElementById("bldSingleHtml").files[0]) || null;
+  const folderFiles = Array.from((document.getElementById("bldFiles").files) || []);
+  const files = singleHtml ? [singleHtml] : folderFiles;
+  if (!cfg.repo || !cfg.token) {
+    showMsg("bldMsg", "Enter Cloud Repo Owner/Repo and Token first.", "error"); return;
+  }
+  if (!subj || !title || !files.length) {
+    showMsg("bldMsg", "Fill Subject, Chapter Title, and choose a single .html file or a folder.", "error"); return;
+  }
+  const clsSlug = "c" + cls.replace(/\D+/g, "");
+  const subjSlug = slugify(subj);
+  const chSlug = `ch-${slugify(chNo)}-${slugify(title).slice(0, 28)}`;
+  const folderPath = `content/${clsSlug}/${subjSlug}/${chSlug}`;
+
+  showMsg("bldMsg", `Uploading ${files.length} file(s) to ${cfg.repo}/${folderPath}...`, "success");
+  try {
+    let entryRel = "";
+    for (const f of files) {
+      const rawRel = singleHtml ? f.name : (f.webkitRelativePath || f.name).replace(/^[^/]+\//, "");
+      const cleanRel = rawRel.replace(/^\/+/, "");
+      if (!entryRel && /index\.html?$/i.test(cleanRel)) entryRel = cleanRel;
+      if (!entryRel && /\.html?$/i.test(cleanRel)) entryRel = cleanRel;
+      const b64 = await fileToBase64(f);
+      await ghPutFile(cfg.repo, cfg.branch, cfg.token, `${folderPath}/${cleanRel}`, b64, `SIDHI: add ${cls} ${subj} Ch ${chNo} (${cleanRel})`);
+    }
+    const [owner, repoName] = cfg.repo.split("/");
+    const pagesBase = cfg.pagesBase || `https://${owner}.github.io/${repoName}`;
+    const contentUrl = `${pagesBase}/${folderPath}/${entryRel || "index.html"}`;
+    const modName = ((document.getElementById("bldModule") || {}).value || "Module 1").trim() || "Module 1";
+    const extraNotes = ((document.getElementById("bldNotes") || {}).value || "").trim();
+    const chapterId = "CH" + Date.now();
+    const rec = {
+      action: "addChapter", chapterId,
+      studentClass: cls, subject: subj, chapterNo: chNo,
+      title: `${title} — ${modName}`,
+      module: modName,
+      contentUrl,
+      notes: extraNotes || `Cloud Repo folder: ${folderPath}`,
+      active: "Yes"
+    };
+    await postApi(rec);
+    db.chapters.unshift(rec);
+    renderAdminDash();
+    showMsg("bldMsg", `Published! Live Student URL: ${contentUrl}`, "success");
+  } catch (err) {
+    showMsg("bldMsg", err && err.message ? err.message : "Upload failed.", "error");
+  }
 }
 
 function renderAdminDash() {
@@ -643,6 +1025,7 @@ function renderAdminDash() {
   document.getElementById("admStatEx").textContent = db.exams.length;
   document.getElementById("admStatProg").textContent = db.chapterProgress.length;
   document.getElementById("admStatQuiz").textContent = db.quizResults.length;
+  refreshSubjectDropdowns();
 
   document.getElementById("admChBody").innerHTML = db.chapters.length ? db.chapters.map((c, i) => {
     const isAct = c.active !== "No";
@@ -680,8 +1063,8 @@ function renderAdminDash() {
 function downloadChapterTemplate() {
   const rows = [
     ["Class", "Subject", "ChapterNo", "Title", "ContentURL", "Notes"],
-    ["Class 6", "Mathematics", "1", "Knowing Our Numbers", "https://sites.google.com/view/shikclass6/home", "Read examples 1 to 5"],
-    ["Class 6", "Science", "1", "Food: Where Does It Come From?", "https://sites.google.com/view/shikclass6/home", "Complete worksheet"]
+    ["Class 6", "Mathematics", "1", "Knowing Our Numbers", "", "Use Content Builder (Cloud Repo) to attach HTML"],
+    ["Class 6", "Science", "1", "Food: Where Does It Come From?", "", "Use Content Builder (Cloud Repo) to attach HTML"]
   ];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Chapters");
@@ -717,13 +1100,26 @@ function bulkUploadChapters() {
 
 function downloadExamTemplate() {
   const rows = [
-    ["Class", "Subject", "Chapter", "ExamTitle", "TimeMin", "PassPct", "Type", "Question", "Option1", "Option2", "Option3", "Option4", "Answer", "Marks"],
-    ["Class 6", "Mathematics", "Ch 1", "Class 6 Math Ch 1 Test", "15", "40", "MCQ", "What is 10 + 15?", "20", "25", "30", "35", "B", "1"],
-    ["Class 6", "Mathematics", "Ch 1", "Class 6 Math Ch 1 Test", "15", "40", "TF", "Zero is a positive number.", "", "", "", "", "False", "1"]
+    ["Class", "Subject", "Chapter", "ExamTitle", "Set", "TimeMin", "PassPct", "Type", "Question", "Option1", "Option2", "Option3", "Option4", "Answer", "Marks"],
+    ["Class 10", "Mathematics", "Ch 1", "Class 10 Math Ch 1", "Set 1", "20", "40", "MCQ", "What is 10 + 15?", "20", "25", "30", "35", "B", "1"],
+    ["Class 10", "Mathematics", "Ch 1", "Class 10 Math Ch 1", "Set 2", "20", "40", "MCQ", "What is 12 × 3?", "24", "30", "36", "42", "C", "1"],
+    ["Class 10", "Mathematics", "Ch 1", "Class 10 Math Ch 1", "Set 3", "20", "40", "MCQ", "Square root of 49 is:", "5", "6", "7", "8", "C", "1"]
   ];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Exams");
-  XLSX.writeFile(wb, "SIDHI_Exams_Bulk_Template.xlsx");
+  XLSX.writeFile(wb, "SIDHI_Exams_MultiSet_Template.xlsx");
+}
+
+function pickField(row, names) {
+  const keys = Object.keys(row || {});
+  for (const name of names) {
+    const target = String(name).toLowerCase().replace(/[^a-z0-9]/g, "");
+    const found = keys.find(k => k.toLowerCase().replace(/[^a-z0-9]/g, "") === target);
+    if (found !== undefined && String(row[found] ?? "").trim() !== "") {
+      return String(row[found]).trim();
+    }
+  }
+  return "";
 }
 
 function bulkUploadExams() {
@@ -731,38 +1127,97 @@ function bulkUploadExams() {
   if (!f) { showMsg("admExMsg", "Select an Excel/CSV file first.", "error"); return; }
   const r = new FileReader();
   r.onload = async (e) => {
-    const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
-    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-    const map = {};
-    rows.forEach(x => {
-      const title = String(x.ExamTitle || "").trim();
-      if (!title || !x.Question) return;
-      const key = `${x.Class}|${x.Subject}|${title}`;
-      if (!map[key]) {
-        map[key] = {
-          examId: "EX" + (Date.now() + Object.keys(map).length),
-          studentClass: String(x.Class || "Class 6").trim(),
-          subject: String(x.Subject || "General").trim(),
-          chapter: String(x.Chapter || "Ch 1").trim(),
-          title, timeMin: Number(x.TimeMin || 15), passPct: Number(x.PassPct || 40),
-          negMarks: 0, minReset: "Yes", questions: [], active: "Yes"
-        };
-      }
-      map[key].questions.push({
-        type: String(x.Type || "MCQ").trim().toUpperCase(),
-        question: String(x.Question || "").trim(),
-        options: [x.Option1, x.Option2, x.Option3, x.Option4].map(v => String(v || "").trim()).filter(Boolean),
-        answer: String(x.Answer || "A").trim(),
-        marks: Number(x.Marks || 1)
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+      const sheetName = wb.SheetNames.find(n => /exam|mcq|quiz|question/i.test(n)) || wb.SheetNames[0];
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
+      const map = {};
+      const chapterKeysSeen = new Set(db.chapters.map(c =>
+        `${normalizeClassKey(c.studentClass).toLowerCase()}|${String(c.subject || "").toLowerCase()}|${String(c.chapterNo || c.title || "").toLowerCase()}`
+      ));
+      const autoChapters = [];
+
+      rows.forEach((x, rowIdx) => {
+        const qText = pickField(x, ["Question", "MCQ", "Prompt", "QuestionText"]);
+        if (!qText) return;
+        const cls = normalizeClassKey(pickField(x, ["Class", "StudentClass", "Grade"]) || "Class 10");
+        const subj = pickField(x, ["Subject", "Sub"]) || "General";
+        const ch = pickField(x, ["Chapter", "ChapterNo", "Chapter Number", "Unit"]) || "Ch 1";
+        const setName = pickField(x, ["Set", "SetNo", "Group"]);
+        const rawTitle = pickField(x, ["ExamTitle", "Title", "TestName", "QuizTitle"]) || `${cls} ${subj} ${ch}`;
+        const fullTitle = setName && !rawTitle.toLowerCase().includes(setName.toLowerCase())
+          ? `${rawTitle} (${setName})`
+          : rawTitle;
+        const key = `${cls}|${subj}|${ch}|${fullTitle}`;
+        if (!map[key]) {
+          map[key] = {
+            examId: "EX" + (Date.now() + Object.keys(map).length),
+            studentClass: cls,
+            subject: subj,
+            chapter: ch,
+            title: fullTitle,
+            timeMin: Number(pickField(x, ["TimeMin", "Duration", "Minutes"]) || 20),
+            passPct: Number(pickField(x, ["PassPct", "PassPercent"]) || 40),
+            negMarks: Number(pickField(x, ["NegMarks", "Negative"]) || 0),
+            minReset: "Yes",
+            questions: [],
+            active: "Yes"
+          };
+        }
+        const opts = [
+          pickField(x, ["Option1", "OptionA", "A", "Opt1"]),
+          pickField(x, ["Option2", "OptionB", "B", "Opt2"]),
+          pickField(x, ["Option3", "OptionC", "C", "Opt3"]),
+          pickField(x, ["Option4", "OptionD", "D", "Opt4"])
+        ].filter(Boolean);
+        const qType = (pickField(x, ["Type", "QType"]) || (opts.length ? "MCQ" : "TF")).toUpperCase();
+        const ans = pickField(x, ["Answer", "Ans", "Correct", "CorrectAnswer"]) || "A";
+        const marks = Number(pickField(x, ["Marks", "Mark", "Points"]) || 1);
+
+        map[key].questions.push({
+          type: qType,
+          question: qText,
+          options: opts,
+          answer: ans,
+          marks: marks
+        });
+
+        const chKey = `${cls.toLowerCase()}|${subj.toLowerCase()}|${ch.toLowerCase()}`;
+        if (!chapterKeysSeen.has(chKey)) {
+          chapterKeysSeen.add(chKey);
+          autoChapters.push({
+            chapterId: "CH" + (Date.now() + rowIdx),
+            studentClass: cls,
+            subject: subj,
+            chapterNo: ch.replace(/^ch\s*/i, ""),
+            title: `${subj} — ${ch}`,
+            contentUrl: "",
+            notes: "Auto-linked from uploaded MCQ bank",
+            active: "Yes"
+          });
+        }
       });
-    });
-    const items = Object.values(map);
-    if (!items.length) { showMsg("admExMsg", "No valid exam questions found.", "error"); return; }
-    await postApi({ action: "bulkExams", items: JSON.stringify(items) });
-    db.exams.unshift(...items);
-    renderAdminDash();
-    showMsg("admExMsg", `Uploaded ${items.length} exam(s) successfully!`, "success");
-    document.getElementById("admExExcel").value = "";
+
+      const items = Object.values(map);
+      if (!items.length) {
+        showMsg("admExMsg", "No valid MCQ questions found. Ensure your file has Question, Option1-4, and Answer columns.", "error");
+        return;
+      }
+
+      if (autoChapters.length) {
+        await postApi({ action: "bulkChapters", items: JSON.stringify(autoChapters) });
+        db.chapters.push(...autoChapters);
+      }
+
+      await postApi({ action: "bulkExams", items: JSON.stringify(items) });
+      db.exams.unshift(...items);
+      renderAdminDash();
+      const chNote = autoChapters.length ? ` (auto-created ${autoChapters.length} missing chapter entry)` : "";
+      showMsg("admExMsg", `Uploaded ${items.length} exam set(s) successfully!${chNote}`, "success");
+      document.getElementById("admExExcel").value = "";
+    } catch (err) {
+      showMsg("admExMsg", "Import failed: " + (err && err.message ? err.message : "Invalid file"), "error");
+    }
   };
   r.readAsArrayBuffer(f);
 }
@@ -824,5 +1279,67 @@ async function toggleExActive(id, newVal) {
   await postApi({ action: "toggleExamActive", examId: id, active: newVal });
 }
 
+
+async function publishExamPackageToCloudRepo() {
+  const cfg = (function () {
+    try { return JSON.parse(localStorage.getItem(GH_CFG_KEY) || "{}"); } catch { return {}; }
+  })();
+  const cls = normalizeClassKey((document.getElementById("exHtmlClass") || {}).value || "Class 10");
+  const subj = getSelectedSubject("exHtml") || "General";
+  const ch = ((document.getElementById("exHtmlChapter") || {}).value || "").trim() || "Ch 1";
+  const title = ((document.getElementById("exHtmlTitle") || {}).value || "").trim();
+  const singleFile = (document.getElementById("admExHtml") && document.getElementById("admExHtml").files[0]) || null;
+  const folderFiles = Array.from((document.getElementById("admExFolder") && document.getElementById("admExFolder").files) || []);
+  const files = singleFile ? [singleFile] : folderFiles;
+
+  if (!cfg.repo || !cfg.token) {
+    showMsg("admExHtmlMsg", "Configure Cloud Repo Owner/Repo and Token in Content Builder (Cloud Repo) first.", "error");
+    return;
+  }
+  if (!files.length || !title) {
+    showMsg("admExHtmlMsg", "Enter Test Title and choose a single .html file or a test folder.", "error");
+    return;
+  }
+  const clsSlug = "c" + cls.replace(/\D+/g, "");
+  const subjSlug = slugify(subj);
+  const pkgSlug = `${slugify(ch)}-${slugify(title).slice(0, 32)}`;
+  const folderPath = `exams/${clsSlug}/${subjSlug}/${pkgSlug}`;
+
+  showMsg("admExHtmlMsg", `Syncing ${files.length} file(s) to ${cfg.repo}/${folderPath}...`, "success");
+  try {
+    let entryRel = "";
+    for (const f of files) {
+      const rawRel = singleFile ? f.name : (f.webkitRelativePath || f.name).replace(/^[^/]+\//, "");
+      const cleanRel = rawRel.replace(/^\/+/, "");
+      if (!entryRel && /index\.html?$/i.test(cleanRel)) entryRel = cleanRel;
+      if (!entryRel && /\.html?$/i.test(cleanRel)) entryRel = cleanRel;
+      const b64 = await fileToBase64(f);
+      await ghPutFile(cfg.repo, cfg.branch || "main", cfg.token, `${folderPath}/${cleanRel}`, b64, `SIDHI: sync exam ${cls} ${subj} (${cleanRel})`);
+    }
+    const [owner, repoName] = cfg.repo.split("/");
+    const pagesBase = cfg.pagesBase || `https://${owner}.github.io/${repoName}`;
+    const examUrl = `${pagesBase}/${folderPath}/${entryRel || "index.html"}`;
+    const setLabel = ((document.getElementById("exHtmlSet") || {}).value || "Set 1").trim() || "Set 1";
+    const fullTitle = title.toLowerCase().includes(setLabel.toLowerCase()) ? title : `${title} (${setLabel})`;
+    const examRec = {
+      examId: "EX" + Date.now(),
+      studentClass: cls, subject: subj, chapter: ch,
+      setName: setLabel,
+      title: fullTitle, timeMin: 20, passPct: 40, negMarks: 0, minReset: "Yes",
+      externalUrl: examUrl, questions: [], active: "Yes"
+    };
+    await postApi({ action: "bulkExams", items: JSON.stringify([examRec]) });
+    db.exams.unshift(examRec);
+    renderAdminDash();
+    showMsg("admExHtmlMsg", `Synced! Live Test URL: ${examUrl}`, "success");
+    if (document.getElementById("admExHtml")) document.getElementById("admExHtml").value = "";
+    if (document.getElementById("admExFolder")) document.getElementById("admExFolder").value = "";
+  } catch (err) {
+    showMsg("admExHtmlMsg", err && err.message ? err.message : "Sync failed.", "error");
+  }
+}
+async function publishSingleExamHtmlToCloudRepo() { return publishExamPackageToCloudRepo(); }
+
+loadGhSettings();
 flushPendingSync();
 syncAll();

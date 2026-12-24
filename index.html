@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SIDHI v15 — Unified School Learning Portal (LMS)</title>
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <title>SIDHI v33 — Unified School Learning Portal (LMS)</title>
+  <link rel="stylesheet" href="styles.css?v=33" />
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
@@ -93,7 +93,7 @@
                 </div>
                 <div class="form-group">
                   <label for="stuRegPhone">WhatsApp Mobile <span class="req">*</span></label>
-                  <input type="tel" id="stuRegPhone" maxlength="10" pattern="[0-9]10" placeholder="10-digit number" required />
+                  <input type="tel" id="stuRegPhone" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit number" required />
                 </div>
               </div>
               <div class="form-group">
@@ -146,14 +146,33 @@
             <div class="stat-box"><span class="stat-label">Exams Given</span><span id="stuStatExams" class="stat-value">0</span></div>
           </div>
 
-          <div class="sub-tab-bar">
-            <button id="btnStuChaptersTab" class="sub-tab-btn active" type="button" onclick="switchStudentDashTab('chapters')">Study Chapters</button>
-            <button id="btnStuExamsTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('exams')">Take Exams</button>
-            <button id="btnStuHistoryTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('history')">My Results &amp; Progress</button>
+          <!-- TWO-OPTION STUDENT CHOICE HUB (LEARN vs TEST) -->
+          <div id="stuChoiceHub" class="choice-hub">
+            <button type="button" class="choice-card choice-learn" onclick="openStudentLearn()">
+              <div class="choice-icon">📚</div>
+              <div class="choice-title">Learn</div>
+              <div class="choice-sub">Read chapters published by Admin for your class</div>
+            </button>
+            <button type="button" class="choice-card choice-test" onclick="switchStudentDashTab('exams')">
+              <div class="choice-icon">📝</div>
+              <div class="choice-title">Test</div>
+              <div class="choice-sub">Give exams set by Admin (scores sync to Teacher &amp; Admin)</div>
+            </button>
           </div>
 
+          <div class="sub-tab-bar" style="margin-top:14px;">
+            <button id="btnStuHomeTab" class="sub-tab-btn active" type="button" onclick="switchStudentDashTab('home')">Home</button>
+            <button id="btnStuChaptersTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('chapters')">Learn (Chapters)</button>
+            <button id="btnStuExamsTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('exams')">Test (Admin Exams)</button>
+            <button id="btnStuHistoryTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('history')">My Scores</button>
+          </div>
+
+          <!-- Student Home (keeps the 2 big options visible) -->
+          <div id="stuHomeView"></div>
+
           <!-- Student Chapters -->
-          <div id="stuChaptersView">
+          <div id="stuChaptersView" class="hidden">
+            <div id="stuLearnBanner" class="lms-card" style="margin-bottom:14px;"></div>
             <div id="stuChaptersList" class="card-grid"></div>
           </div>
 
@@ -173,24 +192,30 @@
           </div>
         </div>
 
-        <!-- BUILT-IN INTERACTIVE EXAM RUNNER (Auto-Syncs to Sheet!) -->
-        <div id="studentExamRunner" class="hidden">
-          <div class="dashboard-header">
-            <div>
-              <h2 id="runExamTitle">Exam</h2>
-              <p id="runExamMeta" class="subtitle"></p>
+        <!-- BUILT-IN INTERACTIVE EXAM RUNNER (Full-Screen Mobile MCQ Mode!) -->
+        <div id="studentExamRunner" class="hidden exam-fullscreen-mode">
+          <div class="exam-sticky-bar">
+            <div class="exam-sticky-info">
+              <strong id="runExamTitle">Exam</strong>
+              <span id="runExamMeta" class="subtitle"></span>
             </div>
             <div class="toolbar">
+              <span id="runAnsweredPill" class="answered-pill">0 / 0 Answered</span>
               <div id="runTimer" class="timer-badge hidden">00:00</div>
-              <button class="btn btn-outline" type="button" onclick="exitExamRunner()">Back to Dashboard</button>
+              <button class="btn btn-outline btn-sm-exit" type="button" onclick="exitExamRunner()">Exit</button>
             </div>
           </div>
-          <div id="runWarnBanner" class="warn-box">
-            <strong>Warning:</strong> Do not minimize this screen or switch tabs during the exam. Doing so will reset your exam questions immediately.
+          <div class="exam-progress-track"><div id="runProgressFill" class="exam-progress-fill" style="width:0%;"></div></div>
+          <div id="runWarnBanner" class="warn-box" style="margin-top:10px;">
+            <strong>Warning:</strong> Do not minimize or switch tabs during the exam. Leaving twice resets all questions.
           </div>
           <div id="runResetAlert" class="status-banner error hidden">You left/minimized the exam screen! All questions have been reset.</div>
-          <div id="runQArea" style="margin-top:14px;"></div>
-          <button id="runSubmitBtn" class="btn btn-primary btn-block" type="button" onclick="submitBuiltInExam()">Submit Exam &amp; Sync Marks</button>
+          <div id="runQArea" class="mcq-stage"></div>
+          <div class="exam-nav-footer">
+            <button id="runPrevBtn" class="btn btn-secondary" type="button" onclick="stepExamQuestion(-1)">Previous</button>
+            <button id="runNextBtn" class="btn btn-secondary" type="button" onclick="stepExamQuestion(1)">Next</button>
+            <button id="runSubmitBtn" class="btn btn-primary" type="button" onclick="submitBuiltInExam()">Submit Exam &amp; Sync</button>
+          </div>
         </div>
 
         <!-- BUILT-IN EXAM RESULT + CERTIFICATE -->
@@ -294,7 +319,7 @@
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>#</th><th>Class</th><th>Student Name</th><th>User ID</th><th>Chapters Read</th><th>Attempts</th><th>Latest Exam / MCQ</th><th>Latest Score</th><th>Status</th></tr></thead>
+                <thead><tr><th>#</th><th>Class</th><th>Student Name</th><th>User ID</th><th>Chapters Read</th><th>Attempts</th><th>Avg %</th><th>Latest Exam / MCQ</th><th>Latest Score</th><th>Status</th></tr></thead>
                 <tbody id="tchSummaryBody"><tr><td colspan="9" class="empty-cell">No students found.</td></tr></tbody>
               </table>
             </div>
@@ -353,7 +378,8 @@
           </div>
 
           <div class="sub-tab-bar">
-            <button id="btnAdmChaptersTab" class="sub-tab-btn active" type="button" onclick="switchAdminTab('chapters')">Manage Chapters</button>
+            <button id="btnAdmBuilderTab" class="sub-tab-btn active" type="button" onclick="switchAdminTab('builder')">Content Builder (Cloud Repo)</button>
+            <button id="btnAdmChaptersTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('chapters')">Manage Chapters</button>
             <button id="btnAdmExamsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('exams')">Manage Exams</button>
             <button id="btnAdmProgressTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('progress')">Reading Progress</button>
             <button id="btnAdmQuizTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('quiz')">Exam Results</button>
@@ -362,8 +388,49 @@
             <button id="btnAdmNoticesTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('notices')">Notices</button>
           </div>
 
+          <!-- Admin Content Builder & Cloud Repo Direct Push -->
+          <div id="admBuilderView">
+            <div class="upload-box">
+              <h3>Hierarchy: Class → Subject → Chapter → Upload HTML/Folder to Cloud Repo</h3>
+              <p class="subtitle">Creates a live Web Hosting URL for each chapter and updates <code>Chapters</code> automatically.</p>
+              <div class="form-row-2" style="margin-top:10px;">
+                <div class="form-group"><label>Cloud Repo Owner / Repo *</label><input type="text" id="ghOwnerRepo" placeholder="e.g. tarachandmvschool-netizen/SIDHI.GITHUB.IO" /></div>
+                <div class="form-group"><label>Cloud Repo Branch *</label><input type="text" id="ghBranch" value="main" /></div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group"><label>Cloud Repo Fine-Grained Token (PAT) *</label><input type="password" id="ghToken" placeholder="pat_... (stored locally in browser)" /></div>
+                <div class="form-group"><label>Web Hosting Base URL (Optional)</label><input type="text" id="ghPagesBase" placeholder="https://portal.example.edu/content" /></div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group"><label>Class *</label><select id="bldClass" onchange="refreshSubjectDropdowns()"><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option></select></div>
+                <div class="form-group">
+                  <label>Subject *</label>
+                  <select id="bldSubjectSelect" onchange="toggleNewSubjectInput('bld')"><option value="__NEW__">+ Add New Subject</option></select>
+                  <input type="text" id="bldSubject" placeholder="Type new subject (e.g. Mathematics)" style="margin-top:6px;" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group"><label>Chapter No *</label><input type="text" id="bldChapterNo" placeholder="e.g. 1" /></div>
+                <div class="form-group"><label>Chapter Title *</label><input type="text" id="bldTitle" placeholder="e.g. Real Numbers" /></div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group"><label>Learning Module Name (e.g. Module 1, Module 2)</label><input type="text" id="bldModule" placeholder="e.g. Module 1" value="Module 1" /></div>
+                <div class="form-group"><label>Notes / Summary</label><input type="text" id="bldNotes" placeholder="Optional notes for students" /></div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group"><label>Single HTML Chapter File (.html)</label><input type="file" id="bldSingleHtml" accept=".html,.htm" /></div>
+                <div class="form-group"><label>OR Folder / Multiple Files (preserves subfolders)</label><input type="file" id="bldFiles" multiple webkitdirectory directory /></div>
+              </div>
+              <div class="toolbar">
+                <button class="btn btn-primary" type="button" onclick="publishChapterToCloudRepo()">Push Folder/HTML to Cloud Repo &amp; Publish</button>
+                <button class="btn btn-outline" type="button" onclick="saveGhSettings()">Save Cloud Repo Settings</button>
+              </div>
+              <div id="bldMsg" class="status-banner hidden"></div>
+            </div>
+          </div>
+
           <!-- Admin Bulk Chapters -->
-          <div id="admChaptersView">
+          <div id="admChaptersView" class="hidden">
             <div class="upload-box">
               <h3>Bulk Upload Chapters (Excel / CSV)</h3>
               <p class="subtitle">Columns: <code>Class, Subject, ChapterNo, Title, ContentURL, Notes</code></p>
@@ -383,13 +450,38 @@
           <div id="admExamsView" class="hidden">
             <div class="upload-box">
               <h3>Bulk Upload Exams &amp; Questions (Excel / CSV)</h3>
-              <p class="subtitle">Columns: <code>Class, Subject, Chapter, ExamTitle, TimeMin, PassPct, Type, Question, Option1, Option2, Option3, Option4, Answer, Marks</code></p>
+              <p class="subtitle">Columns: <code>Class, Subject, Chapter, ExamTitle, Set, TimeMin, PassPct, Type, Question, Option1, Option2, Option3, Option4, Answer, Marks</code></p>
               <div class="toolbar" style="margin-top:8px;">
                 <input type="file" id="admExExcel" accept=".xlsx,.xls,.csv" />
                 <button class="btn btn-primary" type="button" onclick="bulkUploadExams()">Import Exams</button>
                 <button class="btn btn-outline" type="button" onclick="downloadExamTemplate()">Download Template</button>
               </div>
               <div id="admExMsg" class="status-banner hidden"></div>
+            </div>
+            <div class="upload-box" style="margin-top:12px;">
+              <h3>Upload Single HTML Test / Exam File (Direct to Cloud Repo)</h3>
+              <p class="subtitle">Publishes a single standalone <code>.html</code> exam page under <code>exams/c&lt;N&gt;/&lt;subject&gt;/</code> and links it to the chapter.</p>
+              <div class="form-row-2" style="margin-top:8px;">
+                <div class="form-group"><label>Class *</label><select id="exHtmlClass" onchange="refreshSubjectDropdowns()"><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option></select></div>
+                <div class="form-group">
+                  <label>Subject *</label>
+                  <select id="exHtmlSubjectSelect" onchange="toggleNewSubjectInput('exHtml')"><option value="__NEW__">+ Add New Subject</option></select>
+                  <input type="text" id="exHtmlSubject" placeholder="Type new subject (e.g. Mathematics)" style="margin-top:6px;" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group"><label>Chapter *</label><input type="text" id="exHtmlChapter" placeholder="e.g. Ch 1" /></div>
+                <div class="form-group"><label>Test / Set Title *</label><input type="text" id="exHtmlTitle" placeholder="e.g. Ch 1 Test" /></div>
+              </div>
+              <div class="form-group"><label>Test Set Label (e.g. Set 1, Set 2, Set 3, Set 4)</label><input type="text" id="exHtmlSet" placeholder="e.g. Set 1" value="Set 1" /></div>
+              <div class="form-row-2">
+                <div class="form-group"><label>Single HTML Test (.html)</label><input type="file" id="admExHtml" accept=".html,.htm" /></div>
+                <div class="form-group"><label>OR Test Folder (preserves subfolders)</label><input type="file" id="admExFolder" multiple webkitdirectory directory /></div>
+              </div>
+              <div class="toolbar">
+                <button class="btn btn-primary" type="button" onclick="publishExamPackageToCloudRepo()">Sync HTML / Folder Test to Cloud Repo</button>
+              </div>
+              <div id="admExHtmlMsg" class="status-banner hidden"></div>
             </div>
             <div class="table-wrap" style="margin-top:14px;">
               <table><thead><tr><th>#</th><th>Class</th><th>Subject</th><th>Chapter</th><th>Exam Title</th><th>Questions</th><th>Status</th><th>Action</th></tr></thead><tbody id="admExBody"></tbody></table>
@@ -443,6 +535,6 @@
     </main>
   </div>
 
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=33"></script>
 </body>
 </html>

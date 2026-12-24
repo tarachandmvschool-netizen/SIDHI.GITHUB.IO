@@ -12,7 +12,6 @@ const PENDING_SYNC_KEY = "sidhi_v41_pending_sync";
 const GH_CFG_KEY = "sidhi_v25_gh_cfg"; // keeps repo settings from v40
 const DEMO_DB_KEY = "sidhi_v41_demo_db";
 const LANG_KEY = "sidhi_lang";
-const SUPPORT_EMAIL = "tarachandmvschool@gmail.com";
 
 const SETTINGS = loadSettings();
 let GOOGLE_SCRIPT_URL = SETTINGS.scriptUrl || DEFAULT_SCRIPT_URL;
@@ -26,6 +25,7 @@ let lastDbSignature = "";
 let renderPending = false;
 
 let currentStudent = null;
+let stuNav = { view: "subjects", subject: "", chapterNo: "", mode: "learn" };
 let currentTeacher = null;
 let isAdmin = false;
 let verifiedContactUser = null;
@@ -41,7 +41,7 @@ let examLeaveCount = 0;
 let currentQIndex = 0;
 let submittingExam = false;
 
-// Admin subject explorer + GitHub session token
+// Admin subject explorer + Cloud Repo session token
 let mgrSelectedSubject = "";
 let liveSubjectsByClass = {};
 let sessionGhToken = "";
@@ -106,7 +106,7 @@ const I18N = {
     bulkBuilderTitle: "Hierarchy: Class → Subject → Chapter → Upload HTML/Folder to Cloud Repo",
     bulkBuilderSub: "Creates a live hosted URL for each chapter and updates the Chapters sheet automatically.",
     lblRepo: "Cloud Repo Owner / Repo", lblBranch: "Cloud Repo Branch",
-    lblToken: "Cloud Repo Fine-Grained Token (PAT)", lblPagesBase: "Web Hosting Base URL (Optional)",
+    lblToken: "Cloud Repo Access Token", lblPagesBase: "Published Content Base URL",
     lblRememberToken: "Remember token in this browser (uncheck for session-only use)",
     lblSubject: "Subject", phNewSubject: "Type new subject (e.g. Mathematics)",
     lblChNo: "Chapter No", lblChTitle: "Chapter Title", lblModule: "Learning Module Name",
@@ -134,10 +134,10 @@ const I18N = {
     btnSaveSettings: "Save Settings", btnExportBackup: "Download Local Data Backup (JSON)",
     securityNote: "Security note: Google Apps Script web apps shared with \"Anyone\" expose sheet data (including credentials) to anyone with the URL. Restrict access to your domain where possible and change the default admin password immediately.",
     cntHeading: "Contact Support",
-    cntSub: "Select Student or Teacher, verify User ID & Password, enter your Email ID, and send to " + SUPPORT_EMAIL + ".",
+    cntSub: "Select Student or Teacher, verify User ID & Password, enter your Email ID, and send your query to the school support desk.",
     cntRoleLbl: "Select Role *", btnVerifyAccount: "Verify Account",
     cntEmailLbl: "Your Email ID", lblQuery: "Your Query",
-    btnSendMail: "Send Mail to " + SUPPORT_EMAIL, btnChangeAcc: "Change Account",
+    btnSendMail: "Submit Support Query", btnChangeAcc: "Change Account",
     footerNote: "Made for Students, Teachers & Schools",
     cls1: "Class 1", cls2: "Class 2", cls3: "Class 3", cls4: "Class 4", cls5: "Class 5",
     cls6: "Class 6", cls7: "Class 7", cls8: "Class 8", cls9: "Class 9", cls10: "Class 10",
@@ -150,7 +150,7 @@ const I18N = {
     msgFound: "Found:", msgRegistered: "Registered!",
     msgVerifyFirst: "Please verify your account first.",
     msgInvalidEmail: "Enter a valid Email ID and query.",
-    msgMailPrepared: "Logged and prepared mail to",
+    msgMailPrepared: "Your query has been submitted. Our support team will reply to your email.",
     msgNoChapters: "No subjects or chapters published for your class yet.",
     msgNoExams: "No exams published for your class yet.",
     msgNoHistory: "No exams attempted yet.",
@@ -197,7 +197,17 @@ const I18N = {
     msgCannotUndo: "This cannot be undone.",
     stuLoginNote: "Use the User ID & Password you received at registration. Lost them? Use \"Forgot ID / Password?\" above.",
     tchLoginNote: "Use the User ID & Password issued by your school administrator.",
-    admLoginNote: "Restricted access. Change your administrator password in Settings after signing in."
+    admLoginNote: "Restricted access. Change your administrator password in Settings after signing in.",
+    lblSupportEmail: "Support Desk Email (optional — leave blank to keep private)",
+    msgNeedBaseUrl: "Enter your Published Content Base URL in Cloud Repo settings first.",
+    subjectsTitle: "Subjects", subjectsSub: "Choose a subject to see its chapters, then pick Learn or Test.",
+    openChapters: "Open Chapters →", allSubjects: "← All Subjects", allChapters: "← All Chapters",
+    chooseLearnTest: "Choose Learn / Test →",
+    chapterLearnTitle: "LEARN", chapterLearnSub: "Read lessons and mark chapters as done",
+    chapterTestTitle: "TEST", chapterTestSub: "Take the exam sets for this chapter",
+    noTestsForChapter: "No test papers published for this chapter yet.",
+    noModulesForChapter: "No learning modules published for this chapter yet.",
+    readProgressShort: "read", unitChapters: "Chapter(s)", unitModules: "module(s)", unitTests: "test(s)"
   },
   bn: {
     brandTitle: "সিদ্ধি (SIDHI)", brandSub: "প্রথম থেকে দশম শ্রেণির সমন্বিত শিক্ষামঞ্চ",
@@ -257,7 +267,7 @@ const I18N = {
     bulkBuilderTitle: "ক্রম: শ্রেণি → বিষয় → অধ্যায় → ক্লাউড রেপোতে HTML/ফোল্ডার আপলোড",
     bulkBuilderSub: "প্রতিটি অধ্যায়ের লাইভ লিংক তৈরি করে এবং Chapters শিট স্বয়ংক্রিয়ভাবে আপডেট করে।",
     lblRepo: "ক্লাউড রেপো মালিক / রেপো", lblBranch: "ক্লাউড রেপো ব্রাঞ্চ",
-    lblToken: "ক্লাউড রেপো ফাইন-গ্রেইন্ড টোকেন (PAT)", lblPagesBase: "ওয়েব হোস্টিং বেস URL (ঐচ্ছিক)",
+    lblToken: "ক্লাউড রেপো অ্যাক্সেস টোকেন", lblPagesBase: "প্রকাশিত কনটেন্ট বেস URL",
     lblRememberToken: "এই ব্রাউজারে টোকেন মনে রাখুন (অনচেক করলে শুধু সেশনে থাকবে)",
     lblSubject: "বিষয়", phNewSubject: "নতুন বিষয় লিখুন (যেমন গণিত)",
     lblChNo: "অধ্যায় নং", lblChTitle: "অধ্যায়ের শিরোনাম", lblModule: "শিক্ষামূলক মডিউলের নাম",
@@ -285,10 +295,10 @@ const I18N = {
     btnSaveSettings: "সেটিংস সংরক্ষণ", btnExportBackup: "লোকাল তথ্যের ব্যাকআপ (JSON) ডাউনলোড",
     securityNote: "নিরাপত্তা সতর্কতা: \"যেকেউ\"র জন্য খোলা Google Apps Script ওয়েব অ্যাপের তথ্য (আইডি/পাসওয়ার্ডসহ) URL জানা যেকেউ দেখতে পারে। ডিফল্ট অ্যাডমিন পাসওয়ার্ড অবিলম্বে বদলান।",
     cntHeading: "সহায়তা ও যোগাযোগ",
-    cntSub: "ছাত্র বা শিক্ষক নির্বাচন করুন, আইডি ও পাসওয়ার্ড যাচাই করুন, আপনার ইমেইল দিন এবং " + SUPPORT_EMAIL + "-এ পাঠান।",
+    cntSub: "ছাত্র বা শিক্ষক নির্বাচন করুন, আইডি ও পাসওয়ার্ড যাচাই করুন, আপনার ইমেইল দিন এবং স্কুল সহায়তা কক্ষে প্রশ্ন পাঠান।",
     cntRoleLbl: "ভূমিকা নির্বাচন করুন *", btnVerifyAccount: "অ্যাকাউন্ট যাচাই করুন",
     cntEmailLbl: "আপনার ইমেইল আইডি", lblQuery: "আপনার প্রশ্ন",
-    btnSendMail: SUPPORT_EMAIL + "-এ মেইল পাঠান", btnChangeAcc: "অ্যাকাউন্ট পরিবর্তন",
+    btnSendMail: "সহায়তা প্রশ্ন জমা দিন", btnChangeAcc: "অ্যাকাউন্ট পরিবর্তন",
     footerNote: "ছাত্র, শিক্ষক ও বিদ্যালয়ের জন্য তৈরি",
     cls1: "প্রথম শ্রেণি", cls2: "দ্বিতীয় শ্রেণি", cls3: "তৃতীয় শ্রেণি", cls4: "চতুর্থ শ্রেণি", cls5: "পঞ্চম শ্রেণি",
     cls6: "ষষ্ঠ শ্রেণি", cls7: "সপ্তম শ্রেণি", cls8: "অষ্টম শ্রেণি", cls9: "নবম শ্রেণি", cls10: "দশম শ্রেণি",
@@ -300,7 +310,7 @@ const I18N = {
     msgFound: "পাওয়া গেছে:", msgRegistered: "নিবন্ধন সফল!",
     msgVerifyFirst: "প্রথমে আপনার অ্যাকাউন্ট যাচাই করুন।",
     msgInvalidEmail: "সঠিক ইমেইল আইডি ও প্রশ্ন লিখুন।",
-    msgMailPrepared: "রেকর্ড সংরক্ষিত ও মেইল প্রস্তুত হয়েছে:",
+    msgMailPrepared: "আপনার প্রশ্ন জমা দেওয়া হয়েছে। সহায়তা দল আপনার ইমেইলে উত্তর দেবে।",
     msgNoChapters: "আপনার শ্রেণির জন্য এখনো কোনো বিষয় বা অধ্যায় প্রকাশিত হয়নি।",
     msgNoExams: "আপনার শ্রেণির জন্য এখনো কোনো পরীক্ষা প্রকাশিত হয়নি।",
     msgNoHistory: "এখনো কোনো পরীক্ষা দেওয়া হয়নি।",
@@ -347,7 +357,17 @@ const I18N = {
     msgCannotUndo: "এই কাজটি ফেরানো যাবে না।",
     stuLoginNote: "নিবন্ধনের সময় পাওয়া ইউজার আইডি ও পাসওয়ার্ড দিন। ভুলে গেলে উপরের \"আইডি / পাসওয়ার্ড ভুলে গেছেন?\" ব্যবহার করুন।",
     tchLoginNote: "বিদ্যালয় কর্তৃপক্ষ থেকে প্রাপ্ত ইউজার আইডি ও পাসওয়ার্ড দিন।",
-    admLoginNote: "সীমিত প্রবেশ। লগইনের পর সেটিংসে অ্যাডমিন পাসওয়ার্ড পরিবর্তন করুন।"
+    admLoginNote: "সীমিত প্রবেশ। লগইনের পর সেটিংসে অ্যাডমিন পাসওয়ার্ড পরিবর্তন করুন।",
+    lblSupportEmail: "সহায়তা কক্ষের ইমেইল (ঐচ্ছিক — গোপন রাখতে খালি রাখুন)",
+    msgNeedBaseUrl: "আগে ক্লাউড রেপো সেটিংসে প্রকাশিত কনটেন্ট বেস URL দিন।",
+    subjectsTitle: "বিষয়সমূহ", subjectsSub: "অধ্যায় দেখতে একটি বিষয় বেছে নিন, তারপর পড়াশোনা বা পরীক্ষা নির্বাচন করুন।",
+    openChapters: "অধ্যায় খুলুন →", allSubjects: "← সব বিষয়", allChapters: "← সব অধ্যায়",
+    chooseLearnTest: "পড়াশোনা / পরীক্ষা বেছে নিন →",
+    chapterLearnTitle: "পড়াশোনা", chapterLearnSub: "পাঠ পড়ুন ও অধ্যায় পড়া হয়েছে চিহ্ন দিন",
+    chapterTestTitle: "পরীক্ষা", chapterTestSub: "এই অধ্যায়ের পরীক্ষাপত্র দিন",
+    noTestsForChapter: "এই অধ্যায়ের জন্য এখনো কোনো পরীক্ষাপত্র প্রকাশিত হয়নি।",
+    noModulesForChapter: "এই অধ্যায়ের জন্য এখনো কোনো শিক্ষামূলক মডিউল প্রকাশিত হয়নি।",
+    readProgressShort: "পড়া", unitChapters: "অধ্যায়", unitModules: "মডিউল", unitTests: "পরীক্ষা"
   }
 };
 // Fix a stray word in the Bengali privacy note
@@ -380,7 +400,8 @@ function loadSettings() {
     scriptUrl: String(saved.scriptUrl || DEFAULT_SCRIPT_URL).trim(),
     adminUser: String(saved.adminUser || "admin").trim(),
     adminPass: String(saved.adminPass || "teacher2026"),
-    demoMode: ["auto", "on", "off"].includes(saved.demoMode) ? saved.demoMode : "auto"
+    demoMode: ["auto", "on", "off"].includes(saved.demoMode) ? saved.demoMode : "auto",
+    supportEmail: String(saved.supportEmail || "").trim()
   };
 }
 function esc(s) {
@@ -828,6 +849,13 @@ async function syncAll() {
   try {
     const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getAll&t=${Date.now()}`, { cache: "no-store" });
     const data = await res.json();
+    if (demoMode) { // demo mode was enabled while the request was in flight
+      db = loadDemoDb();
+      renderNotices(); renderLoginHints();
+      lastDbSignature = dbSignature(db);
+      setSyncStatus("demo", t("syncDemo"));
+      return true;
+    }
     if (!data || data.status !== "success") throw new Error((data && data.message) || "Backend error");
     db = {
       students: data.students || [], teachers: data.teachers || [], logs: data.logs || [],
@@ -970,6 +998,7 @@ document.getElementById("studentLoginForm").addEventListener("submit", async (e)
   const stu = db.students.find(s => String(s.userId).trim().toUpperCase() === id && String(s.password).trim().toUpperCase() === pass);
   if (!stu) { showMsg("studentMessage", t("msgInvalidLogin"), "error"); return; }
   currentStudent = stu;
+  stuNav = { view: "subjects", subject: "", chapterNo: "", mode: "learn" };
   postApi({ action: "logAccess", timestamp: nowStr(), role: "Student", userId: stu.userId, name: stu.name, studentClass: stu.studentClass, school: stu.school }).catch(() => {});
   document.getElementById("studentAuthView").classList.add("hidden");
   document.getElementById("studentExamRunner").classList.add("hidden");
@@ -994,13 +1023,57 @@ document.getElementById("studentForgotForm").addEventListener("submit", async (e
 
 function studentLogout() {
   currentStudent = null;
+  stuNav = { view: "subjects", subject: "", chapterNo: "", mode: "learn" };
   examRunning = false;
   activeExam = null;
   if (examTimerInt) { clearInterval(examTimerInt); examTimerInt = null; }
   ["studentDashView", "studentExamRunner", "studentExamResult"].forEach(id => document.getElementById(id).classList.add("hidden"));
   document.getElementById("studentAuthView").classList.remove("hidden");
 }
-function openStudentLearn() { switchStudentDashTab("chapters"); }
+function baseChapterTitle(title) {
+  return String(title || "").replace(/\s*[—–-]\s*Module\s*\d+\s*$/i, "").trim();
+}
+function openStudentLearn() {
+  stuNav.view = "subjects";
+  stuNav.subject = "";
+  stuNav.chapterNo = "";
+  stuNav.mode = "learn";
+  switchStudentDashTab("chapters");
+  renderStudentDash();
+}
+function openStudentSubject(subject) {
+  stuNav.view = "chapters";
+  stuNav.subject = String(subject || "");
+  stuNav.chapterNo = "";
+  stuNav.mode = "learn";
+  switchStudentDashTab("chapters");
+  renderStudentDash();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function openStudentChapter(chapterNo) {
+  stuNav.view = "detail";
+  stuNav.chapterNo = String(chapterNo || "1");
+  stuNav.mode = "learn";
+  renderStudentDash();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function setStudentChapterMode(mode) {
+  stuNav.mode = mode === "test" ? "test" : "learn";
+  renderStudentDash();
+}
+function backToSubjects() {
+  stuNav.view = "subjects";
+  stuNav.subject = "";
+  stuNav.chapterNo = "";
+  renderStudentDash();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function backToChapters() {
+  stuNav.view = "chapters";
+  stuNav.chapterNo = "";
+  renderStudentDash();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
 function getStudentData() {
   if (!currentStudent) return null;
@@ -1026,39 +1099,7 @@ function renderStudentDash() {
   document.getElementById("stuStatExams").textContent = myRes.length;
   document.getElementById("stuStatAvg").textContent = avgPct;
 
-  // Home view
-  const progressPct = myClassCh.length ? Math.min(100, Math.round((myDoneIds.size / myClassCh.length) * 100)) : 0;
-  const homeEl = document.getElementById("stuHomeView");
-  if (homeEl) homeEl.innerHTML = `<div class="home-grid">
-    <div class="lms-card">
-      <span class="lms-badge">${t("homeProgressTitle")}</span>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;"><strong>${myDoneIds.size} / ${myClassCh.length}</strong><span class="subtitle">${progressPct}%</span></div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${progressPct}%"></div></div>
-      <p class="subtitle">${esc(t("homeMarkDone"))}</p>
-      <div class="toolbar" style="margin-top:6px;">
-        <button class="btn btn-secondary" type="button" onclick="openStudentLearn()">📚 ${esc(t("homeBrowse"))}</button>
-        <button class="btn btn-primary" type="button" onclick="switchStudentDashTab('exams')">📝 ${esc(t("homeTakeExam"))}</button>
-      </div>
-    </div>
-    <div class="lms-card">
-      <span class="lms-badge">${t("homeQuickTitle")}</span>
-      <div class="quick-list">
-        ${myClassCh.slice(0, 3).map(c => `<div class="quick-item"><span>${esc(c.title)}</span><button class="btn btn-outline btn-sm-exit" type="button" onclick="openLesson('${jsAttr(c.chapterId)}')">${esc(t("btnReadLesson"))}</button></div>`).join("") || `<p class="subtitle">${esc(t("homeNoContent"))}</p>`}
-        ${myExams.slice(0, 2).map(ex => `<div class="quick-item"><span>📝 ${fmtMath(ex.title)}</span>${ex.externalUrl ? `<a class="btn btn-primary btn-sm-exit" href="${esc(sanitizeHttpUrl(ex.externalUrl))}" target="_blank" rel="noopener">${esc(t("btnStartExam"))}</a>` : `<button class="btn btn-primary btn-sm-exit" type="button" onclick="startBuiltInExam('${jsAttr(ex.examId)}')">${esc(t("btnStartExam"))}</button>`}</div>`).join("")}
-      </div>
-    </div>
-  </div>`;
-
-  const learnBanner = document.getElementById("stuLearnBanner");
-  if (learnBanner) {
-    learnBanner.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-      <div><strong>${esc(cls)} — ${esc(t("btnLearnTab"))}</strong>
-      <p class="subtitle">${esc(cls)} ${esc(t("choiceLearnSub"))}. Chapters are sorted 1 → last. Click <em>${esc(t("btnReadLesson"))}</em> to study and <em>${esc(t("btnMarkRead"))}</em> when finished.</p></div>
-      <button type="button" class="btn btn-secondary" onclick="refreshAllAndRender('student')">${esc(t("btnRefresh"))}</button>
-    </div>`;
-  }
-
-  // Subject -> Chapter -> Modules + Test Sets
+  // Subject -> Chapter -> Modules + Test Sets maps
   const subjMap = {};
   myClassCh.forEach(c => {
     const sKey = String(c.subject || "General").trim();
@@ -1076,43 +1117,139 @@ function renderStudentDash() {
     examBySubjCh[sKey][chKey].push(ex);
   });
   const subjKeys = Object.keys(subjMap).sort((a, b) => a.localeCompare(b));
-  document.getElementById("stuChaptersList").innerHTML = subjKeys.length ? `<div class="hierarchy-stack">${subjKeys.map(sKey => {
-    const chObj = subjMap[sKey];
-    const chKeys = Object.keys(chObj).sort(compareChapterVal);
-    return `<div class="subj-block">
-      <div class="subj-header"><span class="subj-title">📘 ${esc(sKey)}</span><span class="lms-badge">${chKeys.length} Chapter(s)</span></div>
-      ${chKeys.map(chKey => {
-        const chData = chObj[chKey];
-        const chSets = ((examBySubjCh[sKey] && examBySubjCh[sKey][chKey]) || []).slice()
-          .sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true }));
-        const modsHtml = chData.modules.slice().sort((a, b) =>
-          moduleSortNum(a.module) - moduleSortNum(b.module) || String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true })
-        ).map((m, mIdx) => {
-          const isDone = myDoneIds.has(String(m.chapterId || m.title));
-          const modLabel = m.module || `Module ${mIdx + 1}`;
-          const linkBtn = m.contentUrl
-            ? `<a href="${esc(sanitizeHttpUrl(m.contentUrl))}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm-exit">${esc(t("btnOpen"))} ${esc(modLabel)}</a>`
-            : "";
-          return `<div class="mod-tile">
-            <span class="lms-badge ${isDone ? "done-badge" : ""}">${esc(modLabel)} ${isDone ? "✓" : ""}</span>
-            <strong style="font-size:0.88rem;">${fmtMath(m.title)}</strong>
-            ${m.notes ? `<span class="subtitle">${esc(m.notes)}</span>` : ""}
-            <div class="toolbar">
-              <button class="btn btn-outline btn-sm-exit" type="button" onclick="openLesson('${jsAttr(m.chapterId)}')">${esc(t("btnReadLesson"))}</button>
-              ${linkBtn}
-              ${isDone ? `<span class="lms-badge done-badge">${esc(t("btnReadDone"))}</span>` : `<button class="btn-ok-sm" type="button" onclick="markChapterDone('${jsAttr(m.chapterId)}','${jsAttr(m.subject)}','${jsAttr(m.title)}')">${esc(t("btnMarkRead"))}</button>`}
-            </div>
-          </div>`;
-        }).join("");
-        const setsHtml = chSets.length ? `<div class="set-strip">${chSets.map(ex =>
-          ex.externalUrl
-            ? `<a href="${esc(sanitizeHttpUrl(ex.externalUrl))}" target="_blank" rel="noopener" class="btn btn-primary btn-sm-exit">📝 ${fmtMath(ex.title)}</a>`
-            : `<button class="btn btn-primary btn-sm-exit" type="button" onclick="startBuiltInExam('${jsAttr(ex.examId)}')">📝 ${fmtMath(ex.title)}</button>`
-        ).join("")}</div>` : "";
-        return `<div class="ch-block"><div class="ch-title">${t("lblChapter")} ${esc(chKey)}</div><div class="mod-list">${modsHtml}</div>${setsHtml}</div>`;
-      }).join("")}
+  // Include subjects that only have test papers
+  Object.keys(examBySubjCh).forEach(s => { if (!subjMap[s]) { subjMap[s] = {}; if (!subjKeys.includes(s)) subjKeys.push(s); } });
+  subjKeys.sort((a, b) => a.localeCompare(b));
+
+  // Home view — subjects only (no chapter list here)
+  const totalChapters = Object.values(subjMap).reduce((n, o) => n + Object.keys(o).length, 0);
+  const progressPct = totalChapters ? Math.min(100, Math.round((myDoneIds.size / totalChapters) * 100)) : 0;
+  const homeEl = document.getElementById("stuHomeView");
+  if (homeEl) homeEl.innerHTML = `<div class="home-grid">
+    <div class="lms-card">
+      <span class="lms-badge">${t("homeProgressTitle")}</span>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;"><strong>${myDoneIds.size} / ${totalChapters}</strong><span class="subtitle">${progressPct}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${progressPct}%"></div></div>
+      <p class="subtitle">${esc(t("homeMarkDone"))}</p>
+      <div class="toolbar" style="margin-top:6px;">
+        <button class="btn btn-secondary" type="button" onclick="openStudentLearn()">📚 ${esc(t("homeBrowse"))}</button>
+        <button class="btn btn-primary" type="button" onclick="switchStudentDashTab('exams')">📝 ${esc(t("homeTakeExam"))}</button>
+      </div>
+    </div>
+    <div class="lms-card">
+      <span class="lms-badge">${t("homeQuickTitle")}</span>
+      <div class="quick-list">
+        ${subjKeys.slice(0, 4).map(s => `<div class="quick-item"><span>📘 ${esc(s)}</span><button class="btn btn-outline btn-sm-exit" type="button" onclick="openStudentSubject('${jsAttr(s)}')">${esc(t("openChapters"))}</button></div>`).join("") || `<p class="subtitle">${esc(t("homeNoContent"))}</p>`}
+      </div>
+    </div>
+  </div>`;
+
+  // Learn banner follows the current drill-down level
+  const learnBanner = document.getElementById("stuLearnBanner");
+  if (learnBanner) {
+    const crumbs = [];
+    if (stuNav.view !== "subjects") crumbs.push(`<button type="button" class="btn btn-outline btn-sm-exit" onclick="backToSubjects()">${esc(t("allSubjects"))}</button>`);
+    if (stuNav.view === "detail") crumbs.push(`<button type="button" class="btn btn-outline btn-sm-exit" onclick="backToChapters()">${esc(t("allChapters"))}</button>`);
+    const title = stuNav.view === "subjects" ? `${esc(cls)} — ${esc(t("subjectsTitle"))}`
+      : stuNav.view === "chapters" ? `${esc(cls)} → ${esc(stuNav.subject)}`
+      : `${esc(cls)} → ${esc(stuNav.subject)} → ${esc(t("lblChapter"))} ${esc(stuNav.chapterNo)}`;
+    const sub = stuNav.view === "subjects" ? esc(t("subjectsSub"))
+      : stuNav.view === "chapters" ? `${esc(t("subjectsSub"))} (${esc(t("sortedAscBadge"))})`
+      : esc(t("chooseLearnTest"));
+    learnBanner.innerHTML = `<div>
+      <div class="crumb-bar">${crumbs.join("")}<span class="crumb-current">${title}</span></div>
+      <p class="subtitle">${sub}</p>
+    </div>
+    <button type="button" class="btn btn-secondary" onclick="refreshAllAndRender('student')">${esc(t("btnRefresh"))}</button>`;
+  }
+
+  let chaptersHtml = "";
+  if (!subjKeys.length) {
+    chaptersHtml = `<p class="subtitle">${esc(t("msgNoChapters"))}</p>`;
+  } else if (stuNav.view === "subjects") {
+    // LEVEL 1: Subjects ONLY — no chapters shown yet
+    chaptersHtml = `<div class="subject-grid">${subjKeys.map(sKey => {
+      const chKeys = Object.keys(subjMap[sKey] || {}).sort(compareChapterVal);
+      const doneCount = chKeys.filter(ch => (subjMap[sKey][ch].modules || []).some(m => myDoneIds.has(String(m.chapterId || m.title)))).length;
+      const paperCount = chKeys.reduce((n, ch) => n + ((examBySubjCh[sKey] && examBySubjCh[sKey][ch]) || []).length, 0);
+      const pct = chKeys.length ? Math.round((doneCount / chKeys.length) * 100) : 0;
+      return `<button type="button" class="subject-card" onclick="openStudentSubject('${jsAttr(sKey)}')">
+        <div class="subject-card-top"><span class="subject-icon" aria-hidden="true">📘</span><span class="lms-badge">${chKeys.length} ${esc(t("unitChapters"))}</span></div>
+        <strong>${esc(sKey)}</strong>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <span class="subtitle">${doneCount}/${chKeys.length} ${esc(t("readProgressShort"))} · ${paperCount} ${esc(t("unitTests"))}</span>
+        <span class="subject-open">${esc(t("openChapters"))}</span>
+      </button>`;
+    }).join("")}</div>`;
+  } else if (stuNav.view === "chapters") {
+    // LEVEL 2: Chapters of the selected subject ONLY, sorted 1 → last
+    const sKey = stuNav.subject;
+    const chKeys = Object.keys(subjMap[sKey] || {}).sort(compareChapterVal);
+    chaptersHtml = chKeys.length ? `<div class="chapter-option-grid">${chKeys.map(chKey => {
+      const chData = subjMap[sKey][chKey];
+      const mods = chData.modules.slice().sort((a, b) =>
+        moduleSortNum(a.module) - moduleSortNum(b.module) || String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true }));
+      const title = baseChapterTitle(mods[0] ? mods[0].title : `${sKey} ${t("lblChapter")} ${chKey}`);
+      const done = mods.length > 0 && mods.some(m => myDoneIds.has(String(m.chapterId || m.title)));
+      const tests = (examBySubjCh[sKey] && examBySubjCh[sKey][chKey]) || [];
+      return `<button type="button" class="chapter-card" onclick="openStudentChapter('${jsAttr(chKey)}')">
+        <span class="lms-badge ${done ? "done-badge" : ""}">${esc(t("lblChapter"))} ${esc(chKey)} ${done ? "✓" : ""}</span>
+        <strong>${fmtMath(title)}</strong>
+        <span class="subtitle">${mods.length} ${esc(t("unitModules"))} · ${tests.length} ${esc(t("unitTests"))}</span>
+        <span class="subject-open">${esc(t("chooseLearnTest"))}</span>
+      </button>`;
+    }).join("")}</div>` : `<p class="subtitle">${esc(t("msgNoChapters"))}</p>`;
+  } else {
+    // LEVEL 3: Chapter detail with TWO options — LEARN and TEST
+    const sKey = stuNav.subject, chKey = stuNav.chapterNo;
+    const mods = ((subjMap[sKey] && subjMap[sKey][chKey] && subjMap[sKey][chKey].modules) || []).slice().sort((a, b) =>
+      moduleSortNum(a.module) - moduleSortNum(b.module) || String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true }));
+    const chSets = ((examBySubjCh[sKey] && examBySubjCh[sKey][chKey]) || []).slice()
+      .sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true }));
+    const chapterTitle = baseChapterTitle(mods[0] ? mods[0].title : `${sKey} ${t("lblChapter")} ${chKey}`);
+    const isLearn = stuNav.mode !== "test";
+    const learnBody = mods.length ? `<div class="mod-list">${mods.map((m, mIdx) => {
+      const isDone = myDoneIds.has(String(m.chapterId || m.title));
+      const modLabel = m.module || `Module ${mIdx + 1}`;
+      const linkBtn = m.contentUrl ? `<a href="${esc(sanitizeHttpUrl(m.contentUrl))}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm-exit">${esc(t("btnOpen"))} ${esc(modLabel)}</a>` : "";
+      return `<div class="mod-tile">
+        <span class="lms-badge ${isDone ? "done-badge" : ""}">${esc(modLabel)} ${isDone ? "✓" : ""}</span>
+        <strong style="font-size:0.88rem;">${fmtMath(m.title)}</strong>
+        ${m.notes ? `<span class="subtitle">${esc(m.notes)}</span>` : ""}
+        <div class="toolbar">
+          <button class="btn btn-outline btn-sm-exit" type="button" onclick="openLesson('${jsAttr(m.chapterId)}')">${esc(t("btnReadLesson"))}</button>
+          ${linkBtn}
+          ${isDone ? `<span class="lms-badge done-badge">${esc(t("btnReadDone"))}</span>` : `<button class="btn-ok-sm" type="button" onclick="markChapterDone('${jsAttr(m.chapterId)}','${jsAttr(m.subject)}','${jsAttr(m.title)}')">${esc(t("btnMarkRead"))}</button>`}
+        </div>
+      </div>`;
+    }).join("")}</div>` : `<p class="subtitle">${esc(t("noModulesForChapter"))}</p>`;
+    const testBody = chSets.length ? `<div class="card-grid">${chSets.map(ex => `
+      <div class="lms-card">
+        <span class="lms-badge">${esc(ex.subject)} • ${esc(ex.chapter)}${ex.setName ? " • " + esc(ex.setName) : ""}</span>
+        <strong>${fmtMath(ex.title)}</strong>
+        <p class="subtitle">${(ex.questions || []).length ? (ex.questions || []).length + " " + t("lblQuestions") + " • " : "HTML/Folder Test • "}${ex.timeMin || 15} ${t("lblMin")} • ${t("lblPassPct")} ${ex.passPct || 40}%</p>
+        ${ex.externalUrl ? `<a href="${esc(sanitizeHttpUrl(ex.externalUrl))}" target="_blank" rel="noopener" class="btn btn-primary">${esc(t("btnOpenTest"))}</a>` : `<button class="btn btn-primary" type="button" onclick="startBuiltInExam('${jsAttr(ex.examId)}')">${esc(t("btnStartExam"))}</button>`}
+      </div>`).join("")}</div>` : `<p class="subtitle">${esc(t("noTestsForChapter"))}</p>`;
+    chaptersHtml = `<div class="subj-block">
+      <div class="subj-header"><span class="subj-title">📘 ${esc(sKey)} · ${esc(t("lblChapter"))} ${esc(chKey)}</span><span class="lms-badge">${fmtMath(chapterTitle)}</span></div>
+      <div class="choice-hub chapter-choice-hub">
+        <button type="button" class="choice-card choice-learn" onclick="setStudentChapterMode('learn')">
+          <div class="choice-icon" aria-hidden="true">📚</div>
+          <div class="choice-title">${esc(t("chapterLearnTitle"))}</div>
+          <div class="choice-sub">${esc(t("chapterLearnSub"))}</div>
+        </button>
+        <button type="button" class="choice-card choice-test" onclick="setStudentChapterMode('test')">
+          <div class="choice-icon" aria-hidden="true">📝</div>
+          <div class="choice-title">${esc(t("chapterTestTitle"))}</div>
+          <div class="choice-sub">${esc(t("chapterTestSub"))}</div>
+        </button>
+      </div>
+      <div class="ch-block"><div class="ch-title">${isLearn ? esc(t("chapterLearnTitle")) : esc(t("chapterTestTitle"))} · ${esc(t("lblChapter"))} ${esc(chKey)}</div>
+        ${isLearn ? learnBody : testBody}
+      </div>
     </div>`;
-  }).join("")}</div>` : `<p class="subtitle">${esc(t("msgNoChapters"))}</p>`;
+  }
+  document.getElementById("stuChaptersList").innerHTML = chaptersHtml;
 
   const sortedMyExams = myExams.slice().sort((a, b) =>
     compareChapterVal(a.chapter, b.chapter) ||
@@ -1731,8 +1868,8 @@ async function publishChapterToCloudRepo() {
       const cleanRel = rawRel.replace(/^\/+/, "");
       await ghPutFile(cfg.repo, cfg.branch, cfg.token, `${folderPath}/${cleanRel}`, await fileToBase64(f), `SIDHI: add ${cls} ${subj} Ch ${chNo} (${cleanRel})`);
     }
-    const [owner, repoName] = cfg.repo.split("/");
-    const pagesBase = cfg.pagesBase || `https://${owner}.github.io/${repoName}`;
+    const pagesBase = (cfg.pagesBase || "").replace(/\/+$/, "");
+    if (!pagesBase) { showMsg("bldMsg", t("msgNeedBaseUrl"), "error"); return; }
     const contentUrl = `${pagesBase}/${folderPath}/${pickEntryHtml(files, singleHtml)}`;
     const modName = ((document.getElementById("bldModule") || {}).value || "Module 1").trim() || "Module 1";
     const notes = ((document.getElementById("bldNotes") || {}).value || "").trim();
@@ -2100,8 +2237,8 @@ async function publishExamPackageToCloudRepo() {
       const cleanRel = rawRel.replace(/^\/+/, "");
       await ghPutFile(cfg.repo, cfg.branch || "main", token, `${folderPath}/${cleanRel}`, await fileToBase64(f), `SIDHI: sync exam ${cls} ${subj} (${cleanRel})`);
     }
-    const [owner, repoName] = cfg.repo.split("/");
-    const pagesBase = cfg.pagesBase || `https://${owner}.github.io/${repoName}`;
+    const pagesBase = (cfg.pagesBase || "").replace(/\/+$/, "");
+    if (!pagesBase) { showMsg("admExHtmlMsg", t("msgNeedBaseUrl"), "error"); return; }
     const examUrl = `${pagesBase}/${folderPath}/${pickEntryHtml(files, singleFile)}`;
     const setLabel = ((document.getElementById("exHtmlSet") || {}).value || "Set 1").trim() || "Set 1";
     const fullTitle = title.toLowerCase().includes(setLabel.toLowerCase()) ? title : `${title} (${setLabel})`;
@@ -2236,12 +2373,14 @@ function loadSettingsForm() {
   set("setAdminUser", SETTINGS.adminUser);
   set("setAdminPass", SETTINGS.adminPass);
   set("setDemoMode", SETTINGS.demoMode);
+  set("setSupportEmail", SETTINGS.supportEmail);
 }
 async function savePortalSettings() {
   SETTINGS.scriptUrl = (document.getElementById("setSheetUrl").value || "").trim() || DEFAULT_SCRIPT_URL;
   SETTINGS.adminUser = (document.getElementById("setAdminUser").value || "").trim() || "admin";
   SETTINGS.adminPass = document.getElementById("setAdminPass").value || "teacher2026";
   SETTINGS.demoMode = document.getElementById("setDemoMode").value || "auto";
+  SETTINGS.supportEmail = (document.getElementById("setSupportEmail").value || "").trim();
   GOOGLE_SCRIPT_URL = SETTINGS.scriptUrl;
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS)); } catch {}
   demoMode = SETTINGS.demoMode === "on";
@@ -2296,19 +2435,22 @@ document.getElementById("contactForm").addEventListener("submit", async (e) => {
   const query = (document.getElementById("cntQuery").value || "").trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) || !query) { showMsg("contactMessage", t("msgInvalidEmail"), "error"); return; }
   const rec = {
-    action: "sendContactQuery", targetEmail: SUPPORT_EMAIL, senderEmail,
+    action: "sendContactQuery", targetEmail: SETTINGS.supportEmail, senderEmail,
     role: verifiedContactUser.role, userId: verifiedContactUser.userId,
     name: verifiedContactUser.name, studentClass: verifiedContactUser.studentClass || "",
     school: verifiedContactUser.school || "", phone: verifiedContactUser.phone || "",
     query, timestamp: nowStr()
   };
   try { await postApi(rec); } catch { enqueuePending(rec); }
+  const supportTo = SETTINGS.supportEmail;
   const subject = encodeURIComponent(`SIDHI ${verifiedContactUser.role} Query - ${verifiedContactUser.name} (${verifiedContactUser.userId})`);
   const body = encodeURIComponent(
     `Role: ${verifiedContactUser.role}\nName: ${verifiedContactUser.name}\nUser ID: ${verifiedContactUser.userId}\nClass: ${verifiedContactUser.studentClass || "-"}\nSchool: ${verifiedContactUser.school || "-"}\nPhone: ${verifiedContactUser.phone || "-"}\nEmail: ${senderEmail}\nDate: ${rec.timestamp}\n\nQuery:\n${query}`
   );
-  window.open(`mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`, "_blank", "noopener");
-  showMsg("contactMessage", `${t("msgMailPrepared")} ${SUPPORT_EMAIL}`, "success");
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportTo)) {
+    window.open(`mailto:${supportTo}?subject=${subject}&body=${body}`, "_blank", "noopener");
+  }
+  showMsg("contactMessage", t("msgMailPrepared"), "success");
   e.target.reset();
 });
 

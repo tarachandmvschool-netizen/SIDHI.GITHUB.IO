@@ -207,6 +207,30 @@ tbody tr:last-child td { border-bottom: none; }
 .quick-list { display: flex; flex-direction: column; gap: 8px; }
 .quick-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #12121a; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font-size: 0.86rem; }
 
+/* ---------- Student Drill-down: Subjects → Chapters → Learn / Test ---------- */
+.subject-grid, .chapter-option-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.subject-card, .chapter-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 9px; text-align: left;
+  background: var(--elevated); border: 1px solid var(--border); border-top: 4px solid var(--blue);
+  border-radius: 13px; padding: 16px; color: var(--text); cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.subject-card:hover, .chapter-card:hover { transform: translateY(-2px); border-color: var(--blue); background: rgba(59,130,246,0.10); }
+.chapter-card { border-top-color: var(--red); }
+.chapter-card:hover { border-color: var(--red); background: rgba(229,9,20,0.10); }
+.subject-card-top { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px; }
+.subject-icon { font-size: 1.6rem; line-height: 1; }
+.subject-card strong, .chapter-card strong { font-size: 1.02rem; font-weight: 800; line-height: 1.35; }
+.subject-card .progress-bar, .chapter-card .progress-bar { width: 100%; }
+.subject-open { margin-top: auto; font-size: 0.8rem; font-weight: 800; color: #93c5fd; }
+.chapter-card .subject-open { color: #ff6b72; }
+.chapter-choice-hub { margin: 14px 0; }
+.chapter-choice-hub .choice-card { padding: 18px 14px; }
+.chapter-choice-hub .choice-title { font-size: 1.1rem; }
+.chapter-choice-hub .choice-icon { font-size: 1.8rem; }
+.crumb-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.crumb-bar .crumb-current { color: #ff6b72; font-weight: 800; font-size: 0.86rem; }
+
 /* ---------- Hierarchy ---------- */
 .hierarchy-stack { display: flex; flex-direction: column; gap: 14px; }
 .subj-block { background: var(--elevated); border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 12px; padding: 15px; }

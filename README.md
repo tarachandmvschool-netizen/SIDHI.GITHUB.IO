@@ -30,7 +30,7 @@ A complete, responsive **Student + Teacher + Admin + Contact** learning portal i
 9. **Polling disrupted the UI:** the 25-second refresh re-rendered tables even when data had not changed, cancelling pending "Confirm? Delete" clicks and resetting dropdowns. Polling now uses a data signature and skips while the user is typing, confirming or taking an exam.
 10. **Exam runner issues:** timer displayed `00:00` until the first tick and drifted on throttled tabs (now deadline-based); the Submit button overwrote its Bengali label with English; disabled buttons had no styling; no keyboard shortcuts; exiting mid-exam had no confirmation. All fixed.
 11. **Unsafe inline `onclick` escaping:** titles/subjects containing quotes or backslashes could break `markChapterDone` / `selectMgrSubject`. Added a dedicated `jsAttr()` escaper.
-12. **Cloud Repo uploads:** used a non-existent Accept header `application/vnd.cloud-repo+json` instead of `application/vnd.github+json`; entry HTML was picked on first match rather than prioritising `index.html`; PAT was always written to `localStorage`. All fixed, with an optional "remember token" checkbox.
+12. **Cloud Repo uploads:** used an invalid Accept header; entry HTML was picked on first match rather than prioritising `index.html`; access token was always written to `localStorage`. All fixed, with an optional "remember token" checkbox and a required Published Content Base URL.
 13. **Certificate:** long names/school titles could overflow the canvas; PDF download silently did nothing if the jsPDF CDN was blocked. Text now auto-fits and PDF falls back to the print dialog ("Save as PDF").
 14. **Offline/CDN resilience:** bulk import and templates required the jsSheet CDN. Built-in CSV parser/generator now works without any external library; `.xlsx` still uses SheetJS when available.
 15. **Accessibility & UX:** removed `user-scalable=no`; added focus-visible styles, ARIA roles/live regions, credential masking with a reveal toggle, live sync status pill, built-in lesson reader, demo accounts, and a print-friendly stylesheet.
@@ -45,6 +45,11 @@ A complete, responsive **Student + Teacher + Admin + Contact** learning portal i
 22. `doGet()` returned chapters oldest-first while all other tabs were newest-first; `recoverCredentials` stripped apostrophes inconsistently; class names are normalised on write. All fixed.
 
 ---
+
+## v41.2 Additions — Student Drill-down (Subjects → Chapters → Learn / Test)
+- The Student **Learn** panel now shows **Subjects only** — no chapter list is expanded on entry. Home quick actions list subjects too.
+- Clicking a **Subject** shows only its **Chapters**, sorted **1 → last**, with chapter read status and module/test counts.
+- Clicking a **Chapter** presents two clear options: **📚 LEARN** (lessons, reading links, Mark as Read) and **📝 TEST** (the exam/test papers for that chapter). Breadcrumb buttons (**← All Subjects**, **← All Chapters**) let students move back at any time.
 
 ## v41.1 Additions — Delete Anything & Chapter 1 → Last Sorting
 - **Admin → Content Builder → Class → Subject → Chapters Manager** now lets the admin delete:
@@ -69,4 +74,5 @@ A complete, responsive **Student + Teacher + Admin + Contact** learning portal i
 ## Notes & caveats
 - Google Apps Script web apps shared with "Anyone" expose all sheet data (including IDs and passwords) to anyone with the URL. Prefer domain-restricted access and change the default admin password immediately.
 - `postApi` intentionally uses `mode: "no-cors"` with form-encoded POST because that is what Google Apps Script web apps accept cross-origin; the exact response cannot be read, so v41 verifies important writes via a follow-up `getAll` and queues failures for retry.
-- Cloud Repo (GitHub) upload requires a fine-grained personal access token with Contents: read/write for the target repository.
+- Cloud Repo upload requires an access token with Contents: read/write permission for the target repository and a Published Content Base URL (your own hosting domain). No hosting-provider branding or default address is shown anywhere in the portal.
+- The support desk address is **not hardcoded**. Queries are always logged to the `SupportQueries` sheet; to also send email notifications, set the `SUPPORT_EMAIL` Script Property in Apps Script (optional) or enter a Support Desk Email in **Admin → Settings**.

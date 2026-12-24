@@ -14,7 +14,9 @@
  *  6. Chapters returned newest-first like every other tab.
  */
 
-const SUPPORT_EMAIL = "tarachandmvschool@gmail.com";
+// Optional: set a support email in Apps Script → Project Settings → Script Properties
+// (key: SUPPORT_EMAIL). Leave unset to log queries to the SupportQueries sheet only.
+const SUPPORT_EMAIL = "";
 
 const SHEETS = {
   students: { name: "Students", headers: ["UserID", "Password", "Name", "Class", "SchoolName", "WhatsApp", "AddedBy", "CreatedAt", "Cluster", "District", "BirthYearPIN"] },
@@ -344,35 +346,40 @@ function doPost(e) {
       const studentClass = String(p.studentClass || "").trim();
       const school = String(p.school || "").trim();
       const phone = String(p.phone || "").trim();
-      const targetEmail = String(p.targetEmail || SUPPORT_EMAIL);
+      const emailProp = "";
+      try { emailProp = PropertiesService.getScriptProperties().getProperty("SUPPORT_EMAIL") || ""; } catch (pe) {}
+      const targetEmail = String(p.targetEmail || SUPPORT_EMAIL || emailProp || "").trim();
       const hasImage = Boolean(p.imageBase64);
       getSheet(SHEETS.queries).appendRow([
         timestamp, userId, role, name, studentClass, school,
         "'" + phone, senderEmail, query, hasImage ? "Yes" : "No"
       ]);
 
-      const mailPayload = {
-        to: targetEmail,
-        replyTo: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) ? senderEmail : SUPPORT_EMAIL,
-        subject: "SIDHI " + (role || "User") + " Support Query - " + name + " (" + userId + ")",
-        body: "New support query from SIDHI v41 Portal:\n\nDate & Time: " + timestamp +
-              "\nRole: " + (role || "-") +
-              "\nName: " + (name || "-") +
-              "\nUser ID: " + userId +
-              "\nClass: " + (studentClass || "-") +
-              "\nSchool: " + (school || "-") +
-              "\nPhone: " + (phone || "-") +
-              "\nReply-To Email: " + (senderEmail || "-") +
-              "\n\nQuery:\n" + query
-      };
-      if (hasImage) {
-        try {
-          const decoded = Utilities.base64Decode(String(p.imageBase64));
-          mailPayload.attachments = [Utilities.newBlob(decoded, String(p.imageType || "image/jpeg"), String(p.imageName || "image.jpg"))];
-        } catch (imgErr) {}
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+        const mailPayload = {
+          to: targetEmail,
+          replyTo: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) ? senderEmail : targetEmail,
+          subject: "SIDHI " + (role || "User") + " Support Query - " + name + " (" + userId + ")",
+          body: "New support query from SIDHI v41 Portal:\n\nDate & Time: " + timestamp +
+                "\nRole: " + (role || "-") +
+                "\nName: " + (name || "-") +
+                "\nUser ID: " + userId +
+                "\nClass: " + (studentClass || "-") +
+                "\nSchool: " + (school || "-") +
+                "\nPhone: " + (phone || "-") +
+                "\nReply-To Email: " + (senderEmail || "-") +
+                "\n\nQuery:\n" + query
+        };
+        if (hasImage) {
+          try {
+            const decoded = Utilities.base64Decode(String(p.imageBase64));
+            mailPayload.attachments = [Utilities.newBlob(decoded, String(p.imageType || "image/jpeg"), String(p.imageName || "image.jpg"))];
+          } catch (imgErr) {}
+        }
+        MailApp.sendEmail(mailPayload);
+        return json({ status: "sent" });
       }
-      MailApp.sendEmail(mailPayload);
-      return json({ status: "sent" });
+      return json({ status: "logged" });
     }
 
     return json({ status: "unknown_action" });

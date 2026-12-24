@@ -418,12 +418,12 @@
               <h3 data-i18n="bulkBuilderTitle">Hierarchy: Class → Subject → Chapter → Upload HTML/Folder to Cloud Repo</h3>
               <p class="subtitle" data-i18n="bulkBuilderSub">Creates a live hosted URL for each chapter and updates the Chapters sheet automatically.</p>
               <div class="form-row-2" style="margin-top:10px;">
-                <div class="form-group"><label for="ghOwnerRepo"><span data-i18n="lblRepo">Cloud Repo Owner / Repo</span> <span class="req">*</span></label><input type="text" id="ghOwnerRepo" placeholder="e.g. tarachandmvschool-netizen/SIDHI.GITHUB.IO" /></div>
+                <div class="form-group"><label for="ghOwnerRepo"><span data-i18n="lblRepo">Cloud Repo Owner / Repo</span> <span class="req">*</span></label><input type="text" id="ghOwnerRepo" placeholder="e.g. owner/repository" /></div>
                 <div class="form-group"><label for="ghBranch"><span data-i18n="lblBranch">Cloud Repo Branch</span> <span class="req">*</span></label><input type="text" id="ghBranch" value="main" /></div>
               </div>
               <div class="form-row-2">
-                <div class="form-group"><label for="ghToken"><span data-i18n="lblToken">Cloud Repo Fine-Grained Token (PAT)</span> <span class="req">*</span></label><input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off" /></div>
-                <div class="form-group"><label for="ghPagesBase" data-i18n="lblPagesBase">Web Hosting Base URL (Optional)</label><input type="text" id="ghPagesBase" placeholder="https://portal.example.edu/content" /></div>
+                <div class="form-group"><label for="ghToken"><span data-i18n="lblToken">Cloud Repo Access Token</span> <span class="req">*</span></label><input type="password" id="ghToken" placeholder="Paste your access token" autocomplete="off" /></div>
+                <div class="form-group"><label for="ghPagesBase"><span data-i18n="lblPagesBase">Published Content Base URL</span> <span class="req">*</span></label><input type="text" id="ghPagesBase" placeholder="https://portal.example.edu/content" /></div>
               </div>
               <label class="checkbox-row"><input type="checkbox" id="ghTokenRemember" /> <span data-i18n="lblRememberToken">Remember token in this browser (uncheck for session-only use)</span></label>
               <div class="form-row-2">
@@ -618,6 +618,7 @@
                 <div class="form-group"><label for="setAdminPass" data-i18n="lblPassword">Password</label><input type="password" id="setAdminPass" autocomplete="new-password" /></div>
                 <div class="form-group"><label for="setDemoMode" data-i18n="lblDemoMode">Demo Mode (sample data, no cloud writes)</label><select id="setDemoMode"><option value="auto" data-i18n="demoAuto">Automatic when offline</option><option value="on" data-i18n="demoOn">Always use demo data</option><option value="off" data-i18n="demoOff">Never (cloud only)</option></select></div>
               </div>
+              <div class="form-group"><label for="setSupportEmail" data-i18n="lblSupportEmail">Support Desk Email (optional — leave blank to keep private)</label><input type="email" id="setSupportEmail" placeholder="only visible to Admin" /></div>
               <div class="toolbar">
                 <button id="btnSaveSettings" class="btn btn-primary" type="button" onclick="savePortalSettings()" data-i18n="btnSaveSettings">Save Settings</button>
                 <button class="btn btn-outline" type="button" onclick="exportLocalBackup()" data-i18n="btnExportBackup">Download Local Data Backup (JSON)</button>
@@ -637,7 +638,7 @@
           <div class="hero-orb" aria-hidden="true">✉️</div>
           <div>
             <h2 data-i18n="cntHeading">Contact Support</h2>
-            <p data-i18n="cntSub">Select Student or Teacher, verify User ID &amp; Password, enter your Email ID, and send to tarachandmvschool@gmail.com.</p>
+            <p data-i18n="cntSub">Select Student or Teacher, verify User ID &amp; Password, enter your Email ID, and send your query to the school support desk.</p>
           </div>
         </div>
         <div id="cntVerifyBox" class="portal-form">
@@ -669,7 +670,7 @@
             <textarea id="cntQuery" rows="4" required></textarea>
           </div>
           <div class="toolbar">
-            <button id="cntSubmitBtn" class="btn btn-primary" type="submit" data-i18n="btnSendMail">Send Mail to tarachandmvschool@gmail.com</button>
+            <button id="cntSubmitBtn" class="btn btn-primary" type="submit" data-i18n="btnSendMail">Submit Support Query</button>
             <button class="btn btn-outline" type="button" onclick="resetContactVerify()" data-i18n="btnChangeAcc">Change Account</button>
           </div>
         </form>

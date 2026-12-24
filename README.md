@@ -46,14 +46,18 @@ A complete, responsive **Student + Teacher + Admin + Contact** learning portal i
 
 ---
 
+## v41.1 Additions — Delete Anything & Chapter 1 → Last Sorting
+- **Admin → Content Builder → Class → Subject → Chapters Manager** now lets the admin delete:
+  - a **Subject** (✕ on each subject chip, or **Delete Subject**) — removes all its chapters/modules and test papers in that class;
+  - a **Chapter / Learning Module** (✕ on each chapter tile, **Delete** in Manage Chapters) or **Delete All Modules · Ch N** (all modules of a chapter plus its linked papers);
+  - a **Test Paper** (individual exam/HTML test via **Delete Paper** / **Delete** in Manage Exams) or **Delete Chapter Papers · Ch N** (all test papers of a chapter).
+  - Every destructive action asks for confirmation first. Backend actions: `deleteSubject`, `deleteChapterGroup`, `deleteExamGroup` (in addition to `deleteChapter` / `deleteExam`).
+- **Strict numeric chapter sorting (1 → last)** everywhere: student Learn view, student exam list, Admin Subject Explorer, Manage Chapters, Manage Exams, and module order within a chapter. `"Ch 2"`, `"Chapter 2"` and `"2"` are treated as the same chapter number; `10` comes after `9` (never before `2`). Admin tables also offer **Chapter 1 → Last**, **Class → Subject → Chapter** and **Newest First** sort options, with **Sorted: Ch 1 → Last** shown by default.
+
 ## Quick start
 1. Open `index.html` (or serve the folder with `python3 -m http.server 8000`).
 2. The portal connects to the configured Google Sheet automatically. If it is unreachable (or you set **Demo Mode = Always** in Admin → Settings), sample data loads so every feature can be explored safely.
-3. **Demo / sample accounts** (shown on the login pages with one-click fill):
-   - Student: `A7K9P` / `STU26`
-   - Teacher: `TCH26` / `TEA26`
-   - Admin: `admin` / `teacher2026` *(change this in Admin → Settings)*
-4. Live sheet accounts are also listed on the login pages for quick testing.
+3. **No User IDs or Passwords are displayed on any login screen.** Students get their 5-character credentials at registration (or via verified **Forgot ID / Password** recovery); teachers receive theirs from the school administrator; admin credentials are set in **Admin → Settings**. In Demo Mode, sample content (chapters, lessons and exam sets) loads for exploring, but no sample credentials are shown or auto-filled — create a student via **New Registration** to sign in.
 
 ## Deployment to Google Apps Script
 1. Open your Google Sheet → **Extensions → Apps Script**.

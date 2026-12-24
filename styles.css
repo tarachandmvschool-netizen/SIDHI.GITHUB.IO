@@ -104,18 +104,6 @@ body {
 .sub-tab-btn:hover { color: var(--text); }
 .sub-tab-btn.active { color: #ff5761; border-bottom-color: var(--red); }
 
-.auth-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-.info-panel {
-  background: linear-gradient(155deg, rgba(229,9,20,0.10), rgba(27,27,38,0.9));
-  border: 1px solid var(--border); border-radius: 12px; padding: 16px; font-size: 0.86rem; color: var(--muted);
-}
-.info-panel h3 { color: var(--text); font-size: 0.95rem; margin-bottom: 8px; }
-.info-panel p + p { margin-top: 8px; }
-.demo-account { background: #0d0d14; border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-top: 8px; }
-.demo-account strong { color: #86efac; }
-.demo-account code { color: #93c5fd; font-weight: 700; }
-.demo-fill-btn { margin-top: 8px; padding: 6px 10px; font-size: 0.78rem; }
-
 .portal-form { max-width: 600px; display: flex; flex-direction: column; gap: 13px; }
 .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .form-group { display: flex; flex-direction: column; gap: 5px; }
@@ -317,7 +305,7 @@ tbody tr:last-child td { border-bottom: none; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
-  .auth-grid, .home-grid { grid-template-columns: 1fr; }
+  .home-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
   .app-wrapper { padding: 8px 8px 32px; }

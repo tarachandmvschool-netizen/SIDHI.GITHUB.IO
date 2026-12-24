@@ -178,7 +178,26 @@ const I18N = {
     toastBackup: "Backup downloaded.", toastDefaultPass: "You are using the default admin password. Change it in Settings.",
     toastDemoOn: "Demo mode enabled — sample data loaded.",
     toastCloudOn: "Live cloud sync enabled.",
-    msgStoredLocally: "Settings saved in this browser."
+    msgStoredLocally: "Settings saved in this browser.",
+    btnDelSubject: "Delete Subject", btnDelChapter: "Delete Chapter",
+    btnDelAllChapter: "Delete All Modules", btnDelPapers: "Delete Paper",
+    btnDelAllPapers: "Delete Chapter Papers",
+    lblLinkedPapers: "Test Papers for this Subject", msgNoPapers: "No test papers for this subject.",
+    sortedAscBadge: "Sorted: Ch 1 → Last",
+    sortChapterAsc: "Chapter 1 → Last", sortClassChapter: "Class → Subject → Chapter",
+    sortRecent: "Newest First",
+    msgConfirmDelSubject: "Delete this subject and ALL its chapters and test papers?",
+    msgConfirmDelChapter: "Delete this chapter name / module?",
+    msgConfirmDelAllChapter: "Delete ALL modules of this chapter and its linked test papers?",
+    msgConfirmDelPaper: "Delete this test paper?",
+    msgConfirmDelAllPapers: "Delete ALL test papers of this chapter?",
+    msgDeletedSubject: "Subject and all linked chapters/test papers deleted.",
+    msgDeletedChapter: "Chapter deleted.", msgDeletedPaper: "Test paper deleted.",
+    msgDeletedAllPapers: "All test papers of this chapter deleted.",
+    msgCannotUndo: "This cannot be undone.",
+    stuLoginNote: "Use the User ID & Password you received at registration. Lost them? Use \"Forgot ID / Password?\" above.",
+    tchLoginNote: "Use the User ID & Password issued by your school administrator.",
+    admLoginNote: "Restricted access. Change your administrator password in Settings after signing in."
   },
   bn: {
     brandTitle: "সিদ্ধি (SIDHI)", brandSub: "প্রথম থেকে দশম শ্রেণির সমন্বিত শিক্ষামঞ্চ",
@@ -309,7 +328,26 @@ const I18N = {
     toastBackup: "ব্যাকআপ ডাউনলোড হয়েছে।", toastDefaultPass: "আপনি ডিফল্ট অ্যাডমিন পাসওয়ার্ড ব্যবহার করছেন। সেটিংসে বদলান।",
     toastDemoOn: "ডেমো মোড চালু — নমুনা তথ্য লোড হয়েছে।",
     toastCloudOn: "লাইভ ক্লাউড সিঙ্ক চালু হয়েছে।",
-    msgStoredLocally: "সেটিংস এই ব্রাউজারে সংরক্ষিত হয়েছে।"
+    msgStoredLocally: "সেটিংস এই ব্রাউজারে সংরক্ষিত হয়েছে।",
+    btnDelSubject: "বিষয় মুছুন", btnDelChapter: "অধ্যায় মুছুন",
+    btnDelAllChapter: "সব মডিউল মুছুন", btnDelPapers: "পরীক্ষা মুছুন",
+    btnDelAllPapers: "অধ্যায়ের সব পরীক্ষা মুছুন",
+    lblLinkedPapers: "এই বিষয়ের পরীক্ষাপত্রসমূহ", msgNoPapers: "এই বিষয়ের কোনো পরীক্ষাপত্র নেই।",
+    sortedAscBadge: "ক্রম: অধ্যায় ১ → শেষ",
+    sortChapterAsc: "অধ্যায় ১ → শেষ", sortClassChapter: "শ্রেণি → বিষয় → অধ্যায়",
+    sortRecent: "সর্বশেষ আগে",
+    msgConfirmDelSubject: "এই বিষয় ও তার সব অধ্যায় এবং পরীক্ষাপত্র মুছে ফেলবেন?",
+    msgConfirmDelChapter: "এই অধ্যায়ের নাম / মডিউল মুছে ফেলবেন?",
+    msgConfirmDelAllChapter: "এই অধ্যায়ের সব মডিউল ও সংশ্লিষ্ট পরীক্ষাপত্র মুছে ফেলবেন?",
+    msgConfirmDelPaper: "এই পরীক্ষাপত্রটি মুছে ফেলবেন?",
+    msgConfirmDelAllPapers: "এই অধ্যায়ের সব পরীক্ষাপত্র মুছে ফেলবেন?",
+    msgDeletedSubject: "বিষয় ও সংশ্লিষ্ট সব অধ্যায়/পরীক্ষা মুছে ফেলা হয়েছে।",
+    msgDeletedChapter: "অধ্যায় মুছে ফেলা হয়েছে।", msgDeletedPaper: "পরীক্ষাপত্র মুছে ফেলা হয়েছে।",
+    msgDeletedAllPapers: "এই অধ্যায়ের সব পরীক্ষাপত্র মুছে ফেলা হয়েছে।",
+    msgCannotUndo: "এই কাজটি ফেরানো যাবে না।",
+    stuLoginNote: "নিবন্ধনের সময় পাওয়া ইউজার আইডি ও পাসওয়ার্ড দিন। ভুলে গেলে উপরের \"আইডি / পাসওয়ার্ড ভুলে গেছেন?\" ব্যবহার করুন।",
+    tchLoginNote: "বিদ্যালয় কর্তৃপক্ষ থেকে প্রাপ্ত ইউজার আইডি ও পাসওয়ার্ড দিন।",
+    admLoginNote: "সীমিত প্রবেশ। লগইনের পর সেটিংসে অ্যাডমিন পাসওয়ার্ড পরিবর্তন করুন।"
   }
 };
 // Fix a stray word in the Bengali privacy note
@@ -392,6 +430,23 @@ function normalizeClassKey(cls) {
 function normalizeChapterNo(ch) {
   let s = String(ch || "").trim().replace(/^(chapter|ch\.?|unit)\s*/i, "").replace(/^0+$/, "").trim();
   return s || "1";
+}
+function chapterSortNum(ch) {
+  const m = String(ch || "").match(/(\d+(?:\.\d+)?)/);
+  return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER;
+}
+function compareChapterVal(a, b) {
+  const na = chapterSortNum(a), nb = chapterSortNum(b);
+  if (na !== nb) return na - nb;
+  return String(a || "").localeCompare(String(b || ""), undefined, { numeric: true });
+}
+function classSortNum(cls) {
+  const m = String(cls || "").match(/(\d+)/);
+  return m ? Number(m[1]) : 999;
+}
+function moduleSortNum(mod) {
+  const m = String(mod || "").match(/(\d+)/);
+  return m ? Number(m[1]) : 999;
 }
 function normalizeSchoolKey(s) {
   let t = String(s || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ");
@@ -500,7 +555,6 @@ function setLanguage(l) {
   const sb = document.getElementById("runSubmitBtn");
   if (sb && !submittingExam) sb.textContent = t("btnSubmitExam");
   updateCredentialButtons();
-  renderLoginHints();
   if (currentStudent) renderStudentDash();
   if (currentTeacher) renderTeacherDash();
   if (isAdmin) renderAdminDash();
@@ -581,7 +635,6 @@ function enableDemoMode() {
     db = loadDemoDb();
     lastDbSignature = "";
     renderNotices();
-    renderLoginHints();
     toast(t("toastDemoOn"), "info");
   }
   setSyncStatus("demo", t("syncDemo"));
@@ -731,11 +784,28 @@ function applyDemoMutation(p) {
       (() => { try { d.chapters.push(...JSON.parse(p.items || "[]")); } catch {} })();
       break;
     case "deleteChapter": d.chapters = d.chapters.filter(c => c.chapterId !== p.chapterId); break;
+    case "deleteSubject": {
+      const cls = normalizeClassKey(p.studentClass), subj = String(p.subject || "").toLowerCase();
+      d.chapters = d.chapters.filter(c => !(normalizeClassKey(c.studentClass) === cls && String(c.subject || "").toLowerCase() === subj));
+      d.exams = d.exams.filter(e => !(normalizeClassKey(e.studentClass) === cls && String(e.subject || "").toLowerCase() === subj));
+      break;
+    }
+    case "deleteChapterGroup": {
+      const cls = normalizeClassKey(p.studentClass), subj = String(p.subject || "").toLowerCase(), ch = normalizeChapterNo(p.chapterNo);
+      d.chapters = d.chapters.filter(c => !(normalizeClassKey(c.studentClass) === cls && String(c.subject || "").toLowerCase() === subj && normalizeChapterNo(c.chapterNo || c.title) === ch));
+      d.exams = d.exams.filter(e => !(normalizeClassKey(e.studentClass) === cls && String(e.subject || "").toLowerCase() === subj && normalizeChapterNo(e.chapter) === ch));
+      break;
+    }
     case "toggleChapterActive": { const c = d.chapters.find(x => x.chapterId === p.chapterId); if (c) c.active = p.active; break; }
     case "bulkExams":
       (() => { try { d.exams.unshift(...JSON.parse(p.items || "[]")); } catch {} })();
       break;
     case "deleteExam": d.exams = d.exams.filter(e => e.examId !== p.examId); break;
+    case "deleteExamGroup": {
+      const cls = normalizeClassKey(p.studentClass), subj = String(p.subject || "").toLowerCase(), ch = normalizeChapterNo(p.chapter);
+      d.exams = d.exams.filter(e => !(normalizeClassKey(e.studentClass) === cls && String(e.subject || "").toLowerCase() === subj && normalizeChapterNo(e.chapter) === ch));
+      break;
+    }
     case "toggleExamActive": { const e = d.exams.find(x => x.examId === p.examId); if (e) e.active = p.active; break; }
     case "deleteStudent": d.students = d.students.filter(s => s.userId !== p.userId); break;
     case "deleteTeacher": d.teachers = d.teachers.filter(t => t.userId !== p.userId); break;
@@ -767,7 +837,6 @@ async function syncAll() {
     backendOk = true;
     rebuildLiveSubjectsFromDb();
     renderNotices();
-    renderLoginHints();
     setSyncStatus("online", t("syncOnline"));
     return true;
   } catch (err) {
@@ -794,48 +863,6 @@ function renderNotices() {
   tx.textContent = db.notices.map(n => n.message).join("  •  ");
   b.classList.remove("hidden");
 }
-function renderLoginHints() {
-  const demoStu = db.students[0], demoTch = db.teachers[0];
-  const stuEl = document.getElementById("stuDemoHint");
-  if (stuEl) {
-    const sample = demoStu || { userId: "A7K9P", password: "STU26", name: "Sample Student" };
-    stuEl.innerHTML = `<h3>${demoMode ? "🎯 Demo Student Account" : "🔑 Latest Registered Student"}</h3>
-      <div class="demo-account"><strong>${esc(sample.name)}</strong> · ${esc(sample.studentClass || "")}<br>
-      ID: <code>${esc(sample.userId)}</code> &nbsp; Password: <code>${esc(sample.password)}</code></div>
-      <button type="button" class="btn btn-secondary demo-fill-btn" onclick="fillLogin('student','${jsAttr(sample.userId)}','${jsAttr(sample.password)}')">Use this account</button>
-      <p style="margin-top:10px;">New here? Use <strong>New Registration</strong> to get your own 5-character ID instantly.</p>`;
-  }
-  const tchEl = document.getElementById("tchDemoHint");
-  if (tchEl) {
-    const sample = demoTch || { userId: "TCH26", password: "TEA26", name: "Sample Teacher" };
-    tchEl.innerHTML = `<h3>${demoMode ? "🎯 Demo Teacher Account" : "🔑 Registered Teacher"}</h3>
-      <div class="demo-account"><strong>${esc(sample.name)}</strong><br>
-      ID: <code>${esc(sample.userId)}</code> &nbsp; Password: <code>${esc(sample.password)}</code></div>
-      <button type="button" class="btn btn-secondary demo-fill-btn" onclick="fillLogin('teacher','${jsAttr(sample.userId)}','${jsAttr(sample.password)}')">Use this account</button>`;
-  }
-  const admEl = document.getElementById("admDemoHint");
-  if (admEl) {
-    admEl.innerHTML = `<h3>🛡️ Admin Access</h3>
-      <p>Username: <code>${esc(SETTINGS.adminUser)}</code></p>
-      <p style="margin-top:6px;">Change the default password in <strong>Admin → Settings</strong> after logging in.</p>
-      <p style="margin-top:10px;">${demoMode ? "Demo mode is active — sample data can be explored safely." : "Connected to your live Google Sheet backend."}</p>`;
-  }
-}
-function fillLogin(role, id, pass) {
-  if (role === "student") {
-    switchStudentAuthTab("login");
-    document.getElementById("stuLoginId").value = id;
-    document.getElementById("stuLoginPass").value = pass;
-    switchPanel("student");
-  } else {
-    switchTeacherAuthTab("login");
-    document.getElementById("tchLoginId").value = id;
-    document.getElementById("tchLoginPass").value = pass;
-    switchPanel("teacher");
-  }
-  toast("Credentials filled — click Login.", "info");
-}
-
 /* ==================== PANEL SWITCHING ==================== */
 function switchPanel(p) {
   ["student", "teacher", "admin", "contact"].forEach(x => {
@@ -928,7 +955,6 @@ document.getElementById("studentRegisterForm").addEventListener("submit", async 
   document.getElementById("stuCredCard").classList.remove("hidden");
   showMsg("studentMessage", `${t("msgRegistered")} ${t("lblShortUid")}: ${userId} | ${t("lblShortPass")}: ${password}${ok ? "" : " (" + t("offlineSaved") + ")"}`, "success");
   lastDbSignature = dbSignature(db);
-  renderLoginHints();
   e.target.reset();
 });
 
@@ -973,7 +999,6 @@ function studentLogout() {
   if (examTimerInt) { clearInterval(examTimerInt); examTimerInt = null; }
   ["studentDashView", "studentExamRunner", "studentExamResult"].forEach(id => document.getElementById(id).classList.add("hidden"));
   document.getElementById("studentAuthView").classList.remove("hidden");
-  renderLoginHints();
 }
 function openStudentLearn() { switchStudentDashTab("chapters"); }
 
@@ -1028,7 +1053,7 @@ function renderStudentDash() {
   if (learnBanner) {
     learnBanner.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
       <div><strong>${esc(cls)} — ${esc(t("btnLearnTab"))}</strong>
-      <p class="subtitle">${esc(cls)} ${esc(t("choiceLearnSub"))}. Click <em>${esc(t("btnReadLesson"))}</em> to study and <em>${esc(t("btnMarkRead"))}</em> when finished.</p></div>
+      <p class="subtitle">${esc(cls)} ${esc(t("choiceLearnSub"))}. Chapters are sorted 1 → last. Click <em>${esc(t("btnReadLesson"))}</em> to study and <em>${esc(t("btnMarkRead"))}</em> when finished.</p></div>
       <button type="button" class="btn btn-secondary" onclick="refreshAllAndRender('student')">${esc(t("btnRefresh"))}</button>
     </div>`;
   }
@@ -1053,13 +1078,16 @@ function renderStudentDash() {
   const subjKeys = Object.keys(subjMap).sort((a, b) => a.localeCompare(b));
   document.getElementById("stuChaptersList").innerHTML = subjKeys.length ? `<div class="hierarchy-stack">${subjKeys.map(sKey => {
     const chObj = subjMap[sKey];
-    const chKeys = Object.keys(chObj).sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+    const chKeys = Object.keys(chObj).sort(compareChapterVal);
     return `<div class="subj-block">
       <div class="subj-header"><span class="subj-title">📘 ${esc(sKey)}</span><span class="lms-badge">${chKeys.length} Chapter(s)</span></div>
       ${chKeys.map(chKey => {
         const chData = chObj[chKey];
-        const chSets = (examBySubjCh[sKey] && examBySubjCh[sKey][chKey]) || [];
-        const modsHtml = chData.modules.map((m, mIdx) => {
+        const chSets = ((examBySubjCh[sKey] && examBySubjCh[sKey][chKey]) || []).slice()
+          .sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true }));
+        const modsHtml = chData.modules.slice().sort((a, b) =>
+          moduleSortNum(a.module) - moduleSortNum(b.module) || String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true })
+        ).map((m, mIdx) => {
           const isDone = myDoneIds.has(String(m.chapterId || m.title));
           const modLabel = m.module || `Module ${mIdx + 1}`;
           const linkBtn = m.contentUrl
@@ -1086,7 +1114,12 @@ function renderStudentDash() {
     </div>`;
   }).join("")}</div>` : `<p class="subtitle">${esc(t("msgNoChapters"))}</p>`;
 
-  document.getElementById("stuExamsList").innerHTML = myExams.length ? myExams.map(ex => `
+  const sortedMyExams = myExams.slice().sort((a, b) =>
+    compareChapterVal(a.chapter, b.chapter) ||
+    String(a.subject || "").localeCompare(String(b.subject || "")) ||
+    String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true })
+  );
+  document.getElementById("stuExamsList").innerHTML = sortedMyExams.length ? sortedMyExams.map(ex => `
     <div class="lms-card">
       <span class="lms-badge">${esc(ex.subject)} • ${esc(ex.chapter)}${ex.setName ? " • " + esc(ex.setName) : ""}</span>
       <strong>${fmtMath(ex.title)}</strong>
@@ -1431,7 +1464,6 @@ document.getElementById("teacherRegisterForm").addEventListener("submit", async 
   document.getElementById("tchCredCard").classList.remove("hidden");
   showMsg("teacherAuthMessage", `${t("msgRegistered")} ${t("lblShortUid")}: ${userId} | ${t("lblShortPass")}: ${password}${ok ? "" : " (" + t("offlineSaved") + ")"}`, "success");
   lastDbSignature = dbSignature(db);
-  renderLoginHints();
   e.target.reset();
 });
 document.getElementById("teacherLoginForm").addEventListener("submit", async (e) => {
@@ -1727,19 +1759,40 @@ function renderAdminDash() {
   refreshSubjectDropdowns();
   renderAdminSubjectExplorer();
 
-  document.getElementById("admChBody").innerHTML = db.chapters.length ? db.chapters.map((c, i) => {
+  const chSort = (document.getElementById("admChSort") || {}).value || "chapter";
+  const sortedChapters = chSort === "recent" ? db.chapters.slice() : db.chapters.slice().sort((a, b) => {
+    const byClass = classSortNum(a.studentClass) - classSortNum(b.studentClass) || String(a.studentClass || "").localeCompare(String(b.studentClass || ""));
+    const bySubj = String(a.subject || "").localeCompare(String(b.subject || ""));
+    const byCh = compareChapterVal(a.chapterNo, b.chapterNo);
+    const byMod = moduleSortNum(a.module) - moduleSortNum(b.module);
+    const byTitle = String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true });
+    return chSort === "class" ? (byClass || byCh || bySubj || byMod || byTitle)
+                              : (byClass || bySubj || byCh || byMod || byTitle);
+  });
+  document.getElementById("admChBody").innerHTML = sortedChapters.length ? sortedChapters.map((c, i) => {
     const isAct = c.active !== "No";
     return `<tr><td>${i + 1}</td><td>${esc(c.studentClass)}</td><td>${esc(c.subject)}</td><td>${esc(c.chapterNo)}</td><td>${fmtMath(c.title)}</td>
     <td>${c.contentUrl ? `<a href="${esc(sanitizeHttpUrl(c.contentUrl))}" target="_blank" rel="noopener" style="color:#93c5fd;">${esc(t("btnOpen"))}</a>` : "-"}</td>
     <td><button class="btn-ok-sm" style="background:${isAct ? "#15803d" : "#4b5563"};" onclick="toggleChActive('${jsAttr(c.chapterId)}','${isAct ? "No" : "Yes"}')">${isAct ? "Active" : "Hidden"}</button></td>
-    <td><button class="btn-del-sm" onclick="delCh('${jsAttr(c.chapterId)}',this)">Delete</button></td></tr>`;
+    <td class="toolbar" style="gap:5px;"><button class="btn-del-sm" onclick="delCh('${jsAttr(c.chapterId)}',this)">Delete</button>
+    <button class="btn-del-sm" title="${esc(t("msgConfirmDelAllChapter"))}" onclick="delChGroup('${jsAttr(c.studentClass)}','${jsAttr(c.subject)}','${jsAttr(c.chapterNo)}',this)">${esc(t("btnDelAllChapter"))}</button></td></tr>`;
   }).join("") : emptyRow(8, "No chapters yet.");
 
-  document.getElementById("admExBody").innerHTML = db.exams.length ? db.exams.map((ex, i) => {
+  const exSort = (document.getElementById("admExSort") || {}).value || "chapter";
+  const sortedExams = exSort === "recent" ? db.exams.slice() : db.exams.slice().sort((a, b) => {
+    const byClass = classSortNum(a.studentClass) - classSortNum(b.studentClass) || String(a.studentClass || "").localeCompare(String(b.studentClass || ""));
+    const bySubj = String(a.subject || "").localeCompare(String(b.subject || ""));
+    const byCh = compareChapterVal(a.chapter, b.chapter);
+    const byTitle = String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true });
+    return exSort === "class" ? (byClass || byCh || bySubj || byTitle)
+                              : (byClass || bySubj || byCh || byTitle);
+  });
+  document.getElementById("admExBody").innerHTML = sortedExams.length ? sortedExams.map((ex, i) => {
     const isAct = ex.active !== "No";
     return `<tr><td>${i + 1}</td><td>${esc(ex.studentClass)}</td><td>${esc(ex.subject)}</td><td>${esc(ex.chapter)}</td><td>${fmtMath(ex.title)}</td><td>${(ex.questions || []).length} Qs</td>
     <td><button class="btn-ok-sm" style="background:${isAct ? "#15803d" : "#4b5563"};" onclick="toggleExActive('${jsAttr(ex.examId)}','${isAct ? "No" : "Yes"}')">${isAct ? "Active" : "Hidden"}</button></td>
-    <td><button class="btn-del-sm" onclick="delEx('${jsAttr(ex.examId)}',this)">Delete</button></td></tr>`;
+    <td class="toolbar" style="gap:5px;"><button class="btn-del-sm" onclick="delEx('${jsAttr(ex.examId)}',this)">Delete</button>
+    <button class="btn-del-sm" title="${esc(t("msgConfirmDelAllPapers"))}" onclick="delExGroup('${jsAttr(ex.studentClass)}','${jsAttr(ex.subject)}','${jsAttr(ex.chapter)}',this)">${esc(t("btnDelAllPapers"))}</button></td></tr>`;
   }).join("") : emptyRow(8, "No exams yet.");
 
   document.getElementById("admProgBody").innerHTML = db.chapterProgress.length ? db.chapterProgress.map((p, i) => `
@@ -1947,8 +2000,61 @@ function isUserEditing() {
 }
 async function delStu(id, btn) { if (!confirmInline(btn)) return; db.students = db.students.filter(x => x.userId !== id); await postApi({ action: "deleteStudent", userId: id }); renderAdminDash(); if (currentTeacher) renderTeacherDash(); toast(t("toastDeleted"), "success"); }
 async function delTch(id, btn) { if (!confirmInline(btn)) return; db.teachers = db.teachers.filter(x => x.userId !== id); await postApi({ action: "deleteTeacher", userId: id }); renderAdminDash(); toast(t("toastDeleted"), "success"); }
-async function delCh(id, btn) { if (!confirmInline(btn)) return; db.chapters = db.chapters.filter(x => x.chapterId !== id); await postApi({ action: "deleteChapter", chapterId: id }); renderAdminDash(); toast(t("toastDeleted"), "success"); }
-async function delEx(id, btn) { if (!confirmInline(btn)) return; db.exams = db.exams.filter(x => x.examId !== id); await postApi({ action: "deleteExam", examId: id }); renderAdminDash(); toast(t("toastDeleted"), "success"); }
+function confirmDelete(msg) { return window.confirm(msg + "\n" + t("msgCannotUndo")); }
+async function delCh(id) {
+  if (!confirmDelete(t("msgConfirmDelChapter"))) return;
+  db.chapters = db.chapters.filter(x => x.chapterId !== id);
+  await postApi({ action: "deleteChapter", chapterId: id });
+  renderAdminDash(); toast(t("msgDeletedChapter"), "success");
+}
+async function delEx(id) {
+  if (!confirmDelete(t("msgConfirmDelPaper"))) return;
+  db.exams = db.exams.filter(x => x.examId !== id);
+  await postApi({ action: "deleteExam", examId: id });
+  renderAdminDash(); toast(t("msgDeletedPaper"), "success");
+}
+async function delSelectedSubject() {
+  const cls = normalizeClassKey((document.getElementById("mgrClass") || {}).value || "Class 1");
+  const subj = mgrSelectedSubject;
+  if (!subj) { showMsg("mgrMsg", "Select or add a subject first.", "error"); return; }
+  if (!confirmDelete(`${t("msgConfirmDelSubject")}\n${cls} → ${subj}`)) return;
+  const payload = { action: "deleteSubject", studentClass: cls, subject: subj };
+  db.chapters = db.chapters.filter(c => !(normalizeClassKey(c.studentClass) === cls && String(c.subject || "").trim().toLowerCase() === subj.toLowerCase()));
+  db.exams = db.exams.filter(e => !(normalizeClassKey(e.studentClass) === cls && String(e.subject || "").trim().toLowerCase() === subj.toLowerCase()));
+  mgrSelectedSubject = "";
+  rebuildLiveSubjectsFromDb();
+  renderAdminDash();
+  await postApi(payload);
+  showMsg("mgrMsg", t("msgDeletedSubject"), "success");
+  toast(t("msgDeletedSubject"), "success");
+}
+async function delSubject(cls, subj) {
+  const sel = document.getElementById("mgrClass");
+  if (sel) sel.value = normalizeClassKey(cls);
+  mgrSelectedSubject = subj;
+  return delSelectedSubject();
+}
+async function delChGroup(cls, subj, chapterNo) {
+  const ch = normalizeChapterNo(chapterNo);
+  if (!confirmDelete(`${t("msgConfirmDelAllChapter")}\n${cls} → ${subj} → Ch ${ch}`)) return;
+  const payload = { action: "deleteChapterGroup", studentClass: cls, subject: subj, chapterNo: ch };
+  const sLow = String(subj || "").trim().toLowerCase();
+  db.chapters = db.chapters.filter(c => !(normalizeClassKey(c.studentClass) === normalizeClassKey(cls) && String(c.subject || "").trim().toLowerCase() === sLow && normalizeChapterNo(c.chapterNo || c.title) === ch));
+  db.exams = db.exams.filter(e => !(normalizeClassKey(e.studentClass) === normalizeClassKey(cls) && String(e.subject || "").trim().toLowerCase() === sLow && normalizeChapterNo(e.chapter) === ch));
+  renderAdminDash();
+  await postApi(payload);
+  toast(t("msgDeletedChapter"), "success");
+}
+async function delExGroup(cls, subj, chapter) {
+  const ch = normalizeChapterNo(chapter);
+  if (!confirmDelete(`${t("msgConfirmDelAllPapers")}\n${cls} → ${subj} → Ch ${ch}`)) return;
+  const payload = { action: "deleteExamGroup", studentClass: cls, subject: subj, chapter: ch };
+  const sLow = String(subj || "").trim().toLowerCase();
+  db.exams = db.exams.filter(e => !(normalizeClassKey(e.studentClass) === normalizeClassKey(cls) && String(e.subject || "").trim().toLowerCase() === sLow && normalizeChapterNo(e.chapter) === ch));
+  renderAdminDash();
+  await postApi(payload);
+  toast(t("msgDeletedAllPapers"), "success");
+}
 async function delNotice(id, btn) { if (!confirmInline(btn)) return; db.notices = db.notices.filter(x => x.id !== id); await postApi({ action: "deleteNotice", id }); renderNotices(); renderAdminDash(); toast(t("toastDeleted"), "success"); }
 document.getElementById("admNoticeForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -2058,22 +2164,52 @@ function renderAdminSubjectExplorer() {
     listEl.innerHTML = `<span class="subtitle">No subjects yet for ${esc(cls)}. Add one above.</span>`;
   } else {
     if (!mgrSelectedSubject || !subjects.includes(mgrSelectedSubject)) mgrSelectedSubject = subjects[0];
-    listEl.innerHTML = subjects.map(s => `<button type="button" class="btn ${s === mgrSelectedSubject ? "btn-primary" : "btn-outline"}" style="padding:6px 12px;font-size:0.82rem;" onclick="selectMgrSubject('${jsAttr(s)}')">${esc(s)}</button>`).join("");
+    listEl.innerHTML = subjects.map(s => `<span class="toolbar" style="gap:3px;">
+      <button type="button" class="btn ${s === mgrSelectedSubject ? "btn-primary" : "btn-outline"}" style="padding:6px 12px;font-size:0.82rem;" onclick="selectMgrSubject('${jsAttr(s)}')">${esc(s)}</button>
+      <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelSubject"))}" onclick="delSubject('${jsAttr(cls)}','${jsAttr(s)}')">✕</button>
+    </span>`).join("");
   }
   const titleEl = document.getElementById("mgrActiveSubjectTitle"), metaEl = document.getElementById("mgrActiveSubjectMeta"), chListEl = document.getElementById("mgrChaptersList");
+  const delSubBtn = document.getElementById("btnDelSubject");
+  if (delSubBtn) delSubBtn.classList.toggle("hidden", !mgrSelectedSubject);
+  const papersSec = document.getElementById("mgrPapersSection"), papersEl = document.getElementById("mgrPapersList");
   if (!titleEl || !metaEl || !chListEl) return;
   if (!mgrSelectedSubject) {
     titleEl.textContent = `${cls} — No Subject Selected`;
     metaEl.textContent = "Add a subject above to start adding chapters.";
     chListEl.innerHTML = "";
+    if (papersSec) papersSec.classList.add("hidden");
     return;
   }
+  const subjLow = mgrSelectedSubject.toLowerCase();
   titleEl.textContent = `${cls} → ${mgrSelectedSubject}`;
-  const matching = (db.chapters || []).filter(c => normalizeClassKey(c.studentClass) === cls && String(c.subject || "").trim().toLowerCase() === mgrSelectedSubject.toLowerCase() && !isPlaceholderChapter(c));
-  metaEl.textContent = `${matching.length} chapter(s) saved under ${mgrSelectedSubject}.`;
+  const matching = (db.chapters || []).filter(c => normalizeClassKey(c.studentClass) === cls && String(c.subject || "").trim().toLowerCase() === subjLow && !isPlaceholderChapter(c))
+    .sort((a, b) => compareChapterVal(a.chapterNo, b.chapterNo) ||
+      moduleSortNum(a.module) - moduleSortNum(b.module) ||
+      String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true }));
+  const papers = (db.exams || []).filter(e => normalizeClassKey(e.studentClass) === cls && String(e.subject || "").trim().toLowerCase() === subjLow)
+    .sort((a, b) => compareChapterVal(a.chapter, b.chapter) ||
+      String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true }));
+  metaEl.textContent = `${matching.length} chapter(s) · ${papers.length} test paper(s) under ${mgrSelectedSubject}.`;
+  const chNums = Array.from(new Set(matching.map(c => normalizeChapterNo(c.chapterNo)))).sort(compareChapterVal);
   chListEl.innerHTML = matching.length
-    ? `<div class="card-grid">${matching.map(c => `<div class="mod-tile"><span class="lms-badge">Ch ${esc(normalizeChapterNo(c.chapterNo))}</span><strong>${fmtMath(c.title)}</strong><span class="subtitle">${esc(c.notes || "Chapter name only")}</span></div>`).join("")}</div>`
+    ? `<div class="card-grid">${matching.map(c => `<div class="mod-tile">
+        <div class="toolbar toolbar-between"><span class="lms-badge">Ch ${esc(normalizeChapterNo(c.chapterNo))} · ${esc(c.module || "Module 1")}</span>
+          <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelChapter"))}" onclick="delCh('${jsAttr(c.chapterId)}')">✕</button></div>
+        <strong>${fmtMath(c.title)}</strong>
+        <span class="subtitle">${esc(c.notes || "Chapter name only")}</span>
+        ${c.contentUrl ? `<a href="${esc(sanitizeHttpUrl(c.contentUrl))}" target="_blank" rel="noopener" class="btn btn-outline btn-sm-exit">${esc(t("btnOpen"))} ↗</a>` : ""}
+      </div>`).join("")}</div>
+      ${chNums.length ? `<div class="toolbar" style="margin-top:8px;">${chNums.map(ch => `<button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelAllChapter"))}" onclick="delChGroup('${jsAttr(cls)}','${jsAttr(mgrSelectedSubject)}','${jsAttr(ch)}')">${esc(t("btnDelAllChapter"))} · Ch ${esc(ch)}</button>`).join("")}</div>` : ""}`
     : `<p class="subtitle">No chapters saved under this subject yet. Add a chapter name above.</p>`;
+  if (papersSec && papersEl) {
+    papersSec.classList.toggle("hidden", !papers.length);
+    const paperChs = Array.from(new Set(papers.map(p => normalizeChapterNo(p.chapter)))).sort(compareChapterVal);
+    papersEl.innerHTML = papers.map(ex => `<div class="quick-item">
+      <span>📝 Ch ${esc(normalizeChapterNo(ex.chapter))} · ${fmtMath(ex.title)}</span>
+      <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelPaper"))}" onclick="delEx('${jsAttr(ex.examId)}')">${esc(t("btnDelPapers"))}</button>
+    </div>`).join("") + (paperChs.length ? `<div class="toolbar" style="margin-top:6px;">${paperChs.map(ch => `<button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelAllPapers"))}" onclick="delExGroup('${jsAttr(cls)}','${jsAttr(mgrSelectedSubject)}','${jsAttr(ch)}')">${esc(t("btnDelAllPapers"))} · Ch ${esc(ch)}</button>`).join("")}</div>` : "");
+  }
 }
 async function addChapterNameOnly() {
   const cls = normalizeClassKey((document.getElementById("mgrClass") || {}).value || "Class 1");
@@ -2112,7 +2248,6 @@ async function savePortalSettings() {
   lastDbSignature = "";
   const ok = await syncAll();
   renderAdminDash();
-  renderLoginHints();
   showMsg("settingsMsg", t("msgStoredLocally") + (SETTINGS.demoMode === "on" ? " " + t("toastDemoOn") : (ok ? " " + t("toastCloudOn") : "")), "success");
 }
 function exportLocalBackup() {
@@ -2186,10 +2321,8 @@ async function boot() {
   loadGhSettings();
   loadSettingsForm();
   setLanguageSafe();
-  renderLoginHints();
   await Promise.all([syncAll(), flushPendingSync()]);
   lastDbSignature = dbSignature(db);
-  renderLoginHints();
   setInterval(async () => {
     if (document.hidden || demoMode) return;
     const ok = await syncAll();
@@ -2199,7 +2332,6 @@ async function boot() {
     if (isAdmin) renderAdminDash();
     else if (currentTeacher) renderTeacherDash();
     else if (currentStudent) renderStudentDash();
-    renderLoginHints();
     if (currentLang === "bn") translateTableHeaders(true);
   }, 25000);
   // Flush deferred renders once the user stops editing / confirming

@@ -65,7 +65,7 @@
             <button id="btnStuForgotTab" class="sub-tab-btn" type="button" onclick="switchStudentAuthTab('forgot')" data-i18n="forgotTab">Forgot ID / Password?</button>
           </div>
 
-          <div id="studentLoginView" class="auth-grid">
+          <div id="studentLoginView">
             <form id="studentLoginForm" class="portal-form" novalidate>
               <div class="form-group">
                 <label for="stuLoginId"><span data-i18n="lblUserId">5-Character User ID</span> <span class="req">*</span></label>
@@ -76,8 +76,8 @@
                 <input type="password" id="stuLoginPass" maxlength="5" autocomplete="current-password" placeholder="Enter 5-character password" data-i18n-ph="phPass" required />
               </div>
               <button class="btn btn-primary btn-block" type="submit" data-i18n="btnStuLogin">Login to Learning Dashboard</button>
+              <p class="subtitle" data-i18n="stuLoginNote">Use the User ID &amp; Password you received at registration. Lost them? Use "Forgot ID / Password?" above.</p>
             </form>
-            <aside class="info-panel" id="stuDemoHint"></aside>
           </div>
 
           <div id="studentRegisterView" class="hidden">
@@ -260,13 +260,13 @@
             <button id="btnTchRegTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('register')" data-i18n="tchRegTab">New Registration</button>
             <button id="btnTchForgotTab" class="sub-tab-btn" type="button" onclick="switchTeacherAuthTab('forgot')" data-i18n="forgotTab">Forgot ID / Password?</button>
           </div>
-          <div id="teacherLoginView" class="auth-grid">
+          <div id="teacherLoginView">
             <form id="teacherLoginForm" class="portal-form" novalidate>
               <div class="form-group"><label for="tchLoginId"><span data-i18n="lblUserId">5-Character User ID</span> <span class="req">*</span></label><input type="text" id="tchLoginId" maxlength="5" autocomplete="username" style="text-transform:uppercase;" required /></div>
               <div class="form-group"><label for="tchLoginPass"><span data-i18n="lblPass">5-Character Password</span> <span class="req">*</span></label><input type="password" id="tchLoginPass" maxlength="5" autocomplete="current-password" required /></div>
               <button class="btn btn-primary btn-block" type="submit" data-i18n="btnTchLogin">Login to Teacher Dashboard</button>
+              <p class="subtitle" data-i18n="tchLoginNote">Use the User ID &amp; Password issued by your school administrator.</p>
             </form>
-            <aside class="info-panel" id="tchDemoHint"></aside>
           </div>
           <div id="teacherRegisterView" class="hidden">
             <form id="teacherRegisterForm" class="portal-form" novalidate>
@@ -374,15 +374,15 @@
 
       <!-- ==================== 3. ADMIN PANEL ==================== -->
       <section id="adminPanel" class="panel-card hidden" role="tabpanel">
-        <div id="adminLoginView" class="auth-grid">
+        <div id="adminLoginView">
           <form id="adminLoginForm" class="portal-form" novalidate>
             <div class="card-header"><h2 data-i18n="admHeading">Admin Panel</h2><p data-i18n="admSub">Manage students, teachers, chapter content, exam bank and monitor all progress.</p></div>
             <div class="form-group"><label for="admUser"><span data-i18n="lblUsername">Username</span> <span class="req">*</span></label><input type="text" id="admUser" autocomplete="username" required /></div>
             <div class="form-group"><label for="admPass"><span data-i18n="lblPassword">Password</span> <span class="req">*</span></label><input type="password" id="admPass" autocomplete="current-password" required /></div>
             <button class="btn btn-primary btn-block" type="submit" data-i18n="btnAdmLogin">Login as Admin</button>
+            <p class="subtitle" data-i18n="admLoginNote">Restricted access. Change your administrator password in Settings after signing in.</p>
           </form>
           <div id="adminLoginError" class="status-banner error hidden" role="alert"></div>
-          <aside class="info-panel" id="admDemoHint"></aside>
         </div>
 
         <div id="adminDashboardView" class="hidden">
@@ -480,16 +480,23 @@
                 <div id="mgrSubjectList" class="toolbar"></div>
               </div>
               <div id="mgrSelectedSubjectBox" class="lms-card" style="margin-top:12px;">
-                <div>
-                  <strong id="mgrActiveSubjectTitle">Select or add a subject</strong>
-                  <p class="subtitle" id="mgrActiveSubjectMeta">Chapters saved under this subject appear below.</p>
+                <div class="toolbar toolbar-between">
+                  <div>
+                    <strong id="mgrActiveSubjectTitle">Select or add a subject</strong>
+                    <p class="subtitle" id="mgrActiveSubjectMeta">Chapters saved under this subject appear below.</p>
+                  </div>
+                  <button id="btnDelSubject" class="btn-del-sm hidden" type="button" onclick="delSelectedSubject(this)" data-i18n="btnDelSubject">Delete Subject</button>
                 </div>
                 <div class="form-row-2" style="margin-top:8px;">
                   <div class="form-group"><label for="mgrChNo" data-i18n="lblChNo">Chapter No</label><input type="text" id="mgrChNo" placeholder="e.g. 1" /></div>
                   <div class="form-group"><label for="mgrChName" data-i18n="lblChNameOnly">Chapter Name (No HTML needed)</label><input type="text" id="mgrChName" placeholder="e.g. Introduction to Algebra" data-i18n-ph="phChName" /></div>
                 </div>
-                <div class="toolbar"><button class="btn btn-primary" type="button" onclick="addChapterNameOnly()" data-i18n="btnSaveChName">Save Chapter Name</button></div>
+                <div class="toolbar"><button class="btn btn-primary" type="button" onclick="addChapterNameOnly()" data-i18n="btnSaveChName">Save Chapter Name</button><span id="mgrSortBadge" class="lms-badge done-badge" data-i18n="sortedAscBadge">Sorted: Ch 1 → Last</span></div>
                 <div id="mgrChaptersList" style="margin-top:10px;"></div>
+                <div id="mgrPapersSection" class="hidden" style="margin-top:12px;">
+                  <strong style="font-size:0.9rem;" data-i18n="lblLinkedPapers">Test Papers for this Subject</strong>
+                  <div id="mgrPapersList" class="quick-list" style="margin-top:8px;"></div>
+                </div>
               </div>
               <div id="mgrMsg" class="status-banner hidden" role="status"></div>
             </div>
@@ -507,7 +514,15 @@
               </div>
               <div id="admChMsg" class="status-banner hidden" role="status"></div>
             </div>
-            <div class="table-wrap" style="margin-top:14px;">
+            <div class="toolbar toolbar-between" style="margin-top:14px;">
+              <span class="lms-badge done-badge" data-i18n="sortedAscBadge">Sorted: Ch 1 → Last</span>
+              <select id="admChSort" onchange="renderAdminDash()" style="width:auto;padding:7px 10px;">
+                <option value="chapter" data-i18n="sortChapterAsc">Chapter 1 → Last</option>
+                <option value="class" data-i18n="sortClassChapter">Class → Subject → Chapter</option>
+                <option value="recent" data-i18n="sortRecent">Newest First</option>
+              </select>
+            </div>
+            <div class="table-wrap" style="margin-top:8px;">
               <table><thead><tr><th>#</th><th>Class</th><th>Subject</th><th>Ch</th><th>Title</th><th>Link</th><th>Status</th><th>Action</th></tr></thead><tbody id="admChBody"></tbody></table>
             </div>
           </div>
@@ -549,7 +564,15 @@
               </div>
               <div id="admExHtmlMsg" class="status-banner hidden" role="status"></div>
             </div>
-            <div class="table-wrap" style="margin-top:14px;">
+            <div class="toolbar toolbar-between" style="margin-top:14px;">
+              <span class="lms-badge done-badge" data-i18n="sortedAscBadge">Sorted: Ch 1 → Last</span>
+              <select id="admExSort" onchange="renderAdminDash()" style="width:auto;padding:7px 10px;">
+                <option value="chapter" data-i18n="sortChapterAsc">Chapter 1 → Last</option>
+                <option value="class" data-i18n="sortClassChapter">Class → Subject → Chapter</option>
+                <option value="recent" data-i18n="sortRecent">Newest First</option>
+              </select>
+            </div>
+            <div class="table-wrap" style="margin-top:8px;">
               <table><thead><tr><th>#</th><th>Class</th><th>Subject</th><th>Chapter</th><th>Exam Title</th><th>Questions</th><th>Status</th><th>Action</th></tr></thead><tbody id="admExBody"></tbody></table>
             </div>
           </div>

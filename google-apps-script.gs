@@ -199,6 +199,25 @@ function doPost(e) {
       deleteById(SHEETS.chapters, 0, p.chapterId);
       return json({ status: "deleted" });
     }
+    if (action === "deleteSubject") {
+      const cls = normalizeClass(String(p.studentClass || ""));
+      const subj = String(p.subject || "").trim().toLowerCase();
+      deleteWhere(SHEETS.chapters, r => normalizeClass(String(r[1] || "")) === cls && String(r[2] || "").trim().toLowerCase() === subj);
+      deleteWhere(SHEETS.exams, r => normalizeClass(String(r[1] || "")) === cls && String(r[2] || "").trim().toLowerCase() === subj);
+      return json({ status: "deleted" });
+    }
+    if (action === "deleteChapterGroup") {
+      const cls = normalizeClass(String(p.studentClass || ""));
+      const subj = String(p.subject || "").trim().toLowerCase();
+      const ch = normalizeChapterNo(String(p.chapterNo || ""));
+      deleteWhere(SHEETS.chapters, r => normalizeClass(String(r[1] || "")) === cls &&
+        String(r[2] || "").trim().toLowerCase() === subj &&
+        normalizeChapterNo(String(r[3] || r[4] || "")) === ch);
+      deleteWhere(SHEETS.exams, r => normalizeClass(String(r[1] || "")) === cls &&
+        String(r[2] || "").trim().toLowerCase() === subj &&
+        normalizeChapterNo(String(r[3] || "")) === ch);
+      return json({ status: "deleted" });
+    }
     if (action === "toggleChapterActive") {
       toggleActiveById(SHEETS.chapters, 0, 7, p.chapterId, String(p.active || "Yes"));
       return json({ status: "toggled" });
@@ -243,6 +262,15 @@ function doPost(e) {
     }
     if (action === "deleteExam") {
       deleteById(SHEETS.exams, 0, p.examId);
+      return json({ status: "deleted" });
+    }
+    if (action === "deleteExamGroup") {
+      const cls = normalizeClass(String(p.studentClass || ""));
+      const subj = String(p.subject || "").trim().toLowerCase();
+      const ch = normalizeChapterNo(String(p.chapter || ""));
+      deleteWhere(SHEETS.exams, r => normalizeClass(String(r[1] || "")) === cls &&
+        String(r[2] || "").trim().toLowerCase() === subj &&
+        normalizeChapterNo(String(r[3] || "")) === ch);
       return json({ status: "deleted" });
     }
     if (action === "toggleExamActive") {
@@ -358,6 +386,17 @@ function doPost(e) {
 function normalizeClass(s) {
   const m = String(s || "").trim().match(/^class\s*[-]?\s*(\d+)$/i);
   return m ? "Class " + m[1] : String(s || "").trim();
+}
+function normalizeChapterNo(ch) {
+  let s = String(ch || "").trim().replace(/^(chapter|ch\.?|unit)\s*/i, "").replace(/^0+$/, "").trim();
+  return s || "1";
+}
+function deleteWhere(cfg, predicate) {
+  const sh = getSheet(cfg);
+  const vals = sh.getDataRange().getValues();
+  for (let i = vals.length - 1; i >= 1; i--) {
+    if (predicate(vals[i])) sh.deleteRow(i + 1);
+  }
 }
 function stripLeadingApostrophe(v) {
   return String(v == null ? "" : v).replace(/^'/, "");

@@ -1,270 +1,463 @@
-/**
- * SIDHI — Class 1-10 School Portal (v10 Complete Edition)
- * Features:
- * - Student, Teacher, Admin, and hidden-email Contact panels
- * - English / বাংলা language toggle
- * - Notice Board announcements (managed by Admin)
- * - Forgot Password lookup (User ID + registered 10-digit WhatsApp)
- * - In-page Edit modal & two-click Delete (no browser popups / no URLs shown)
- * - Bulk CSV student import (Teacher & Admin)
- * - School/Class filters & Print Student List
- * - Quiz Results view (Teacher & Admin)
- * - One-click Promote Class tool (Admin)
- */
-
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyOaO0-Tro1S_tvHVQXfCsHhmzizF8zYOIe9FxwU2vatzP09Y5UC3deBt-OmEk6PNrqVw/exec";
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "teacher2026";
 
-const CLASS_REDIRECT_URLS = {
-  "Class 1": "https://sites.google.com/view/class1prosan/home",
-  "Class 2": "https://sites.google.com/view/class2prosan/home",
-  "Class 3": "https://sites.google.com/view/class3prosan/home",
-  "Class 4": "https://sites.google.com/view/class4prosan/home",
-  "Class 5": "https://sites.google.com/view/class5prosan/home",
-  "Class 6": "https://sites.google.com/view/shikclass6/home",
-  "Class 7": "https://sites.google.com/view/class7prosan/home",
-  "Class 8": "https://sites.google.com/view/shikhasahayclass8/home",
-  "Class 9": "https://sites.google.com/view/shikasahayclass9/home",
-  "Class 10": "https://sites.google.com/view/shikhasahayclass10/home"
+let db = {
+  students: [], teachers: [], logs: [], notices: [],
+  chapters: [], chapterProgress: [], exams: [], quizResults: []
 };
-
-const KEYS = {
-  students: "sidhi_v10_students",
-  teachers: "sidhi_v10_teachers",
-  logs: "sidhi_v10_logs",
-  notices: "sidhi_v10_notices",
-  quiz: "sidhi_v10_quiz"
-};
-
-let allStudents = [];
-let allTeachers = [];
-let allLogs = [];
-let allNotices = [];
-let allQuizResults = [];
+let currentStudent = null;
 let currentTeacher = null;
-let isAdminLoggedIn = false;
-let activeAdminTab = "students";
+let isAdmin = false;
 let currentLang = "en";
-let selectedContactImage = null;
 
-const isLive = () => GOOGLE_SCRIPT_URL.trim().startsWith("https://");
+// Built-in Exam Runner State
+let activeExam = null;
+let activeQuestions = [];
+let userAnswers = {};
+let examTimerInt = null;
+let examRemainSec = 0;
+let examRunning = false;
+let examLeaveCount = 0;
+const PENDING_SYNC_KEY = "sidhi_v15_pending_sync";
 
-// ==================== LANGUAGE TOGGLE (EN / বাংলা) ====================
+async function flushPendingSync() {
+  try {
+    const raw = localStorage.getItem(PENDING_SYNC_KEY);
+    if (!raw) return;
+    const queue = JSON.parse(raw);
+    if (!Array.isArray(queue) || !queue.length) return;
+    const remaining = [];
+    for (const item of queue) {
+      try {
+        await postApi(item);
+      } catch {
+        remaining.push(item);
+      }
+    }
+    if (remaining.length) localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(remaining));
+    else localStorage.removeItem(PENDING_SYNC_KEY);
+  } catch {}
+}
+
 const I18N = {
   en: {
-    brandTitle: "SIDHI",
-    brandSub: "Class 1 to 10 Learning Hub",
-    tabStudent: "Student",
-    tabTeacher: "Teacher",
-    tabAdmin: "Admin",
-    tabContact: "Contact",
-    noticeLabel: "NOTICE",
-    stuHeading: "Student Panel",
-    stuSub: "Login with your 5-character User ID & Password, or register to get one.",
-    stuLoginTab: "Student Login",
-    stuRegTab: "New Registration",
-    forgotTab: "Forgot ID / Password?",
-    lblUserId: "5-Digit User ID",
-    lblPass: "5-Digit Password",
-    lblStuName: "Student Name",
-    lblSchool: "School Name",
-    lblClass: "Class",
-    lblPhone: "WhatsApp Mobile Number",
-    btnStuLogin: "Login & Enter Class",
-    btnRegister: "Register & Get User ID",
-    btnRecover: "Find User ID & Password",
-    regSuccess: "Registration Successful",
-    saveCredNote: "Save your User ID & Password below:",
-    txtUserId: "User ID",
-    txtPass: "Password",
-    tchHeading: "Teacher Panel",
-    tchSub: "Login to manage your school students & activity, or register as a new teacher.",
-    tchLoginTab: "Teacher Login",
-    btnTchLogin: "Login to Teacher Dashboard",
-    cntHeading: "Contact Support",
-    cntSub: "Submit your query with your User ID, Password, and an optional image. Our team will respond directly.",
-    lblQuery: "Your Query / Issue",
-    lblAttach: "Attach Image (Optional, Max 5 MB)",
-    btnSendQuery: "Send Query"
+    brandTitle: "SIDHI", brandSub: "Unified Class 1–10 Learning & Exam Portal",
+    tabStudent: "Student", tabTeacher: "Teacher", tabAdmin: "Admin", tabContact: "Contact",
+    noticeLabel: "NOTICE", stuHeading: "Student Panel",
+    stuSub: "Login to read chapters, track your progress, give exams, and download certificates."
   },
   bn: {
-    brandTitle: "সিদ্ধি (SIDHI)",
-    brandSub: "প্রথম থেকে দশম শ্রেণির শিক্ষামঞ্চ",
-    tabStudent: "ছাত্র-ছাত্রী",
-    tabTeacher: "শিক্ষক",
-    tabAdmin: "অ্যাডমিন",
-    tabContact: "যোগাযোগ",
-    noticeLabel: "বিজ্ঞপ্তি",
-    stuHeading: "ছাত্র-ছাত্রী প্যানেল",
-    stuSub: "আপনার ৫ অক্ষরের ইউজার আইডি ও পাসওয়ার্ড দিয়ে লগইন করুন বা নতুন রেজিস্ট্রেশন করুন।",
-    stuLoginTab: "লগইন",
-    stuRegTab: "নতুন রেজিস্ট্রেশন",
-    forgotTab: "আইডি / পাসওয়ার্ড ভুলে গেছেন?",
-    lblUserId: "৫ অক্ষরের ইউজার আইডি",
-    lblPass: "৫ অক্ষরের পাসওয়ার্ড",
-    lblStuName: "ছাত্র/ছাত্রীর নাম",
-    lblSchool: "বিদ্যালয়ের নাম",
-    lblClass: "শ্রেণি",
-    lblPhone: "হোয়াটসঅ্যাপ মোবাইল নম্বর",
-    btnStuLogin: "লগইন ও শ্রেণিতে প্রবেশ করুন",
-    btnRegister: "রেজিস্ট্রেশন ও আইডি নিন",
-    btnRecover: "ইউজার আইডি ও পাসওয়ার্ড দেখুন",
-    regSuccess: "রেজিস্ট্রেশন সফল হয়েছে",
-    saveCredNote: "আপনার ইউজার আইডি এবং পাসওয়ার্ড লিখে রাখুন:",
-    txtUserId: "ইউজার আইডি",
-    txtPass: "পাসওয়ার্ড",
-    tchHeading: "শিক্ষক প্যানেল",
-    tchSub: "আপনার বিদ্যালয়ের ছাত্র-ছাত্রী পরিচালনা ও পর্যবেক্ষণ করতে লগইন করুন।",
-    tchLoginTab: "শিক্ষক লগইন",
-    btnTchLogin: "শিক্ষক ড্যাশবোর্ডে লগইন",
-    cntHeading: "সহায়তা ও যোগাযোগ",
-    cntSub: "আপনার ইউজার আইডি, পাসওয়ার্ড এবং প্রয়োজনে ছবি সহ প্রশ্ন পাঠান।",
-    lblQuery: "আপনার প্রশ্ন / সমস্যা",
-    lblAttach: "ছবি যুক্ত করুন (ঐচ্ছিক, সর্বোচ্চ ৫ MB)",
-    btnSendQuery: "প্রশ্ন পাঠান"
+    brandTitle: "সিদ্ধি (SIDHI)", brandSub: "প্রথম থেকে দশম শ্রেণির সমন্বিত শিক্ষামঞ্চ",
+    tabStudent: "ছাত্র-ছাত্রী", tabTeacher: "শিক্ষক", tabAdmin: "অ্যাডমিন", tabContact: "যোগাযোগ",
+    noticeLabel: "বিজ্ঞপ্তি", stuHeading: "ছাত্র-ছাত্রী প্যানেল",
+    stuSub: "অধ্যায় পড়ুন, পরীক্ষা দিন, অগ্রগতি দেখুন এবং সার্টিফিকেট ডাউনলোড করুন।"
   }
 };
 
-function setLanguage(lang) {
-  currentLang = lang;
-  document.getElementById("btnLangEn").classList.toggle("active", lang === "en");
-  document.getElementById("btnLangBn").classList.toggle("active", lang === "bn");
-  const dict = I18N[lang] || I18N.en;
+function setLanguage(l) {
+  currentLang = l;
+  document.getElementById("btnLangEn").classList.toggle("active", l === "en");
+  document.getElementById("btnLangBn").classList.toggle("active", l === "bn");
+  const d = I18N[l] || I18N.en;
   document.querySelectorAll("[data-i18n]").forEach(el => {
-    const key = el.getAttribute("data-i18n");
-    if (dict[key]) el.textContent = dict[key];
+    const k = el.getAttribute("data-i18n");
+    if (d[k]) el.textContent = d[k];
   });
 }
-window.setLanguage = setLanguage;
 
-// ==================== HELPERS ====================
-function showBanner(el, text, type = "info") {
-  el.textContent = text;
+function esc(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function showMsg(id, txt, type = "success") {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = txt;
   el.className = `status-banner ${type}`;
   el.classList.remove("hidden");
 }
 
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+function nowStr() {
+  return new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-function formatNow() {
-  return new Date().toLocaleString("en-IN", {
-    day: "2-digit", month: "short", year: "numeric",
-    hour: "2-digit", minute: "2-digit"
-  });
+function gen5() {
+  const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let o = ""; for (let i = 0; i < 5; i++) o += c[Math.floor(Math.random() * c.length)];
+  return o;
 }
 
-function isValidCode5(val) {
-  return /^[A-Z0-9]{5}$/.test(String(val || "").trim().toUpperCase());
-}
-
-function genCode5() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let out = "";
-  for (let i = 0; i < 5; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
-  return out;
-}
-
-function uniqueUserId(existingList) {
-  const used = new Set(existingList.map(x => String(x.userId || "").toUpperCase()));
-  let id = genCode5();
-  while (used.has(id)) id = genCode5();
-  return id;
-}
-
-function loadLocal(key) {
-  try { return JSON.parse(localStorage.getItem(key)) || []; }
-  catch { return []; }
-}
-
-function saveLocal(key, val) {
-  try { localStorage.setItem(key, JSON.stringify(val)); }
-  catch { /* ignore */ }
-}
-
-async function syncFromServer() {
-  if (isLive()) {
-    try {
-      const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getAll&t=${Date.now()}`);
-      const data = await res.json();
-      if (Array.isArray(data.students)) allStudents = data.students;
-      if (Array.isArray(data.teachers)) allTeachers = data.teachers;
-      if (Array.isArray(data.logs)) allLogs = data.logs;
-      if (Array.isArray(data.notices)) allNotices = data.notices;
-      if (Array.isArray(data.quizResults)) allQuizResults = data.quizResults;
-      saveLocal(KEYS.students, allStudents);
-      saveLocal(KEYS.teachers, allTeachers);
-      saveLocal(KEYS.logs, allLogs);
-      saveLocal(KEYS.notices, allNotices);
-      saveLocal(KEYS.quiz, allQuizResults);
-      renderNoticeBanner();
-      return;
-    } catch { /* fallback to local */ }
+function confirmInline(btn) {
+  if (!btn.dataset.c) {
+    btn.dataset.c = "1"; btn.textContent = "Confirm?"; btn.classList.add("confirming");
+    setTimeout(() => { if (btn.dataset.c) { delete btn.dataset.c; btn.textContent = "Delete"; btn.classList.remove("confirming"); } }, 4000);
+    return false;
   }
-  allStudents = loadLocal(KEYS.students);
-  allTeachers = loadLocal(KEYS.teachers);
-  allLogs = loadLocal(KEYS.logs);
-  allNotices = loadLocal(KEYS.notices);
-  allQuizResults = loadLocal(KEYS.quiz);
-  renderNoticeBanner();
+  return true;
 }
 
-async function postToServer(payload) {
-  if (!isLive()) return { ok: true, localOnly: true };
-  const bodyStr = new URLSearchParams(payload).toString();
+async function syncAll() {
+  try {
+    const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getAll&t=${Date.now()}`);
+    const data = await res.json();
+    if (data && data.status === "success") {
+      db.students = data.students || [];
+      db.teachers = data.teachers || [];
+      db.logs = data.logs || [];
+      db.notices = data.notices || [];
+      db.chapters = data.chapters || [];
+      db.chapterProgress = data.chapterProgress || [];
+      db.exams = data.exams || [];
+      db.quizResults = data.quizResults || [];
+      renderNotices();
+    }
+  } catch {}
+}
+
+async function postApi(payload) {
+  const body = new URLSearchParams(payload).toString();
   await fetch(GOOGLE_SCRIPT_URL, {
-    method: "POST",
-    mode: "no-cors",
-    keepalive: bodyStr.length < 50000,
+    method: "POST", mode: "no-cors",
     headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-    body: bodyStr
+    body
   });
-  return { ok: true };
 }
 
-function renderNoticeBanner() {
-  const banner = document.getElementById("noticeBoardBanner");
-  const txt = document.getElementById("noticeListText");
-  if (!banner || !txt) return;
-  if (!allNotices.length) {
-    banner.classList.add("hidden");
-    return;
-  }
-  txt.textContent = allNotices.map(n => n.message).join("   •   ");
-  banner.classList.remove("hidden");
+async function refreshAllAndRender(who) {
+  await syncAll();
+  if (who === "student" && currentStudent) renderStudentDash();
+  if (who === "teacher" && currentTeacher) renderTeacherDash();
+  if (who === "admin" && isAdmin) renderAdminDash();
 }
 
-syncFromServer();
+function renderNotices() {
+  const b = document.getElementById("noticeBoardBanner");
+  const t = document.getElementById("noticeListText");
+  if (!db.notices.length) { b.classList.add("hidden"); return; }
+  t.textContent = db.notices.map(n => n.message).join("  •  ");
+  b.classList.remove("hidden");
+}
 
-// ==================== NAVIGATION ====================
-function switchPanel(panel) {
-  ["student", "teacher", "admin", "contact"].forEach(p => {
-    document.getElementById(`${p}Panel`).classList.toggle("hidden", p !== panel);
+function switchPanel(p) {
+  ["student", "teacher", "admin", "contact"].forEach(x => {
+    document.getElementById(`${x}Panel`).classList.toggle("hidden", x !== p);
   });
-  document.getElementById("btnStudentTab").classList.toggle("active", panel === "student");
-  document.getElementById("btnTeacherTab").classList.toggle("active", panel === "teacher");
-  document.getElementById("btnAdminTab").classList.toggle("active", panel === "admin");
-  document.getElementById("btnContactTab").classList.toggle("active", panel === "contact");
+  document.getElementById("btnStudentTab").classList.toggle("active", p === "student");
+  document.getElementById("btnTeacherTab").classList.toggle("active", p === "teacher");
+  document.getElementById("btnAdminTab").classList.toggle("active", p === "admin");
+  document.getElementById("btnContactTab").classList.toggle("active", p === "contact");
 }
-window.switchPanel = switchPanel;
 
-function switchStudentTab(tab) {
+// ==================== STUDENT AUTH & DASHBOARD ====================
+function switchStudentAuthTab(tab) {
   document.getElementById("studentLoginView").classList.toggle("hidden", tab !== "login");
   document.getElementById("studentRegisterView").classList.toggle("hidden", tab !== "register");
   document.getElementById("studentForgotView").classList.toggle("hidden", tab !== "forgot");
   document.getElementById("btnStuLoginTab").classList.toggle("active", tab === "login");
   document.getElementById("btnStuRegTab").classList.toggle("active", tab === "register");
   document.getElementById("btnStuForgotTab").classList.toggle("active", tab === "forgot");
-  document.getElementById("studentMessage").classList.add("hidden");
 }
-window.switchStudentTab = switchStudentTab;
 
+function switchStudentDashTab(tab) {
+  document.getElementById("stuChaptersView").classList.toggle("hidden", tab !== "chapters");
+  document.getElementById("stuExamsView").classList.toggle("hidden", tab !== "exams");
+  document.getElementById("stuHistoryView").classList.toggle("hidden", tab !== "history");
+  document.getElementById("btnStuChaptersTab").classList.toggle("active", tab === "chapters");
+  document.getElementById("btnStuExamsTab").classList.toggle("active", tab === "exams");
+  document.getElementById("btnStuHistoryTab").classList.toggle("active", tab === "history");
+}
+
+document.getElementById("studentRegisterForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = document.getElementById("stuRegName").value.trim();
+  const school = document.getElementById("stuRegSchool").value.trim();
+  const studentClass = document.getElementById("stuRegClass").value;
+  const phone = document.getElementById("stuRegPhone").value.trim();
+  const birthYear = document.getElementById("stuRegBirthYear").value.trim();
+  if (!name || !school || !studentClass || !/^[0-9]{10}$/.test(phone) || !/^[0-9]{4}$/.test(birthYear)) {
+    showMsg("studentMessage", "Fill all fields with a 10-digit mobile number and 4-digit birth year.", "error"); return;
+  }
+  const userId = gen5(), password = gen5();
+  const rec = { action: "registerStudent", userId, password, name, studentClass, school, phone, birthYear, addedBy: "Self", createdAt: nowStr() };
+  await postApi(rec);
+  db.students.unshift(rec);
+  document.getElementById("stuOutId").textContent = userId;
+  document.getElementById("stuOutPass").textContent = password;
+  document.getElementById("stuCredCard").classList.remove("hidden");
+  showMsg("studentMessage", `Registered! User ID: ${userId} | Password: ${password}`, "success");
+  e.target.reset();
+});
+
+document.getElementById("studentLoginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = document.getElementById("stuLoginId").value.trim().toUpperCase();
+  const pass = document.getElementById("stuLoginPass").value.trim().toUpperCase();
+  await syncAll();
+  const stu = db.students.find(s => String(s.userId).toUpperCase() === id && String(s.password).toUpperCase() === pass);
+  if (!stu) { showMsg("studentMessage", "Invalid User ID or Password.", "error"); return; }
+  currentStudent = stu;
+  await postApi({ action: "logAccess", timestamp: nowStr(), role: "Student", userId: stu.userId, name: stu.name, studentClass: stu.studentClass, school: stu.school });
+  document.getElementById("studentAuthView").classList.add("hidden");
+  document.getElementById("studentDashView").classList.remove("hidden");
+  renderStudentDash();
+});
+
+document.getElementById("studentForgotForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const phone = document.getElementById("stuForgotPhone").value.trim();
+  const pin = document.getElementById("stuForgotPin").value.trim();
+  if (!/^[0-9]{10}$/.test(phone) || !/^[0-9]{4}$/.test(pin)) {
+    showMsg("studentMessage", "Enter a valid 10-digit mobile number and 4-digit birth year PIN.", "error"); return;
+  }
+  await syncAll();
+  const m = db.students.filter(s => String(s.phone).replace(/\D/g, "").slice(-10) === phone && String(s.birthYear || "").trim() === pin);
+  if (!m.length) {
+    showMsg("studentMessage", "Mobile number and Birth Year PIN did not match any account.", "error"); return;
+  }
+  showMsg("studentMessage", "Found: " + m.map(x => `${x.name} (${x.studentClass}) — ID: ${x.userId} | Pass: ${x.password}`).join(" • "), "success");
+});
+
+function studentLogout() {
+  currentStudent = null;
+  examRunning = false;
+  if (examTimerInt) clearInterval(examTimerInt);
+  document.getElementById("studentDashView").classList.add("hidden");
+  document.getElementById("studentExamRunner").classList.add("hidden");
+  document.getElementById("studentExamResult").classList.add("hidden");
+  document.getElementById("studentAuthView").classList.remove("hidden");
+}
+
+function renderStudentDash() {
+  if (!currentStudent) return;
+  document.getElementById("stuDashName").textContent = currentStudent.name;
+  document.getElementById("stuDashMeta").textContent = `${currentStudent.studentClass} • ${currentStudent.school} • ID: ${currentStudent.userId}`;
+
+  const myClassCh = db.chapters.filter(c => c.studentClass === currentStudent.studentClass && c.active !== "No");
+  const myDoneIds = new Set(db.chapterProgress.filter(p => String(p.userId).toUpperCase() === String(currentStudent.userId).toUpperCase()).map(p => p.chapterId));
+  const myExams = db.exams.filter(ex => ex.studentClass === currentStudent.studentClass && ex.active !== "No");
+  const myRes = db.quizResults.filter(r => String(r.userId).toUpperCase() === String(currentStudent.userId).toUpperCase());
+
+  document.getElementById("stuStatChRead").textContent = myDoneIds.size;
+  document.getElementById("stuStatExams").textContent = myRes.length;
+
+  document.getElementById("stuChaptersList").innerHTML = myClassCh.length ? myClassCh.map(c => {
+    const isDone = myDoneIds.has(c.chapterId);
+    const safeLink = c.contentUrl ? `<a href="${esc(c.contentUrl)}" target="_blank" rel="noopener" class="btn btn-secondary">Read Chapter</a>` : "";
+    return `<div class="lms-card">
+      <span class="lms-badge ${isDone ? 'done-badge' : ''}">${esc(c.subject)} • Ch ${esc(c.chapterNo)} ${isDone ? '✓ Read' : ''}</span>
+      <strong>${esc(c.title)}</strong>
+      <p class="subtitle">${esc(c.notes || "")}</p>
+      <div class="toolbar">${safeLink}
+        ${isDone ? '<span class="lms-badge done-badge">Completed</span>' : `<button class="btn-ok-sm" type="button" onclick="markChapterDone('${esc(c.chapterId)}','${esc(c.subject).replace(/'/g,"\\'")}','${esc(c.title).replace(/'/g,"\\'")}')">Mark as Read</button>`}
+      </div>
+    </div>`;
+  }).join("") : '<p class="subtitle">No chapters published for your class yet.</p>';
+
+  document.getElementById("stuExamsList").innerHTML = myExams.length ? myExams.map(ex => `
+    <div class="lms-card">
+      <span class="lms-badge">${esc(ex.subject)} • ${esc(ex.chapter)}</span>
+      <strong>${esc(ex.title)}</strong>
+      <p class="subtitle">${(ex.questions || []).length} Questions • ${ex.timeMin || 15} min • Pass ${ex.passPct || 40}%</p>
+      <button class="btn btn-primary" type="button" onclick="startBuiltInExam('${esc(ex.examId)}')">Start Exam</button>
+    </div>`).join("") : '<p class="subtitle">No exams published for your class yet.</p>';
+
+  document.getElementById("stuHistoryBody").innerHTML = myRes.length ? myRes.map((r, i) => `
+    <tr><td>${i + 1}</td><td>${esc(r.timestamp)}</td><td>${esc(r.subject)}</td><td>${esc(r.quizTitle)}</td><td><strong>${esc(r.score)}</strong></td><td>${esc(r.status)}</td></tr>
+  `).join("") : '<tr><td colspan="6" class="empty-cell">No exams attempted yet.</td></tr>';
+}
+
+async function markChapterDone(chapterId, subject, title) {
+  if (!currentStudent) return;
+  const rec = {
+    action: "logChapterProgress", timestamp: nowStr(),
+    userId: currentStudent.userId, name: currentStudent.name,
+    studentClass: currentStudent.studentClass, school: currentStudent.school,
+    subject, chapterId, chapterTitle: title, status: "Completed"
+  };
+  db.chapterProgress.unshift(rec);
+  renderStudentDash();
+  await postApi(rec);
+}
+
+// ==================== BUILT-IN EXAM RUNNER (AUTO SYNC!) ====================
+function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
+
+function startBuiltInExam(examId) {
+  const ex = db.exams.find(x => x.examId === examId);
+  if (!ex || !ex.questions || !ex.questions.length) return;
+  activeExam = ex;
+  document.getElementById("studentDashView").classList.add("hidden");
+  document.getElementById("studentExamResult").classList.add("hidden");
+  document.getElementById("studentExamRunner").classList.remove("hidden");
+  document.getElementById("runExamTitle").textContent = ex.title;
+  document.getElementById("runExamMeta").textContent = `${ex.subject} • ${ex.chapter} • ${ex.questions.length} Questions`;
+  document.getElementById("runResetAlert").classList.add("hidden");
+  examRunning = true;
+  examLeaveCount = 0;
+  const sb = document.getElementById("runSubmitBtn");
+  if (sb) { sb.disabled = false; sb.textContent = "Submit Exam & Sync Marks"; }
+  resetRunnerQuestions(false);
+  if (examTimerInt) clearInterval(examTimerInt);
+  if (ex.timeMin > 0) {
+    examRemainSec = ex.timeMin * 60;
+    const tb = document.getElementById("runTimer");
+    tb.classList.remove("hidden");
+    examTimerInt = setInterval(() => {
+      examRemainSec--;
+      tb.textContent = String(Math.floor(examRemainSec / 60)).padStart(2, "0") + ":" + String(examRemainSec % 60).padStart(2, "0");
+      if (examRemainSec <= 0) submitBuiltInExam();
+    }, 1000);
+  }
+}
+
+function resetRunnerQuestions(fromMin) {
+  activeQuestions = shuffle(activeExam.questions.map(q => Object.assign({}, q)));
+  userAnswers = {};
+  document.getElementById("runQArea").innerHTML = activeQuestions.map((q, idx) => {
+    const letters = ["A", "B", "C", "D"];
+    let body = "";
+    if (q.type === "TF") {
+      body = ["True", "False"].map(v => `<button type="button" class="opt-btn" data-q="${idx}" onclick="pickAns(${idx},'${v}',this)">${v}</button>`).join("");
+    } else {
+      const opts = (q.options || []).map((t, i) => ({ t, letter: letters[i] }));
+      body = opts.map(o => `<button type="button" class="opt-btn" data-q="${idx}" onclick="pickAns(${idx},'${o.letter}',this)">${o.letter}. ${esc(o.t)}</button>`).join("");
+    }
+    return `<div class="lms-card" style="margin-bottom:12px;"><strong>${idx + 1}. ${esc(q.question)} <span class="subtitle">(${q.marks || 1}m)</span></strong>${body}</div>`;
+  }).join("");
+  if (fromMin) {
+    document.getElementById("runResetAlert").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (examRunning && activeExam && activeExam.minReset !== false && document.hidden) {
+    examLeaveCount++;
+    if (examLeaveCount >= 2) {
+      resetRunnerQuestions(true);
+      const alertEl = document.getElementById("runResetAlert");
+      if (alertEl) alertEl.textContent = "You left the exam screen twice! All questions have been reset.";
+    } else {
+      const alertEl = document.getElementById("runResetAlert");
+      if (alertEl) {
+        alertEl.textContent = "Warning (1/2): Do not minimize or switch tabs again, or your exam will reset!";
+        alertEl.classList.remove("hidden");
+      }
+    }
+  }
+});
+
+function pickAns(idx, val, btn) {
+  userAnswers[idx] = val;
+  document.querySelectorAll(`.opt-btn[data-q="${idx}"]`).forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+}
+
+function exitExamRunner() {
+  examRunning = false;
+  if (examTimerInt) clearInterval(examTimerInt);
+  document.getElementById("studentExamRunner").classList.add("hidden");
+  document.getElementById("studentExamResult").classList.add("hidden");
+  document.getElementById("studentDashView").classList.remove("hidden");
+  renderStudentDash();
+}
+
+async function submitBuiltInExam() {
+  if (!activeExam || !currentStudent) return;
+  const sb = document.getElementById("runSubmitBtn");
+  if (sb && sb.disabled) return;
+  if (sb) { sb.disabled = true; sb.textContent = "Submitting..."; }
+  examRunning = false;
+  if (examTimerInt) clearInterval(examTimerInt);
+  const neg = Number(activeExam.negMarks) || 0;
+  let got = 0, total = 0;
+  activeQuestions.forEach((q, idx) => {
+    const m = Number(q.marks) || 1;
+    total += m;
+    const ua = String(userAnswers[idx] || "").trim().toUpperCase();
+    const ca = String(q.answer || "").trim().toUpperCase();
+    if (ua && ua === ca) got += m;
+    else if (ua && neg > 0) got -= neg;
+  });
+  if (got < 0) got = 0;
+  got = Math.round(got * 100) / 100;
+  const pct = total ? Math.round((got / total) * 100) : 0;
+  const status = pct >= (activeExam.passPct || 40) ? "Passed" : "Needs Practice";
+  const submissionId = `SUB-${currentStudent.userId}-${Date.now()}`;
+
+  const rec = {
+    action: "logQuizResult", submissionId, timestamp: nowStr(),
+    userId: currentStudent.userId, name: currentStudent.name,
+    studentClass: currentStudent.studentClass, school: currentStudent.school,
+    subject: activeExam.subject, examId: activeExam.examId,
+    quizTitle: activeExam.title, score: `${got}/${total}`, status,
+    breakdown: `[ID:${submissionId}]`
+  };
+  db.quizResults.unshift(rec);
+  let syncedOk = true;
+  try {
+    await postApi(rec);
+  } catch {
+    syncedOk = false;
+    try {
+      const q = JSON.parse(localStorage.getItem(PENDING_SYNC_KEY) || "[]");
+      q.push(rec);
+      localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(q));
+    } catch {}
+  }
+
+  document.getElementById("studentExamRunner").classList.add("hidden");
+  document.getElementById("studentExamResult").classList.remove("hidden");
+  document.getElementById("resScoreBig").textContent = `${got} / ${total} (${pct}%)`;
+  document.getElementById("resStatusText").textContent = status.toUpperCase();
+  const sm = document.getElementById("resSyncMsg");
+  if (sm) sm.textContent = syncedOk
+    ? "Synced to your Teacher & Admin dashboards."
+    : "Saved offline on this device. Will sync automatically when internet returns.";
+  drawCertificate({
+    name: currentStudent.name, userId: currentStudent.userId,
+    studentClass: currentStudent.studentClass, school: currentStudent.school,
+    quizTitle: activeExam.title, scoreText: `${got}/${total} (${pct}%)`, status, dateStr: nowStr()
+  });
+}
+
+function drawCertificate(info) {
+  const c = document.getElementById("certCanvas");
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  ctx.fillStyle = "#fffdf7"; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#8b0000"; ctx.lineWidth = 20; ctx.strokeRect(20, 20, W - 40, H - 40);
+  ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 4; ctx.strokeRect(48, 48, W - 96, H - 96);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#8b0000"; ctx.font = "bold 36px Georgia, serif"; ctx.fillText(String(info.school).toUpperCase(), W / 2, 130);
+  ctx.fillStyle = "#1f2937"; ctx.font = "bold 52px Georgia, serif"; ctx.fillText("CERTIFICATE OF ACHIEVEMENT", W / 2, 240);
+  ctx.fillStyle = "#4b5563"; ctx.font = "italic 24px Georgia, serif"; ctx.fillText("Presented to", W / 2, 300);
+  ctx.fillStyle = "#8b0000"; ctx.font = "bold 48px Georgia, serif"; ctx.fillText(info.name, W / 2, 370);
+  ctx.fillStyle = "#111827"; ctx.font = "bold 28px Georgia, serif"; ctx.fillText(`"${info.quizTitle}"`, W / 2, 460);
+  ctx.font = "bold 24px Arial, sans-serif"; ctx.fillText(`ID: ${info.userId}  |  ${info.studentClass}  |  Score: ${info.scoreText}  |  ${info.status.toUpperCase()}`, W / 2, 560);
+  ctx.fillStyle = "#374151"; ctx.font = "18px Arial, sans-serif"; ctx.fillText(`Date: ${info.dateStr}`, W / 2, 680);
+  window._certInfo = info;
+}
+
+function downloadCertImage() {
+  const c = document.getElementById("certCanvas");
+  const a = document.createElement("a");
+  a.download = `SIDHI_Cert_${(window._certInfo?.userId || "STU")}.png`;
+  a.href = c.toDataURL("image/png");
+  a.click();
+}
+
+function downloadCertPdf() {
+  const c = document.getElementById("certCanvas");
+  if (window.jspdf && window.jspdf.jsPDF) {
+    const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    pdf.addImage(c.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 297, 210);
+    pdf.save(`SIDHI_Cert_${(window._certInfo?.userId || "STU")}.pdf`);
+  }
+}
+
+// ==================== TEACHER PANEL ====================
 function switchTeacherAuthTab(tab) {
   document.getElementById("teacherLoginView").classList.toggle("hidden", tab !== "login");
   document.getElementById("teacherRegisterView").classList.toggle("hidden", tab !== "register");
@@ -272,992 +465,364 @@ function switchTeacherAuthTab(tab) {
   document.getElementById("btnTchLoginTab").classList.toggle("active", tab === "login");
   document.getElementById("btnTchRegTab").classList.toggle("active", tab === "register");
   document.getElementById("btnTchForgotTab").classList.toggle("active", tab === "forgot");
-  document.getElementById("teacherAuthMessage").classList.add("hidden");
 }
-window.switchTeacherAuthTab = switchTeacherAuthTab;
 
 function switchTeacherDashTab(tab) {
-  const map = {
-    add: ["tchAddStuView", "btnTchAddStuTab"],
-    bulk: ["tchBulkView", "btnTchBulkTab"],
-    students: ["tchMyStuView", "btnTchMyStuTab"],
-    logs: ["tchLogsView", "btnTchLogsTab"],
-    quiz: ["tchQuizView", "btnTchQuizTab"]
-  };
-  Object.entries(map).forEach(([k, [viewId, btnId]]) => {
-    document.getElementById(viewId).classList.toggle("hidden", k !== tab);
-    document.getElementById(btnId).classList.toggle("active", k === tab);
+  ["summary", "students", "progress", "quiz", "add"].forEach(k => {
+    const cap = k === "add" ? "AddStu" : k.charAt(0).toUpperCase() + k.slice(1);
+    const viewEl = document.getElementById(`tch${cap}View`);
+    const btnEl = document.getElementById(`btnTch${cap}Tab`);
+    if (viewEl) viewEl.classList.toggle("hidden", k !== tab);
+    if (btnEl) btnEl.classList.toggle("active", k === tab);
   });
-  if (tab === "students") renderTeacherStudents();
-  if (tab === "logs") renderTeacherLogs();
-  if (tab === "quiz") renderTeacherQuiz();
 }
-window.switchTeacherDashTab = switchTeacherDashTab;
 
-function switchAdminTab(tab) {
-  activeAdminTab = tab;
-  const map = {
-    students: ["admStuView", "btnAdmStuTab"],
-    teachers: ["admTchView", "btnAdmTchTab"],
-    logs: ["admLogsView", "btnAdmLogsTab"],
-    quiz: ["admQuizView", "btnAdmQuizTab"],
-    notices: ["admNoticesView", "btnAdmNoticesTab"],
-    promote: ["admPromoteView", "btnAdmPromoteTab"],
-    bulk: ["admBulkView", "btnAdmBulkTab"],
-    addStudent: ["admAddStuView", "btnAdmAddStuTab"],
-    addTeacher: ["admAddTchView", "btnAdmAddTchTab"]
-  };
-  Object.entries(map).forEach(([k, [viewId, btnId]]) => {
-    document.getElementById(viewId).classList.toggle("hidden", k !== tab);
-    document.getElementById(btnId).classList.toggle("active", k === tab);
-  });
-
-  const showFilters = ["students", "teachers", "logs", "quiz"].includes(tab);
-  document.getElementById("admFilterRow").classList.toggle("hidden", !showFilters);
-  if (showFilters || tab === "notices" || tab === "promote") renderAdmin();
-}
-window.switchAdminTab = switchAdminTab;
-
-// ==================== 1. STUDENT REGISTER, LOGIN & FORGOT ====================
-document.getElementById("studentRegisterForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("studentMessage");
-  const name = document.getElementById("stuRegName").value.trim();
-  const school = document.getElementById("stuRegSchool").value.trim();
-  const studentClass = document.getElementById("stuRegClass").value;
-  const phone = document.getElementById("stuRegPhone").value.trim();
-
-  if (!name || !school || !studentClass || !/^[0-9]{10}$/.test(phone)) {
-    showBanner(msgEl, "Please fill all fields with a valid 10-digit WhatsApp number.", "error");
-    return;
-  }
-
-  await syncFromServer();
-  const userId = uniqueUserId([...allStudents, ...allTeachers]);
-  const password = genCode5();
-  const record = { userId, password, name, studentClass, school, phone, cluster: "-", district: "-", addedBy: "Self", createdAt: formatNow() };
-  allStudents.unshift(record);
-  saveLocal(KEYS.students, allStudents);
-  await postToServer({ action: "registerStudent", ...record });
-
-  document.getElementById("stuOutId").textContent = userId;
-  document.getElementById("stuOutPass").textContent = password;
-  document.getElementById("stuCredCard").classList.remove("hidden");
-  showBanner(msgEl, `Registered! Your User ID is ${userId} and Password is ${password}.`, "success");
-  document.getElementById("studentRegisterForm").reset();
-});
-
-document.getElementById("studentLoginForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("studentMessage");
-  const id = document.getElementById("stuLoginId").value.trim().toUpperCase();
-  const pass = document.getElementById("stuLoginPass").value.trim().toUpperCase();
-
-  if (!id || !pass) {
-    showBanner(msgEl, "Enter both 5-digit User ID and Password.", "error");
-    return;
-  }
-
-  await syncFromServer();
-  const stu = allStudents.find(s => String(s.userId || "").toUpperCase() === id && String(s.password || "").toUpperCase() === pass);
-  if (!stu) {
-    showBanner(msgEl, "Invalid User ID or Password.", "error");
-    return;
-  }
-
-  const logEntry = {
-    timestamp: formatNow(), role: "Student", userId: stu.userId, name: stu.name,
-    studentClass: stu.studentClass, school: stu.school, cluster: stu.cluster || "-", district: stu.district || "-"
-  };
-  allLogs.unshift(logEntry);
-  saveLocal(KEYS.logs, allLogs);
-  await postToServer({ action: "logAccess", ...logEntry });
-
-  showBanner(msgEl, `Welcome, ${stu.name}! Opening ${stu.studentClass}...`, "success");
-  const url = CLASS_REDIRECT_URLS[stu.studentClass];
-  if (url) setTimeout(() => { window.location.href = url; }, 450);
-});
-
-document.getElementById("studentForgotForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("studentMessage");
-  const phone = document.getElementById("stuForgotPhone").value.trim();
-
-  if (!/^[0-9]{10}$/.test(phone)) {
-    showBanner(msgEl, "Please enter a valid 10-digit registered mobile number.", "error");
-    return;
-  }
-
-  await syncFromServer();
-  const matches = allStudents.filter(s => String(s.phone || "").replace(/\D/g, "").slice(-10) === phone);
-  if (!matches.length) {
-    showBanner(msgEl, "No student account found for this mobile number.", "error");
-    return;
-  }
-  const summary = matches.map(s => `${s.name} (${s.studentClass}) — User ID: ${s.userId} | Password: ${s.password}`).join("  •  ");
-  showBanner(msgEl, `Found ${matches.length} account(s): ${summary}`, "success");
-});
-
-// ==================== 2. TEACHER REGISTER, LOGIN, FORGOT & DASHBOARD ====================
 document.getElementById("teacherRegisterForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const msgEl = document.getElementById("teacherAuthMessage");
-  const name = document.getElementById("tchRegName").value.trim();
-  const school = document.getElementById("tchRegSchool").value.trim();
-  const cluster = document.getElementById("tchRegCluster").value.trim();
-  const district = document.getElementById("tchRegDistrict").value.trim();
-  const phone = document.getElementById("tchRegPhone").value.trim();
-
-  if (!name || !school || !cluster || !district || !/^[0-9]{10}$/.test(phone)) {
-    showBanner(msgEl, "Please fill all fields with a valid 10-digit WhatsApp number.", "error");
-    return;
-  }
-
-  await syncFromServer();
-  const userId = uniqueUserId([...allStudents, ...allTeachers]);
-  const password = genCode5();
-  const record = { userId, password, name, school, cluster, district, phone, createdAt: formatNow() };
-  allTeachers.unshift(record);
-  saveLocal(KEYS.teachers, allTeachers);
-  await postToServer({ action: "registerTeacher", ...record });
-
+  const userId = gen5(), password = gen5();
+  const rec = {
+    action: "registerTeacher", userId, password,
+    name: document.getElementById("tchRegName").value.trim(),
+    school: document.getElementById("tchRegSchool").value.trim(),
+    cluster: document.getElementById("tchRegCluster").value.trim(),
+    district: document.getElementById("tchRegDistrict").value.trim(),
+    phone: document.getElementById("tchRegPhone").value.trim(), birthYear: document.getElementById("tchRegBirthYear").value.trim(), createdAt: nowStr()
+  };
+  await postApi(rec);
+  db.teachers.unshift(rec);
   document.getElementById("tchOutId").textContent = userId;
   document.getElementById("tchOutPass").textContent = password;
   document.getElementById("tchCredCard").classList.remove("hidden");
-  showBanner(msgEl, `Teacher Registered! User ID: ${userId} | Password: ${password}`, "success");
-  document.getElementById("teacherRegisterForm").reset();
+  showMsg("teacherAuthMessage", `Registered! ID: ${userId} | Pass: ${password}`, "success");
 });
 
 document.getElementById("teacherLoginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const msgEl = document.getElementById("teacherAuthMessage");
   const id = document.getElementById("tchLoginId").value.trim().toUpperCase();
   const pass = document.getElementById("tchLoginPass").value.trim().toUpperCase();
-
-  await syncFromServer();
-  const tch = allTeachers.find(t => String(t.userId || "").toUpperCase() === id && String(t.password || "").toUpperCase() === pass);
-  if (!tch) {
-    showBanner(msgEl, "Invalid Teacher User ID or Password.", "error");
-    return;
-  }
-
+  await syncAll();
+  const tch = db.teachers.find(t => String(t.userId).toUpperCase() === id && String(t.password).toUpperCase() === pass);
+  if (!tch) { showMsg("teacherAuthMessage", "Invalid credentials.", "error"); return; }
   currentTeacher = tch;
-  const logEntry = {
-    timestamp: formatNow(), role: "Teacher", userId: tch.userId, name: tch.name,
-    studentClass: "-", school: tch.school, cluster: tch.cluster, district: tch.district
-  };
-  allLogs.unshift(logEntry);
-  saveLocal(KEYS.logs, allLogs);
-  await postToServer({ action: "logAccess", ...logEntry });
-
   document.getElementById("teacherAuthView").classList.add("hidden");
   document.getElementById("teacherDashboardView").classList.remove("hidden");
-  document.getElementById("tchDashTitle").textContent = tch.name;
-  document.getElementById("tchDashSub").textContent = `${tch.school} • ${tch.cluster}, ${tch.district}`;
-  switchTeacherDashTab("add");
+  renderTeacherDash();
 });
 
 document.getElementById("teacherForgotForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const msgEl = document.getElementById("teacherAuthMessage");
   const phone = document.getElementById("tchForgotPhone").value.trim();
-
-  if (!/^[0-9]{10}$/.test(phone)) {
-    showBanner(msgEl, "Please enter a valid 10-digit registered mobile number.", "error");
-    return;
+  const pin = document.getElementById("tchForgotPin").value.trim();
+  if (!/^[0-9]{10}$/.test(phone) || !/^[0-9]{4}$/.test(pin)) {
+    showMsg("teacherAuthMessage", "Enter a valid 10-digit mobile number and 4-digit birth year PIN.", "error"); return;
   }
-
-  await syncFromServer();
-  const matches = allTeachers.filter(t => String(t.phone || "").replace(/\D/g, "").slice(-10) === phone);
-  if (!matches.length) {
-    showBanner(msgEl, "No teacher account found for this mobile number.", "error");
-    return;
+  await syncAll();
+  const m = db.teachers.filter(t => String(t.phone).replace(/\D/g, "").slice(-10) === phone && String(t.birthYear || "").trim() === pin);
+  if (!m.length) {
+    showMsg("teacherAuthMessage", "Mobile number and Birth Year PIN did not match any teacher account.", "error"); return;
   }
-  const summary = matches.map(t => `${t.name} (${t.school}) — User ID: ${t.userId} | Password: ${t.password}`).join("  •  ");
-  showBanner(msgEl, `Found ${matches.length} account(s): ${summary}`, "success");
+  showMsg("teacherAuthMessage", "Found: " + m.map(x => `${x.name} — ID: ${x.userId} | Pass: ${x.password}`).join(" • "), "success");
 });
 
-document.getElementById("tchLogoutBtn").addEventListener("click", () => {
+function teacherLogout() {
   currentTeacher = null;
   document.getElementById("teacherDashboardView").classList.add("hidden");
   document.getElementById("teacherAuthView").classList.remove("hidden");
-});
+}
 
-document.getElementById("tchRefreshBtn").addEventListener("click", async () => {
-  await syncFromServer();
-  renderTeacherStudents();
-  renderTeacherLogs();
-  renderTeacherQuiz();
-});
+function renderTeacherDash() {
+  if (!currentTeacher) return;
+  const sk = String(currentTeacher.school).trim().toLowerCase();
+  document.getElementById("tchDashTitle").textContent = currentTeacher.name;
+  document.getElementById("tchDashSub").textContent = `${currentTeacher.school} • ${currentTeacher.cluster}, ${currentTeacher.district}`;
+  const stus = db.students.filter(s => String(s.school).trim().toLowerCase() === sk);
+  const progs = db.chapterProgress.filter(p => String(p.school).trim().toLowerCase() === sk);
+  const qz = db.quizResults.filter(r => String(r.school).trim().toLowerCase() === sk);
+
+  document.getElementById("tchStuBody").innerHTML = stus.length ? stus.map((s, i) => `
+    <tr><td>${i+1}</td><td>${esc(s.studentClass)}</td><td>${esc(s.name)}</td><td class="mono">${esc(s.userId)}</td><td class="mono">${esc(s.password)}</td><td>${esc(s.phone)}</td>
+    <td><button class="btn-del-sm" onclick="delStu('${esc(s.userId)}',this)">Delete</button></td></tr>`).join("") : '<tr><td colspan="7" class="empty-cell">No students found.</td></tr>';
+
+  document.getElementById("tchProgressBody").innerHTML = progs.length ? progs.map((p, i) => `
+    <tr><td>${i+1}</td><td>${esc(p.timestamp)}</td><td class="mono">${esc(p.userId)}</td><td>${esc(p.name)}</td><td>${esc(p.studentClass)}</td><td>${esc(p.subject)}</td><td>${esc(p.chapterTitle)}</td><td>${esc(p.status)}</td></tr>`).join("") : '<tr><td colspan="8" class="empty-cell">No chapter progress yet.</td></tr>';
+
+  document.getElementById("tchQuizBody").innerHTML = qz.length ? qz.map((r, i) => `
+    <tr><td>${i+1}</td><td>${esc(r.timestamp)}</td><td class="mono">${esc(r.userId)}</td><td>${esc(r.name)}</td><td>${esc(r.studentClass)}</td><td>${esc(r.subject)}</td><td>${esc(r.quizTitle)}</td><td><strong>${esc(r.score)}</strong></td><td>${esc(r.status)}</td></tr>`).join("") : '<tr><td colspan="9" class="empty-cell">No exam results yet.</td></tr>';
+
+  // Read-only Chapter-wise Progress Summary per Student (Filtered)
+  const clsF = (document.getElementById("tchSumClassFilter") || {}).value || "ALL";
+  const srch = String((document.getElementById("tchSumSearch") || {}).value || "").trim().toLowerCase();
+  const filteredStus = stus.filter(s => {
+    const okCls = clsF === "ALL" || s.studentClass === clsF;
+    const okSrch = !srch || String(s.name).toLowerCase().includes(srch) || String(s.userId).toLowerCase().includes(srch);
+    return okCls && okSrch;
+  });
+
+  window._tchSummaryRows = filteredStus.map(s => {
+    const uid = String(s.userId).toUpperCase();
+    const readSet = new Set(progs.filter(p => String(p.userId).toUpperCase() === uid).map(p => p.chapterId || p.chapterTitle));
+    const classChTotal = db.chapters.filter(c => c.studentClass === s.studentClass && c.active !== "No").length;
+    const stuQz = qz.filter(r => String(r.userId).toUpperCase() === uid);
+    const latestQz = stuQz[0];
+    return {
+      studentClass: s.studentClass, name: s.name, userId: s.userId,
+      readText: `${readSet.size}${classChTotal ? " / " + classChTotal : ""}`,
+      attempts: stuQz.length,
+      latestTitle: latestQz ? latestQz.quizTitle : "-",
+      latestScore: latestQz ? latestQz.score : "-",
+      latestStatus: latestQz ? latestQz.status : "-"
+    };
+  });
+
+  const sumBody = document.getElementById("tchSummaryBody");
+  if (sumBody) {
+    sumBody.innerHTML = window._tchSummaryRows.length ? window._tchSummaryRows.map((row, i) => `<tr>
+      <td>${i + 1}</td>
+      <td>${esc(row.studentClass)}</td>
+      <td><strong>${esc(row.name)}</strong></td>
+      <td class="mono">${esc(row.userId)}</td>
+      <td><strong>${esc(row.readText)}</strong></td>
+      <td>${row.attempts}</td>
+      <td>${esc(row.latestTitle)}</td>
+      <td><strong>${esc(row.latestScore)}</strong></td>
+      <td>${esc(row.latestStatus)}</td>
+    </tr>`).join("") : '<tr><td colspan="9" class="empty-cell">No matching students found.</td></tr>';
+  }
+}
 
 document.getElementById("tchAddStuForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!currentTeacher) return;
-  const msgEl = document.getElementById("tchDashMsg");
-  const name = document.getElementById("tchNewStuName").value.trim();
-  const studentClass = document.getElementById("tchNewStuClass").value;
-  const phone = document.getElementById("tchNewStuPhone").value.trim();
-  const manualId = document.getElementById("tchNewStuId").value.trim().toUpperCase();
-  const manualPass = document.getElementById("tchNewStuPass").value.trim().toUpperCase();
-
-  if (!name || !/^[0-9]{10}$/.test(phone)) {
-    showBanner(msgEl, "Enter student name and a valid 10-digit WhatsApp number.", "error");
-    return;
-  }
-  if (manualId && !isValidCode5(manualId)) {
-    showBanner(msgEl, "Manual User ID must be exactly 5 alphanumeric characters.", "error");
-    return;
-  }
-  if (manualPass && !isValidCode5(manualPass)) {
-    showBanner(msgEl, "Manual Password must be exactly 5 alphanumeric characters.", "error");
-    return;
-  }
-
-  await syncFromServer();
-  if (manualId && [...allStudents, ...allTeachers].some(x => String(x.userId || "").toUpperCase() === manualId)) {
-    showBanner(msgEl, `User ID ${manualId} is already in use.`, "error");
-    return;
-  }
-
-  const userId = manualId || uniqueUserId([...allStudents, ...allTeachers]);
-  const password = manualPass || genCode5();
-  const record = {
-    userId, password, name, studentClass,
-    school: currentTeacher.school, cluster: currentTeacher.cluster, district: currentTeacher.district,
-    phone, addedBy: currentTeacher.userId, createdAt: formatNow()
+  const userId = gen5(), password = gen5();
+  const rec = {
+    action: "registerStudent", userId, password,
+    name: document.getElementById("tchNewStuName").value.trim(),
+    studentClass: document.getElementById("tchNewStuClass").value,
+    school: currentTeacher.school, phone: document.getElementById("tchNewStuPhone").value.trim(),
+    birthYear: document.getElementById("tchNewStuBirthYear").value.trim(),
+    addedBy: currentTeacher.userId, createdAt: nowStr()
   };
-
-  allStudents.unshift(record);
-  saveLocal(KEYS.students, allStudents);
-  await postToServer({ action: "registerStudent", ...record });
-
-  document.getElementById("tchNewOutId").textContent = userId;
-  document.getElementById("tchNewOutPass").textContent = password;
-  document.getElementById("tchAddStuCred").classList.remove("hidden");
-  showBanner(msgEl, `Added ${name} (${studentClass}) with ID ${userId}.`, "success");
-  document.getElementById("tchAddStuForm").reset();
+  await postApi(rec);
+  db.students.unshift(rec);
+  renderTeacherDash();
+  showMsg("tchDashMsg", `Added! ID: ${userId} | Pass: ${password}`, "success");
+  e.target.reset();
 });
 
-function renderTeacherStudents() {
-  if (!currentTeacher) return;
-  const schoolKey = String(currentTeacher.school || "").trim().toLowerCase();
-  const clsFilter = document.getElementById("tchFilterClass").value;
-  const q = document.getElementById("tchSearchStu").value.trim().toLowerCase();
-
-  let list = allStudents.filter(s => String(s.school || "").trim().toLowerCase() === schoolKey);
-  document.getElementById("tchStatTotal").textContent = list.length;
-
-  if (clsFilter !== "ALL") list = list.filter(s => s.studentClass === clsFilter);
-  if (q) list = list.filter(s => `${s.name} ${s.userId} ${s.phone}`.toLowerCase().includes(q));
-
-  const tbody = document.getElementById("tchStuBody");
-  if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">No students found for your school.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = list.map((s, i) => {
-    const safeId = escapeHtml(s.userId).replace(/'/g, "\\'");
-    return `
-      <tr>
-        <td>${i + 1}</td>
-        <td>${escapeHtml(s.studentClass)}</td>
-        <td><strong>${escapeHtml(s.name)}</strong></td>
-        <td class="mono">${escapeHtml(s.userId)}</td>
-        <td class="mono">${escapeHtml(s.password)}</td>
-        <td>${escapeHtml(s.phone)}</td>
-        <td>
-          <div class="btn-action-group">
-            <button type="button" class="btn-edit-sm" onclick="openEditModal('student','${safeId}')">Edit</button>
-            <button type="button" class="btn-del-sm" onclick="deleteStudent('${safeId}', this)">Delete</button>
-          </div>
-        </td>
-      </tr>`;
-  }).join("");
-}
-
-function renderTeacherLogs() {
-  if (!currentTeacher) return;
-  const schoolKey = String(currentTeacher.school || "").trim().toLowerCase();
-  const q = document.getElementById("tchSearchLogs").value.trim().toLowerCase();
-
-  let list = allLogs.filter(l => l.role === "Student" && String(l.school || "").trim().toLowerCase() === schoolKey);
-  document.getElementById("tchStatLogs").textContent = list.length;
-  if (q) list = list.filter(l => `${l.name} ${l.studentClass} ${l.timestamp}`.toLowerCase().includes(q));
-
-  const tbody = document.getElementById("tchLogsBody");
-  tbody.innerHTML = list.length ? list.map((l, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td>${escapeHtml(l.timestamp)}</td>
-      <td class="mono">${escapeHtml(l.userId)}</td>
-      <td><strong>${escapeHtml(l.name)}</strong></td>
-      <td>${escapeHtml(l.studentClass)}</td>
-    </tr>`).join("") : '<tr><td colspan="5" class="empty-cell">No student activity yet.</td></tr>';
-}
-
-function renderTeacherQuiz() {
-  if (!currentTeacher) return;
-  const schoolKey = String(currentTeacher.school || "").trim().toLowerCase();
-  const q = document.getElementById("tchSearchQuiz").value.trim().toLowerCase();
-
-  let list = allQuizResults.filter(r => String(r.school || "").trim().toLowerCase() === schoolKey);
-  if (q) list = list.filter(r => `${r.name} ${r.studentClass} ${r.quizTitle}`.toLowerCase().includes(q));
-
-  const tbody = document.getElementById("tchQuizBody");
-  tbody.innerHTML = list.length ? list.map((r, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td>${escapeHtml(r.timestamp)}</td>
-      <td class="mono">${escapeHtml(r.userId)}</td>
-      <td><strong>${escapeHtml(r.name)}</strong></td>
-      <td>${escapeHtml(r.studentClass)}</td>
-      <td>${escapeHtml(r.quizTitle)}</td>
-      <td><strong>${escapeHtml(r.score)}</strong></td>
-      <td>${escapeHtml(r.status)}</td>
-    </tr>`).join("") : '<tr><td colspan="8" class="empty-cell">No quiz results recorded yet.</td></tr>';
-}
-
-document.getElementById("tchFilterClass").addEventListener("change", renderTeacherStudents);
-document.getElementById("tchSearchStu").addEventListener("input", renderTeacherStudents);
-document.getElementById("tchSearchLogs").addEventListener("input", renderTeacherLogs);
-document.getElementById("tchSearchQuiz").addEventListener("input", renderTeacherQuiz);
-
-// ==================== 3. ADMIN PANEL ====================
+// ==================== ADMIN PANEL (BULK CHAPTERS & EXAMS) ====================
 document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const u = document.getElementById("admUser").value.trim();
-  const p = document.getElementById("admPass").value;
-  const errEl = document.getElementById("adminLoginError");
-
-  if (u === ADMIN_USERNAME && p === ADMIN_PASSWORD) {
-    isAdminLoggedIn = true;
-    errEl.classList.add("hidden");
+  if (document.getElementById("admUser").value.trim() === ADMIN_USERNAME && document.getElementById("admPass").value === ADMIN_PASSWORD) {
+    isAdmin = true;
     document.getElementById("adminLoginView").classList.add("hidden");
     document.getElementById("adminDashboardView").classList.remove("hidden");
-    await syncFromServer();
-    populateSchoolDropdowns();
-    renderAdmin();
+    await syncAll();
+    renderAdminDash();
   } else {
-    showBanner(errEl, "Invalid admin username or password.", "error");
+    showMsg("adminLoginError", "Invalid credentials.", "error");
   }
 });
 
-document.getElementById("admLogoutBtn").addEventListener("click", () => {
-  isAdminLoggedIn = false;
+function adminLogout() {
+  isAdmin = false;
   document.getElementById("adminDashboardView").classList.add("hidden");
   document.getElementById("adminLoginView").classList.remove("hidden");
-});
-
-document.getElementById("admRefreshBtn").addEventListener("click", async () => {
-  await syncFromServer();
-  populateSchoolDropdowns();
-  renderAdmin();
-});
-
-function populateSchoolDropdowns() {
-  const schools = Array.from(new Set([
-    ...allStudents.map(s => String(s.school || "").trim()),
-    ...allTeachers.map(t => String(t.school || "").trim())
-  ].filter(Boolean))).sort();
-
-  const filterSel = document.getElementById("admFilterSchool");
-  const prmSel = document.getElementById("prmSchool");
-  const prevFilter = filterSel.value || "ALL";
-  const prevPrm = prmSel.value || "ALL";
-
-  const opts = '<option value="ALL">All Schools</option>' + schools.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-  filterSel.innerHTML = opts;
-  prmSel.innerHTML = opts;
-  filterSel.value = schools.includes(prevFilter) ? prevFilter : "ALL";
-  prmSel.value = schools.includes(prevPrm) ? prevPrm : "ALL";
 }
 
-document.getElementById("admFilterSchool").addEventListener("change", renderAdmin);
-document.getElementById("admFilterClass").addEventListener("change", renderAdmin);
-document.getElementById("admSearchInput").addEventListener("input", renderAdmin);
-
-function renderAdmin() {
-  if (!isAdminLoggedIn) return;
-  document.getElementById("admStatStu").textContent = allStudents.length;
-  document.getElementById("admStatTch").textContent = allTeachers.length;
-  document.getElementById("admStatLogs").textContent = allLogs.length;
-  document.getElementById("admStatQuiz").textContent = allQuizResults.length;
-
-  const schoolFilter = document.getElementById("admFilterSchool").value;
-  const classFilter = document.getElementById("admFilterClass").value;
-  const q = document.getElementById("admSearchInput").value.trim().toLowerCase();
-
-  if (activeAdminTab === "students") {
-    let list = allStudents.slice();
-    if (schoolFilter !== "ALL") list = list.filter(s => s.school === schoolFilter);
-    if (classFilter !== "ALL") list = list.filter(s => s.studentClass === classFilter);
-    if (q) list = list.filter(s => JSON.stringify(s).toLowerCase().includes(q));
-
-    document.getElementById("admStuBody").innerHTML = list.length ? list.map((s, i) => {
-      const safeId = escapeHtml(s.userId).replace(/'/g, "\\'");
-      return `
-        <tr>
-          <td>${i + 1}</td>
-          <td class="mono">${escapeHtml(s.userId)}</td>
-          <td class="mono">${escapeHtml(s.password)}</td>
-          <td><strong>${escapeHtml(s.name)}</strong></td>
-          <td>${escapeHtml(s.studentClass)}</td>
-          <td>${escapeHtml(s.school)}</td>
-          <td>${escapeHtml(s.phone)}</td>
-          <td>${escapeHtml(s.addedBy || "Self")}</td>
-          <td>
-            <div class="btn-action-group">
-              <button type="button" class="btn-edit-sm" onclick="openEditModal('student','${safeId}')">Edit</button>
-              <button type="button" class="btn-del-sm" onclick="deleteStudent('${safeId}', this)">Delete</button>
-            </div>
-          </td>
-        </tr>`;
-    }).join("") : '<tr><td colspan="9" class="empty-cell">No students found.</td></tr>';
-  } else if (activeAdminTab === "teachers") {
-    let list = allTeachers.slice();
-    if (schoolFilter !== "ALL") list = list.filter(t => t.school === schoolFilter);
-    if (q) list = list.filter(t => JSON.stringify(t).toLowerCase().includes(q));
-
-    document.getElementById("admTchBody").innerHTML = list.length ? list.map((t, i) => {
-      const safeId = escapeHtml(t.userId).replace(/'/g, "\\'");
-      return `
-        <tr>
-          <td>${i + 1}</td>
-          <td class="mono">${escapeHtml(t.userId)}</td>
-          <td class="mono">${escapeHtml(t.password)}</td>
-          <td><strong>${escapeHtml(t.name)}</strong></td>
-          <td>${escapeHtml(t.school)}</td>
-          <td>${escapeHtml(t.cluster)}</td>
-          <td>${escapeHtml(t.district)}</td>
-          <td>${escapeHtml(t.phone)}</td>
-          <td>
-            <div class="btn-action-group">
-              <button type="button" class="btn-edit-sm" onclick="openEditModal('teacher','${safeId}')">Edit</button>
-              <button type="button" class="btn-del-sm" onclick="deleteTeacher('${safeId}', this)">Delete</button>
-            </div>
-          </td>
-        </tr>`;
-    }).join("") : '<tr><td colspan="9" class="empty-cell">No teachers found.</td></tr>';
-  } else if (activeAdminTab === "logs") {
-    let list = allLogs.slice();
-    if (schoolFilter !== "ALL") list = list.filter(l => l.school === schoolFilter);
-    if (classFilter !== "ALL") list = list.filter(l => l.studentClass === classFilter);
-    if (q) list = list.filter(l => JSON.stringify(l).toLowerCase().includes(q));
-
-    document.getElementById("admLogsBody").innerHTML = list.length ? list.map((l, i) => `
-      <tr>
-        <td>${i + 1}</td>
-        <td>${escapeHtml(l.timestamp)}</td>
-        <td>${escapeHtml(l.role)}</td>
-        <td class="mono">${escapeHtml(l.userId)}</td>
-        <td><strong>${escapeHtml(l.name)}</strong></td>
-        <td>${escapeHtml(l.studentClass)}</td>
-        <td>${escapeHtml(l.school)}</td>
-        <td>${escapeHtml(l.cluster || "-")}</td>
-        <td>${escapeHtml(l.district || "-")}</td>
-      </tr>`).join("") : '<tr><td colspan="9" class="empty-cell">No access logs yet.</td></tr>';
-  } else if (activeAdminTab === "quiz") {
-    let list = allQuizResults.slice();
-    if (schoolFilter !== "ALL") list = list.filter(r => r.school === schoolFilter);
-    if (classFilter !== "ALL") list = list.filter(r => r.studentClass === classFilter);
-    if (q) list = list.filter(r => JSON.stringify(r).toLowerCase().includes(q));
-
-    document.getElementById("admQuizBody").innerHTML = list.length ? list.map((r, i) => `
-      <tr>
-        <td>${i + 1}</td>
-        <td>${escapeHtml(r.timestamp)}</td>
-        <td class="mono">${escapeHtml(r.userId)}</td>
-        <td><strong>${escapeHtml(r.name)}</strong></td>
-        <td>${escapeHtml(r.studentClass)}</td>
-        <td>${escapeHtml(r.school)}</td>
-        <td>${escapeHtml(r.quizTitle)}</td>
-        <td><strong>${escapeHtml(r.score)}</strong></td>
-        <td>${escapeHtml(r.status)}</td>
-      </tr>`).join("") : '<tr><td colspan="9" class="empty-cell">No quiz results recorded yet.</td></tr>';
-  } else if (activeAdminTab === "notices") {
-    document.getElementById("admNoticesBody").innerHTML = allNotices.length ? allNotices.map((n, i) => {
-      const safeId = escapeHtml(n.id).replace(/'/g, "\\'");
-      return `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${escapeHtml(n.timestamp)}</td>
-          <td>${escapeHtml(n.message)}</td>
-          <td><button type="button" class="btn-del-sm" onclick="deleteNotice('${safeId}', this)">Delete</button></td>
-        </tr>`;
-    }).join("") : '<tr><td colspan="4" class="empty-cell">No active notices.</td></tr>';
-  }
+function switchAdminTab(tab) {
+  ["chapters", "exams", "progress", "quiz", "students", "teachers", "notices"].forEach(k => {
+    const cap = k.charAt(0).toUpperCase() + k.slice(1);
+    document.getElementById(`adm${cap}View`).classList.toggle("hidden", k !== tab);
+    document.getElementById(`btnAdm${cap}Tab`).classList.toggle("active", k === tab);
+  });
 }
 
-// Notice Board CRUD
+function renderAdminDash() {
+  document.getElementById("admStatStu").textContent = db.students.length;
+  document.getElementById("admStatCh").textContent = db.chapters.length;
+  document.getElementById("admStatEx").textContent = db.exams.length;
+  document.getElementById("admStatProg").textContent = db.chapterProgress.length;
+  document.getElementById("admStatQuiz").textContent = db.quizResults.length;
+
+  document.getElementById("admChBody").innerHTML = db.chapters.length ? db.chapters.map((c, i) => {
+    const isAct = c.active !== "No";
+    return `<tr><td>${i+1}</td><td>${esc(c.studentClass)}</td><td>${esc(c.subject)}</td><td>${esc(c.chapterNo)}</td><td>${esc(c.title)}</td>
+    <td>${c.contentUrl ? `<a href="${esc(c.contentUrl)}" target="_blank" style="color:#93c5fd;">Open</a>` : '-'}</td>
+    <td><button class="btn-ok-sm" style="background:${isAct ? '#15803d' : '#4b5563'};" onclick="toggleChActive('${esc(c.chapterId)}','${isAct ? 'No' : 'Yes'}')">${isAct ? 'Active' : 'Hidden'}</button></td>
+    <td><button class="btn-del-sm" onclick="delCh('${esc(c.chapterId)}',this)">Delete</button></td></tr>`;
+  }).join("") : '<tr><td colspan="8" class="empty-cell">No chapters yet.</td></tr>';
+
+  document.getElementById("admExBody").innerHTML = db.exams.length ? db.exams.map((ex, i) => {
+    const isAct = ex.active !== "No";
+    return `<tr><td>${i+1}</td><td>${esc(ex.studentClass)}</td><td>${esc(ex.subject)}</td><td>${esc(ex.chapter)}</td><td>${esc(ex.title)}</td><td>${(ex.questions||[]).length} Qs</td>
+    <td><button class="btn-ok-sm" style="background:${isAct ? '#15803d' : '#4b5563'};" onclick="toggleExActive('${esc(ex.examId)}','${isAct ? 'No' : 'Yes'}')">${isAct ? 'Active' : 'Hidden'}</button></td>
+    <td><button class="btn-del-sm" onclick="delEx('${esc(ex.examId)}',this)">Delete</button></td></tr>`;
+  }).join("") : '<tr><td colspan="8" class="empty-cell">No exams yet.</td></tr>';
+
+  document.getElementById("admProgBody").innerHTML = db.chapterProgress.length ? db.chapterProgress.map((p, i) => `
+    <tr><td>${i+1}</td><td>${esc(p.timestamp)}</td><td class="mono">${esc(p.userId)}</td><td>${esc(p.name)}</td><td>${esc(p.studentClass)}</td><td>${esc(p.school)}</td><td>${esc(p.subject)}</td><td>${esc(p.chapterTitle)}</td><td>${esc(p.status)}</td></tr>`).join("") : '<tr><td colspan="9" class="empty-cell">No reading logs yet.</td></tr>';
+
+  document.getElementById("admQuizBody").innerHTML = db.quizResults.length ? db.quizResults.map((r, i) => `
+    <tr><td>${i+1}</td><td>${esc(r.timestamp)}</td><td class="mono">${esc(r.userId)}</td><td>${esc(r.name)}</td><td>${esc(r.studentClass)}</td><td>${esc(r.school)}</td><td>${esc(r.subject)}</td><td>${esc(r.quizTitle)}</td><td><strong>${esc(r.score)}</strong></td><td>${esc(r.status)}</td></tr>`).join("") : '<tr><td colspan="10" class="empty-cell">No exam results yet.</td></tr>';
+
+  document.getElementById("admStuBody").innerHTML = db.students.length ? db.students.map((s, i) => `
+    <tr><td>${i+1}</td><td class="mono">${esc(s.userId)}</td><td class="mono">${esc(s.password)}</td><td>${esc(s.name)}</td><td>${esc(s.studentClass)}</td><td>${esc(s.school)}</td><td>${esc(s.phone)}</td>
+    <td><button class="btn-del-sm" onclick="delStu('${esc(s.userId)}',this)">Delete</button></td></tr>`).join("") : '<tr><td colspan="8" class="empty-cell">No students.</td></tr>';
+
+  document.getElementById("admTchBody").innerHTML = db.teachers.length ? db.teachers.map((t, i) => `
+    <tr><td>${i+1}</td><td class="mono">${esc(t.userId)}</td><td class="mono">${esc(t.password)}</td><td>${esc(t.name)}</td><td>${esc(t.school)}</td><td>${esc(t.cluster)}</td><td>${esc(t.district)}</td>
+    <td><button class="btn-del-sm" onclick="delTch('${esc(t.userId)}',this)">Delete</button></td></tr>`).join("") : '<tr><td colspan="8" class="empty-cell">No teachers.</td></tr>';
+
+  document.getElementById("admNoticesBody").innerHTML = db.notices.length ? db.notices.map((n, i) => `
+    <tr><td>${i+1}</td><td>${esc(n.timestamp)}</td><td>${esc(n.message)}</td><td><button class="btn-del-sm" onclick="delNotice('${esc(n.id)}',this)">Delete</button></td></tr>`).join("") : '<tr><td colspan="4" class="empty-cell">No notices.</td></tr>';
+}
+
+function downloadChapterTemplate() {
+  const rows = [
+    ["Class", "Subject", "ChapterNo", "Title", "ContentURL", "Notes"],
+    ["Class 6", "Mathematics", "1", "Knowing Our Numbers", "https://sites.google.com/view/shikclass6/home", "Read examples 1 to 5"],
+    ["Class 6", "Science", "1", "Food: Where Does It Come From?", "https://sites.google.com/view/shikclass6/home", "Complete worksheet"]
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Chapters");
+  XLSX.writeFile(wb, "SIDHI_Chapters_Template.xlsx");
+}
+
+function bulkUploadChapters() {
+  const f = document.getElementById("admChExcel").files[0];
+  if (!f) { showMsg("admChMsg", "Select an Excel/CSV file first.", "error"); return; }
+  const r = new FileReader();
+  r.onload = async (e) => {
+    const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+    const items = rows.filter(x => x.Title).map((x, i) => ({
+      chapterId: "CH" + (Date.now() + i),
+      studentClass: String(x.Class || "Class 6").trim(),
+      subject: String(x.Subject || "General").trim(),
+      chapterNo: String(x.ChapterNo || i + 1).trim(),
+      title: String(x.Title || "").trim(),
+      contentUrl: String(x.ContentURL || "").trim(),
+      notes: String(x.Notes || "").trim(),
+      active: "Yes"
+    }));
+    if (!items.length) { showMsg("admChMsg", "No valid chapter rows found.", "error"); return; }
+    await postApi({ action: "bulkChapters", items: JSON.stringify(items) });
+    db.chapters.push(...items);
+    renderAdminDash();
+    showMsg("admChMsg", `Uploaded ${items.length} chapter(s) successfully!`, "success");
+    document.getElementById("admChExcel").value = "";
+  };
+  r.readAsArrayBuffer(f);
+}
+
+function downloadExamTemplate() {
+  const rows = [
+    ["Class", "Subject", "Chapter", "ExamTitle", "TimeMin", "PassPct", "Type", "Question", "Option1", "Option2", "Option3", "Option4", "Answer", "Marks"],
+    ["Class 6", "Mathematics", "Ch 1", "Class 6 Math Ch 1 Test", "15", "40", "MCQ", "What is 10 + 15?", "20", "25", "30", "35", "B", "1"],
+    ["Class 6", "Mathematics", "Ch 1", "Class 6 Math Ch 1 Test", "15", "40", "TF", "Zero is a positive number.", "", "", "", "", "False", "1"]
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Exams");
+  XLSX.writeFile(wb, "SIDHI_Exams_Bulk_Template.xlsx");
+}
+
+function bulkUploadExams() {
+  const f = document.getElementById("admExExcel").files[0];
+  if (!f) { showMsg("admExMsg", "Select an Excel/CSV file first.", "error"); return; }
+  const r = new FileReader();
+  r.onload = async (e) => {
+    const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+    const map = {};
+    rows.forEach(x => {
+      const title = String(x.ExamTitle || "").trim();
+      if (!title || !x.Question) return;
+      const key = `${x.Class}|${x.Subject}|${title}`;
+      if (!map[key]) {
+        map[key] = {
+          examId: "EX" + (Date.now() + Object.keys(map).length),
+          studentClass: String(x.Class || "Class 6").trim(),
+          subject: String(x.Subject || "General").trim(),
+          chapter: String(x.Chapter || "Ch 1").trim(),
+          title, timeMin: Number(x.TimeMin || 15), passPct: Number(x.PassPct || 40),
+          negMarks: 0, minReset: "Yes", questions: [], active: "Yes"
+        };
+      }
+      map[key].questions.push({
+        type: String(x.Type || "MCQ").trim().toUpperCase(),
+        question: String(x.Question || "").trim(),
+        options: [x.Option1, x.Option2, x.Option3, x.Option4].map(v => String(v || "").trim()).filter(Boolean),
+        answer: String(x.Answer || "A").trim(),
+        marks: Number(x.Marks || 1)
+      });
+    });
+    const items = Object.values(map);
+    if (!items.length) { showMsg("admExMsg", "No valid exam questions found.", "error"); return; }
+    await postApi({ action: "bulkExams", items: JSON.stringify(items) });
+    db.exams.unshift(...items);
+    renderAdminDash();
+    showMsg("admExMsg", `Uploaded ${items.length} exam(s) successfully!`, "success");
+    document.getElementById("admExExcel").value = "";
+  };
+  r.readAsArrayBuffer(f);
+}
+
+async function delStu(id, btn) { if (!confirmInline(btn)) return; db.students = db.students.filter(x => x.userId !== id); await postApi({ action: "deleteStudent", userId: id }); renderAdminDash(); if (currentTeacher) renderTeacherDash(); }
+async function delTch(id, btn) { if (!confirmInline(btn)) return; db.teachers = db.teachers.filter(x => x.userId !== id); await postApi({ action: "deleteTeacher", userId: id }); renderAdminDash(); }
+async function delCh(id, btn) { if (!confirmInline(btn)) return; db.chapters = db.chapters.filter(x => x.chapterId !== id); await postApi({ action: "deleteChapter", chapterId: id }); renderAdminDash(); }
+async function delEx(id, btn) { if (!confirmInline(btn)) return; db.exams = db.exams.filter(x => x.examId !== id); await postApi({ action: "deleteExam", examId: id }); renderAdminDash(); }
+async function delNotice(id, btn) { if (!confirmInline(btn)) return; db.notices = db.notices.filter(x => x.id !== id); await postApi({ action: "deleteNotice", id }); renderNotices(); renderAdminDash(); }
+
 document.getElementById("admNoticeForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const msgEl = document.getElementById("admNoticeMsg");
   const message = document.getElementById("admNoticeText").value.trim();
   if (!message) return;
-
-  const item = { id: "N" + Date.now(), timestamp: formatNow(), message };
-  allNotices.unshift(item);
-  saveLocal(KEYS.notices, allNotices);
-  await postToServer({ action: "addNotice", ...item });
-  document.getElementById("admNoticeText").value = "";
-  renderNoticeBanner();
-  renderAdmin();
-  showBanner(msgEl, "Notice published.", "success");
+  const item = { action: "addNotice", id: "N" + Date.now(), timestamp: nowStr(), message };
+  await postApi(item);
+  db.notices.unshift(item);
+  renderNotices();
+  renderAdminDash();
+  e.target.reset();
 });
-
-async function deleteNotice(id, btnEl) {
-  if (!confirmInlineBtn(btnEl)) return;
-  allNotices = allNotices.filter(n => n.id !== id);
-  saveLocal(KEYS.notices, allNotices);
-  await postToServer({ action: "deleteNotice", id });
-  renderNoticeBanner();
-  renderAdmin();
-}
-window.deleteNotice = deleteNotice;
-
-// Promote Class (Admin)
-document.getElementById("admPromoteForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("admPromoteMsg");
-  const school = document.getElementById("prmSchool").value;
-  const fromClass = document.getElementById("prmFromClass").value;
-  const toClass = document.getElementById("prmToClass").value;
-
-  if (fromClass === toClass) {
-    showBanner(msgEl, "From Class and To Class must be different.", "error");
-    return;
-  }
-
-  let count = 0;
-  allStudents = allStudents.map(s => {
-    const matchSchool = school === "ALL" || s.school === school;
-    if (matchSchool && s.studentClass === fromClass) {
-      count++;
-      return { ...s, studentClass: toClass };
-    }
-    return s;
-  });
-
-  if (!count) {
-    showBanner(msgEl, `No students found in ${fromClass} for selected school.`, "error");
-    return;
-  }
-
-  saveLocal(KEYS.students, allStudents);
-  await postToServer({ action: "promoteClass", school, fromClass, toClass });
-  showBanner(msgEl, `Promoted ${count} student(s) from ${fromClass} to ${toClass}.`, "success");
-});
-
-// CSV Export
-document.getElementById("admExportBtn").addEventListener("click", () => {
-  let headers, rows, filename;
-  if (activeAdminTab === "teachers") {
-    headers = ["UserID", "Password", "Name", "School", "Cluster", "District", "WhatsApp", "CreatedAt"];
-    rows = allTeachers.map(t => [t.userId, t.password, t.name, t.school, t.cluster, t.district, t.phone, t.createdAt]);
-    filename = "all_teachers.csv";
-  } else if (activeAdminTab === "logs") {
-    headers = ["DateTime", "Role", "UserID", "Name", "Class", "School", "Cluster", "District"];
-    rows = allLogs.map(l => [l.timestamp, l.role, l.userId, l.name, l.studentClass, l.school, l.cluster, l.district]);
-    filename = "all_access_logs.csv";
-  } else if (activeAdminTab === "quiz") {
-    headers = ["DateTime", "UserID", "Name", "Class", "School", "QuizTitle", "Score", "Status"];
-    rows = allQuizResults.map(r => [r.timestamp, r.userId, r.name, r.studentClass, r.school, r.quizTitle, r.score, r.status]);
-    filename = "quiz_results.csv";
-  } else {
-    headers = ["UserID", "Password", "Name", "Class", "School", "WhatsApp", "AddedBy", "CreatedAt"];
-    rows = allStudents.map(s => [s.userId, s.password, s.name, s.studentClass, s.school, s.phone, s.addedBy, s.createdAt]);
-    filename = "all_students.csv";
-  }
-  const csv = [headers, ...rows].map(r => r.map(c => `"${String(c || "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-});
-
-// ==================== 4. EDIT MODAL & INLINE TWO-CLICK DELETE ====================
-function confirmInlineBtn(btnEl) {
-  if (!btnEl) return true;
-  if (!btnEl.dataset.confirming) {
-    btnEl.dataset.confirming = "1";
-    btnEl.textContent = "Confirm?";
-    btnEl.classList.add("confirming");
-    setTimeout(() => {
-      if (btnEl && btnEl.dataset.confirming) {
-        delete btnEl.dataset.confirming;
-        btnEl.textContent = "Delete";
-        btnEl.classList.remove("confirming");
-      }
-    }, 4000);
-    return false;
-  }
-  return true;
-}
-
-async function deleteStudent(userId, btnEl) {
-  if (!confirmInlineBtn(btnEl)) return;
-  const uid = String(userId || "").toUpperCase();
-  allStudents = allStudents.filter(s => String(s.userId || "").toUpperCase() !== uid);
-  saveLocal(KEYS.students, allStudents);
-  await postToServer({ action: "deleteStudent", userId: uid });
-  if (currentTeacher) renderTeacherStudents();
-  if (isAdminLoggedIn) renderAdmin();
-}
-window.deleteStudent = deleteStudent;
-
-async function deleteTeacher(userId, btnEl) {
-  if (!confirmInlineBtn(btnEl)) return;
-  const uid = String(userId || "").toUpperCase();
-  allTeachers = allTeachers.filter(t => String(t.userId || "").toUpperCase() !== uid);
-  saveLocal(KEYS.teachers, allTeachers);
-  await postToServer({ action: "deleteTeacher", userId: uid });
-  if (isAdminLoggedIn) renderAdmin();
-}
-window.deleteTeacher = deleteTeacher;
-
-function openEditModal(role, userId) {
-  const uid = String(userId || "").toUpperCase();
-  const modal = document.getElementById("editModal");
-  document.getElementById("editModalMsg").classList.add("hidden");
-  document.getElementById("editRole").value = role;
-  document.getElementById("editUserId").value = uid;
-
-  if (role === "student") {
-    const s = allStudents.find(x => String(x.userId || "").toUpperCase() === uid);
-    if (!s) return;
-    document.getElementById("editModalTitle").textContent = `Edit Student (${uid})`;
-    document.getElementById("editName").value = s.name || "";
-    document.getElementById("editClass").value = s.studentClass || "Class 1";
-    document.getElementById("editSchool").value = s.school || "";
-    document.getElementById("editPhone").value = s.phone || "";
-    document.getElementById("editPassword").value = s.password || "";
-    document.getElementById("editClassWrap").classList.remove("hidden");
-    document.getElementById("editExtraWrap").classList.add("hidden");
-  } else {
-    const t = allTeachers.find(x => String(x.userId || "").toUpperCase() === uid);
-    if (!t) return;
-    document.getElementById("editModalTitle").textContent = `Edit Teacher (${uid})`;
-    document.getElementById("editName").value = t.name || "";
-    document.getElementById("editSchool").value = t.school || "";
-    document.getElementById("editPhone").value = t.phone || "";
-    document.getElementById("editPassword").value = t.password || "";
-    document.getElementById("editCluster").value = t.cluster || "";
-    document.getElementById("editDistrict").value = t.district || "";
-    document.getElementById("editClassWrap").classList.add("hidden");
-    document.getElementById("editExtraWrap").classList.remove("hidden");
-  }
-  modal.classList.remove("hidden");
-}
-window.openEditModal = openEditModal;
-
-function closeEditModal() {
-  document.getElementById("editModal").classList.add("hidden");
-}
-window.closeEditModal = closeEditModal;
-
-document.getElementById("editRecordForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("editModalMsg");
-  const role = document.getElementById("editRole").value;
-  const userId = document.getElementById("editUserId").value.toUpperCase();
-  const name = document.getElementById("editName").value.trim();
-  const school = document.getElementById("editSchool").value.trim();
-  const phone = document.getElementById("editPhone").value.trim();
-  const password = document.getElementById("editPassword").value.trim().toUpperCase();
-
-  if (!name || !school || !/^[0-9]{10}$/.test(phone) || !isValidCode5(password)) {
-    showBanner(msgEl, "Fill all fields with a 10-digit number and 5-char alphanumeric password.", "error");
-    return;
-  }
-
-  if (role === "student") {
-    const studentClass = document.getElementById("editClass").value;
-    allStudents = allStudents.map(s => String(s.userId || "").toUpperCase() === userId ? { ...s, name, studentClass, school, phone, password } : s);
-    saveLocal(KEYS.students, allStudents);
-    await postToServer({ action: "updateStudent", userId, name, studentClass, school, phone, password });
-    if (currentTeacher) renderTeacherStudents();
-  } else {
-    const cluster = document.getElementById("editCluster").value.trim();
-    const district = document.getElementById("editDistrict").value.trim();
-    allTeachers = allTeachers.map(t => String(t.userId || "").toUpperCase() === userId ? { ...t, name, school, cluster, district, phone, password } : t);
-    saveLocal(KEYS.teachers, allTeachers);
-    await postToServer({ action: "updateTeacher", userId, name, school, cluster, district, phone, password });
-  }
-
-  if (isAdminLoggedIn) renderAdmin();
-  closeEditModal();
-});
-
-// ==================== 5. BULK CSV IMPORT & PRINT LIST ====================
-function downloadSampleCsv(role) {
-  const content = role === "teacher"
-    ? "Name,Class,Phone\nRahul Das,Class 6,9876543210\nPriya Roy,Class 7,9876501234\n"
-    : "Name,School,Class,Phone,Cluster,District\nRahul Das,Demo School,Class 6,9876543210,North Cluster,Cachar\n";
-  const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = role === "teacher" ? "sample_teacher_students.csv" : "sample_admin_students.csv";
-  a.click();
-  URL.revokeObjectURL(url);
-}
-window.downloadSampleCsv = downloadSampleCsv;
-
-async function handleBulkImport(role) {
-  const fileInput = document.getElementById(role === "teacher" ? "tchBulkCsv" : "admBulkCsv");
-  const msgEl = document.getElementById(role === "teacher" ? "tchBulkMsg" : "admBulkMsg");
-  const file = fileInput.files && fileInput.files[0];
-  if (!file) {
-    showBanner(msgEl, "Please select a .csv file first.", "error");
-    return;
-  }
-
-  const text = await file.text();
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  if (lines.length < 2) {
-    showBanner(msgEl, "CSV appears empty or missing data rows.", "error");
-    return;
-  }
-
-  await syncFromServer();
-  const added = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(",").map(c => c.replace(/^"|"$/g, "").trim());
-    if (role === "teacher" && currentTeacher) {
-      const [name, studentClass, phone] = cols;
-      if (!name || !studentClass || !phone) continue;
-      const rec = {
-        userId: uniqueUserId([...allStudents, ...allTeachers, ...added]),
-        password: genCode5(),
-        name, studentClass,
-        school: currentTeacher.school, cluster: currentTeacher.cluster, district: currentTeacher.district,
-        phone: phone.replace(/\D/g, "").slice(-10),
-        addedBy: currentTeacher.userId, createdAt: formatNow()
-      };
-      added.push(rec);
-    } else {
-      const [name, school, studentClass, phone, cluster = "-", district = "-"] = cols;
-      if (!name || !school || !studentClass || !phone) continue;
-      const rec = {
-        userId: uniqueUserId([...allStudents, ...allTeachers, ...added]),
-        password: genCode5(),
-        name, studentClass, school, cluster, district,
-        phone: phone.replace(/\D/g, "").slice(-10),
-        addedBy: "Admin", createdAt: formatNow()
-      };
-      added.push(rec);
-    }
-  }
-
-  if (!added.length) {
-    showBanner(msgEl, "No valid student rows found in CSV.", "error");
-    return;
-  }
-
-  allStudents = [...added, ...allStudents];
-  saveLocal(KEYS.students, allStudents);
-  for (const r of added) {
-    await postToServer({ action: "registerStudent", ...r });
-  }
-  fileInput.value = "";
-  showBanner(msgEl, `Successfully imported ${added.length} student(s)!`, "success");
-  if (role === "admin") populateSchoolDropdowns();
-}
-window.handleBulkImport = handleBulkImport;
-
-function printStudentList(role) {
-  let list = [];
-  let title = "SIDHI — Student Login Credentials";
-  if (role === "teacher" && currentTeacher) {
-    const schoolKey = String(currentTeacher.school || "").trim().toLowerCase();
-    const clsFilter = document.getElementById("tchFilterClass").value;
-    list = allStudents.filter(s => String(s.school || "").trim().toLowerCase() === schoolKey);
-    if (clsFilter !== "ALL") list = list.filter(s => s.studentClass === clsFilter);
-    title = `${currentTeacher.school} — Student Login Slips`;
-  } else {
-    const schoolFilter = document.getElementById("admFilterSchool").value;
-    const clsFilter = document.getElementById("admFilterClass").value;
-    list = allStudents.slice();
-    if (schoolFilter !== "ALL") list = list.filter(s => s.school === schoolFilter);
-    if (clsFilter !== "ALL") list = list.filter(s => s.studentClass === clsFilter);
-  }
-
-  const w = window.open("", "_blank");
-  if (!w) return;
-  const rows = list.map((s, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td>${escapeHtml(s.name)}</td>
-      <td>${escapeHtml(s.studentClass)}</td>
-      <td>${escapeHtml(s.school)}</td>
-      <td style="font-family:monospace;font-weight:700;">${escapeHtml(s.userId)}</td>
-      <td style="font-family:monospace;font-weight:700;">${escapeHtml(s.password)}</td>
-      <td>${escapeHtml(s.phone)}</td>
-    </tr>`).join("");
-
-  w.document.write(`<!DOCTYPE html><html><head><title>${escapeHtml(title)}</title>
-    <style>body{font-family:Arial,sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;font-size:13px;}th,td{border:1px solid #333;padding:6px 8px;text-align:left;}th{background:#f1f5f9;}</style>
-    </head><body><h2>${escapeHtml(title)}</h2><table><thead><tr><th>#</th><th>Name</th><th>Class</th><th>School</th><th>User ID</th><th>Password</th><th>WhatsApp</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
-  w.document.close();
-  w.focus();
-  w.print();
-}
-window.printStudentList = printStudentList;
-
-// ==================== 6. ADMIN MANUAL ADD STUDENT & TEACHER ====================
-document.getElementById("admAddStuForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("admAddStuMsg");
-  const name = document.getElementById("admNewStuName").value.trim();
-  const school = document.getElementById("admNewStuSchool").value.trim();
-  const studentClass = document.getElementById("admNewStuClass").value;
-  const phone = document.getElementById("admNewStuPhone").value.trim();
-  const cluster = document.getElementById("admNewStuCluster").value.trim() || "-";
-  const district = document.getElementById("admNewStuDistrict").value.trim() || "-";
-  const userId = document.getElementById("admNewStuId").value.trim().toUpperCase();
-  const password = document.getElementById("admNewStuPass").value.trim().toUpperCase();
-
-  if (!name || !school || !/^[0-9]{10}$/.test(phone) || !isValidCode5(userId) || !isValidCode5(password)) {
-    showBanner(msgEl, "Fill all required fields with a 10-digit phone and 5-char alphanumeric ID/Password.", "error");
-    return;
-  }
-  await syncFromServer();
-  if ([...allStudents, ...allTeachers].some(x => String(x.userId || "").toUpperCase() === userId)) {
-    showBanner(msgEl, `User ID ${userId} already exists.`, "error");
-    return;
-  }
-  const record = { userId, password, name, studentClass, school, cluster, district, phone, addedBy: "Admin", createdAt: formatNow() };
-  allStudents.unshift(record);
-  saveLocal(KEYS.students, allStudents);
-  await postToServer({ action: "registerStudent", ...record });
-  populateSchoolDropdowns();
-  showBanner(msgEl, `Added Student ${name} (${studentClass}) — ID: ${userId} | Pass: ${password}`, "success");
-  document.getElementById("admAddStuForm").reset();
-});
-
-document.getElementById("admAddTchForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("admAddTchMsg");
-  const name = document.getElementById("admNewTchName").value.trim();
-  const school = document.getElementById("admNewTchSchool").value.trim();
-  const cluster = document.getElementById("admNewTchCluster").value.trim();
-  const district = document.getElementById("admNewTchDistrict").value.trim();
-  const phone = document.getElementById("admNewTchPhone").value.trim();
-  const userId = document.getElementById("admNewTchId").value.trim().toUpperCase();
-  const password = document.getElementById("admNewTchPass").value.trim().toUpperCase();
-
-  if (!name || !school || !cluster || !district || !/^[0-9]{10}$/.test(phone) || !isValidCode5(userId) || !isValidCode5(password)) {
-    showBanner(msgEl, "Fill all fields with a 10-digit phone and 5-char alphanumeric ID/Password.", "error");
-    return;
-  }
-  await syncFromServer();
-  if ([...allStudents, ...allTeachers].some(x => String(x.userId || "").toUpperCase() === userId)) {
-    showBanner(msgEl, `User ID ${userId} already exists.`, "error");
-    return;
-  }
-  const record = { userId, password, name, school, cluster, district, phone, createdAt: formatNow() };
-  allTeachers.unshift(record);
-  saveLocal(KEYS.teachers, allTeachers);
-  await postToServer({ action: "registerTeacher", ...record });
-  populateSchoolDropdowns();
-  showBanner(msgEl, `Added Teacher ${name} (${school}) — ID: ${userId} | Pass: ${password}`, "success");
-  document.getElementById("admAddTchForm").reset();
-});
-
-// ==================== 7. CONTACT SUPPORT FORM ====================
-const cntImageInput = document.getElementById("cntImage");
-const cntImagePreviewWrap = document.getElementById("cntImagePreviewWrap");
-const cntImagePreview = document.getElementById("cntImagePreview");
-const cntClearImgBtn = document.getElementById("cntClearImgBtn");
-
-if (cntImageInput) {
-  cntImageInput.addEventListener("change", () => {
-    const file = cntImageInput.files && cntImageInput.files[0];
-    if (!file) {
-      selectedContactImage = null;
-      cntImagePreviewWrap.classList.add("hidden");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      showBanner(document.getElementById("contactMessage"), "Image size must be 5 MB or smaller.", "error");
-      cntImageInput.value = "";
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const maxDim = 1280;
-        let w = img.width, h = img.height;
-        if (w > maxDim || h > maxDim) {
-          if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-          else { w = Math.round((w * maxDim) / h); h = maxDim; }
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = w; canvas.height = h;
-        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-        const outType = file.type === "image/png" ? "image/png" : "image/jpeg";
-        const compressedUrl = outType === "image/jpeg" ? canvas.toDataURL("image/jpeg", 0.78) : canvas.toDataURL("image/png");
-        selectedContactImage = {
-          name: (file.name || "attachment").replace(/\.[^.]+$/, "") + (outType === "image/jpeg" ? ".jpg" : ".png"),
-          type: outType,
-          base64: compressedUrl.split(",")[1] || ""
-        };
-        cntImagePreview.src = compressedUrl;
-        cntImagePreviewWrap.classList.remove("hidden");
-      };
-      img.src = String(ev.target.result || "");
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-if (cntClearImgBtn) {
-  cntClearImgBtn.addEventListener("click", () => {
-    cntImageInput.value = "";
-    selectedContactImage = null;
-    cntImagePreview.src = "";
-    cntImagePreviewWrap.classList.add("hidden");
-  });
-}
 
 document.getElementById("contactForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const msgEl = document.getElementById("contactMessage");
-  const submitBtn = document.getElementById("cntSubmitBtn");
   const userId = document.getElementById("cntUserId").value.trim();
   const password = document.getElementById("cntPassword").value.trim();
   const query = document.getElementById("cntQuery").value.trim();
-
-  if (!userId || !password || !query) {
-    showBanner(msgEl, "Please fill in your User ID, Password, and Query.", "error");
-    return;
-  }
-
-  submitBtn.disabled = true;
-  submitBtn.textContent = "Sending...";
-  try {
-    await postToServer({
-      action: "sendContactQuery", userId, password, query, timestamp: formatNow(),
-      imageName: selectedContactImage ? selectedContactImage.name : "",
-      imageType: selectedContactImage ? selectedContactImage.type : "",
-      imageBase64: selectedContactImage ? selectedContactImage.base64 : ""
-    });
-    showBanner(msgEl, "Your query has been submitted successfully. Thank you!", "success");
-    document.getElementById("contactForm").reset();
-    selectedContactImage = null;
-    cntImagePreview.src = "";
-    cntImagePreviewWrap.classList.add("hidden");
-  } catch {
-    showBanner(msgEl, "Could not send your query right now. Please try again.", "error");
-  } finally {
-    submitBtn.disabled = false;
-    submitBtn.textContent = I18N[currentLang].btnSendQuery || "Send Query";
-  }
+  await postApi({ action: "sendContactQuery", userId, password, query, timestamp: nowStr() });
+  showMsg("contactMessage", "Query sent successfully!", "success");
+  e.target.reset();
 });
+
+
+function exportTeacherSummaryCsv() {
+  const rows = window._tchSummaryRows || [];
+  if (!rows.length) return;
+  const header = ["Class", "Student Name", "User ID", "Chapters Read", "Attempts", "Latest Exam", "Latest Score", "Status"];
+  const csv = [header, ...rows.map(r => [r.studentClass, r.name, r.userId, r.readText, r.attempts, r.latestTitle, r.latestScore, r.latestStatus])]
+    .map(arr => arr.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "SIDHI_Teacher_Progress_Summary.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function toggleChActive(id, newVal) {
+  const c = db.chapters.find(x => x.chapterId === id);
+  if (c) c.active = newVal;
+  renderAdminDash();
+  await postApi({ action: "toggleChapterActive", chapterId: id, active: newVal });
+}
+
+async function toggleExActive(id, newVal) {
+  const ex = db.exams.find(x => x.examId === id);
+  if (ex) ex.active = newVal;
+  renderAdminDash();
+  await postApi({ action: "toggleExamActive", examId: id, active: newVal });
+}
+
+flushPendingSync();
+syncAll();

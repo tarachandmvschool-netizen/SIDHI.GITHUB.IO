@@ -7,6 +7,8 @@
    ============================================================ */
 
 const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyOaO0-Tro1S_tvHVQXfCsHhmzizF8zYOIe9FxwU2vatzP09Y5UC3deBt-OmEk6PNrqVw/exec";
+// Support destination used only in contact delivery; never displayed on Student/Teacher/Contact screens.
+const DEFAULT_SUPPORT_EMAIL = "tarachandmvschool@gmail.com";
 const SETTINGS_KEY = "sidhi_v41_settings";
 const PENDING_SYNC_KEY = "sidhi_v41_pending_sync";
 const GH_CFG_KEY = "sidhi_v25_gh_cfg"; // keeps repo settings from v40
@@ -58,7 +60,7 @@ const I18N = {
     stuHeading: "Student Panel",
     stuSub: "Log in to read chapters, track your progress, take exams and download certificates.",
     stuLoginTab: "Student Login", stuRegTab: "New Registration", forgotTab: "Forgot ID / Password?",
-    lblUserId: "5-Character User ID", phUserId: "e.g. A7K9P",
+    lblUserId: "5-Character User ID", phUserId: "Enter your 5-character User ID",
     lblPass: "5-Character Password", phPass: "Enter 5-character password",
     btnStuLogin: "Login to Learning Dashboard",
     lblStuName: "Student Name", phFullName: "Full name",
@@ -266,7 +268,7 @@ const I18N = {
     stuHeading: "ছাত্র-ছাত্রী প্যানেল",
     stuSub: "অধ্যায় পড়ুন, অগ্রগতি দেখুন, পরীক্ষা দিন এবং সার্টিফিকেট ডাউনলোড করুন।",
     stuLoginTab: "ছাত্র-ছাত্রী লগইন", stuRegTab: "নতুন নিবন্ধন", forgotTab: "আইডি / পাসওয়ার্ড ভুলে গেছেন?",
-    lblUserId: "৫-অক্ষরের ইউজার আইডি", phUserId: "যেমন A7K9P",
+    lblUserId: "৫-অক্ষরের ইউজার আইডি", phUserId: "আপনার ৫-অক্ষরের ইউজার আইডি লিখুন",
     lblPass: "৫-অক্ষরের পাসওয়ার্ড", phPass: "৫-অক্ষরের পাসওয়ার্ড লিখুন",
     btnStuLogin: "লার্নিং ড্যাশবোর্ডে লগইন করুন",
     lblStuName: "ছাত্র/ছাত্রীর নাম", phFullName: "পূর্ণ নাম",
@@ -498,7 +500,7 @@ function loadSettings() {
     adminUser: String(saved.adminUser || "admin").trim(),
     adminPass: String(saved.adminPass || "teacher2026"),
     demoMode: ["auto", "on", "off"].includes(saved.demoMode) ? saved.demoMode : "auto",
-    supportEmail: String(saved.supportEmail || "").trim()
+    supportEmail: String(saved.supportEmail || DEFAULT_SUPPORT_EMAIL).trim()
   };
 }
 function esc(s) {

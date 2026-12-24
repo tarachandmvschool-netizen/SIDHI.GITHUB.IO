@@ -14,9 +14,9 @@
  *  6. Chapters returned newest-first like every other tab.
  */
 
-// Optional: set a support email in Apps Script → Project Settings → Script Properties
-// (key: SUPPORT_EMAIL). Leave unset to log queries to the SupportQueries sheet only.
-const SUPPORT_EMAIL = "";
+// Support destination for contact emails (hidden from Student/Teacher screens).
+// Can be overridden in Apps Script → Project Settings → Script Properties (key: SUPPORT_EMAIL).
+const SUPPORT_EMAIL = "tarachandmvschool@gmail.com";
 
 const SHEETS = {
   students: { name: "Students", headers: ["UserID", "Password", "Name", "Class", "SchoolName", "WhatsApp", "AddedBy", "CreatedAt", "Cluster", "District", "BirthYearPIN"] },

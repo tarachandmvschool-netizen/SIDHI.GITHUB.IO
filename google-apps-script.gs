@@ -1,15 +1,17 @@
 /**
- * SIDHI v12 Unified LMS Backend — Google Apps Script
- * Automatically creates and manages all 9 tabs:
- *   1. Students        -> UserID, Password, Name, Class, SchoolName, WhatsApp, AddedBy, CreatedAt, Cluster, District
- *   2. Teachers        -> UserID, Password, Name, SchoolName, Cluster, District, WhatsApp, CreatedAt
- *   3. AccessLogs      -> DateTime, Role, UserID, Name, Class, SchoolName, Cluster, District
- *   4. SupportQueries  -> DateTime, UserID, Password, Query, HasImage
- *   5. Notices         -> ID, DateTime, Message
- *   6. Chapters        -> ChapterID, Class, Subject, ChapterNo, Title, ContentURL, Notes, Active
- *   7. ChapterProgress -> DateTime, UserID, Name, Class, SchoolName, Subject, ChapterID, ChapterTitle, Status
- *   8. ExamBank        -> ExamID, Class, Subject, Chapter, Title, TimeMin, PassPct, NegMarks, MinReset, QuestionsJSON, Active
- *   9. QuizResults     -> DateTime, UserID, Name, Class, SchoolName, Subject, ExamID, QuizTitle, Score, Status, Breakdown
+ * SIDHI v41 Unified LMS Backend — Google Apps Script
+ * Drop-in replacement for v12. Keeps all 9 sheet names and the exact
+ * doGet()/doPost() contract so existing deployments keep working.
+ *
+ * FIXES vs v12:
+ *  1. Quiz "Score" cell forced to plain text (@) — stops Sheets turning
+ *     "3/3" into "Thu Jan 01 2026 ...".
+ *  2. LockService acquisition result is checked (fails safely when busy).
+ *  3. Existing sheets get missing header columns appended automatically.
+ *  4. Duplicate UserID guard on student/teacher registration.
+ *  5. SupportQueries stores/uses senderEmail, role, class, school, phone,
+ *     targetEmail; support mail no longer leaks passwords.
+ *  6. Chapters returned newest-first like every other tab.
  */
 
 const SUPPORT_EMAIL = "tarachandmvschool@gmail.com";
@@ -18,7 +20,7 @@ const SHEETS = {
   students: { name: "Students", headers: ["UserID", "Password", "Name", "Class", "SchoolName", "WhatsApp", "AddedBy", "CreatedAt", "Cluster", "District", "BirthYearPIN"] },
   teachers: { name: "Teachers", headers: ["UserID", "Password", "Name", "SchoolName", "Cluster", "District", "WhatsApp", "CreatedAt", "BirthYearPIN"] },
   logs: { name: "AccessLogs", headers: ["DateTime", "Role", "UserID", "Name", "Class", "SchoolName", "Cluster", "District"] },
-  queries: { name: "SupportQueries", headers: ["DateTime", "UserID", "Password", "Query", "HasImage"] },
+  queries: { name: "SupportQueries", headers: ["DateTime", "UserID", "Role", "Name", "Class", "SchoolName", "WhatsApp", "SenderEmail", "Query", "HasImage"] },
   notices: { name: "Notices", headers: ["ID", "DateTime", "Message"] },
   chapters: { name: "Chapters", headers: ["ChapterID", "Class", "Subject", "ChapterNo", "Title", "ContentURL", "Notes", "Active"] },
   progress: { name: "ChapterProgress", headers: ["DateTime", "UserID", "Name", "Class", "SchoolName", "Subject", "ChapterID", "ChapterTitle", "Status"] },
@@ -32,24 +34,49 @@ function getSheet(cfg) {
   if (!sh) {
     sh = ss.insertSheet(cfg.name);
     sh.appendRow(cfg.headers);
+    return sh;
+  }
+  // Migrate existing sheets by appending any missing columns at the right position
+  const lastCol = sh.getLastColumn();
+  const existing = lastCol > 0 ? sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String) : [];
+  if (existing.length < cfg.headers.length) {
+    sh.getRange(1, existing.length + 1, 1, cfg.headers.length - existing.length)
+      .setValues([cfg.headers.slice(existing.length)]);
   }
   return sh;
 }
 
+function json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function uidExists(cfg, uid) {
+  const vals = getSheet(cfg).getDataRange().getValues();
+  const target = String(uid || "").trim().toUpperCase();
+  for (let i = 1; i < vals.length; i++) {
+    if (String(vals[i][0] || "").trim().toUpperCase() === target) return true;
+  }
+  return false;
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
-  lock.tryLock(15000);
+  if (!lock.tryLock(15000)) {
+    return json({ status: "error", message: "Server busy, please retry in a moment." });
+  }
   try {
     const p = (e && e.parameter) ? e.parameter : {};
     const action = p.action || "";
 
     // --- STUDENTS ---
     if (action === "registerStudent") {
+      const uid = String(p.userId || "").trim().toUpperCase();
+      if (!uid || uidExists(SHEETS.students, uid)) return json({ status: "duplicate", message: "User ID already exists." });
       getSheet(SHEETS.students).appendRow([
-        String(p.userId || ""), String(p.password || ""), String(p.name || ""),
-        String(p.studentClass || ""), String(p.school || ""), "'" + String(p.phone || ""),
+        uid, String(p.password || ""), String(p.name || ""),
+        normalizeClass(String(p.studentClass || "")), String(p.school || ""), "'" + String(p.phone || ""),
         String(p.addedBy || "Self"), String(p.createdAt || new Date().toLocaleString()),
-        String(p.cluster || "-"), String(p.district || "-"), String(p.birthYear || "")
+        String(p.cluster || "-"), String(p.district || "-"), "'" + String(p.birthYear || "")
       ]);
       return json({ status: "success" });
     }
@@ -63,7 +90,8 @@ function doPost(e) {
           sh.getRange(i + 1, 3).setValue(String(p.name || vals[i][2]));
           sh.getRange(i + 1, 4).setValue(String(p.studentClass || vals[i][3]));
           sh.getRange(i + 1, 5).setValue(String(p.school || vals[i][4]));
-          sh.getRange(i + 1, 6).setValue("'" + String(p.phone || vals[i][5]));
+          sh.getRange(i + 1, 6).setValue("'" + String(p.phone || stripLeadingApostrophe(vals[i][5])));
+          if (p.birthYear) sh.getRange(i + 1, 11).setValue("'" + String(p.birthYear));
         }
       }
       return json({ status: "updated" });
@@ -89,10 +117,12 @@ function doPost(e) {
 
     // --- TEACHERS ---
     if (action === "registerTeacher") {
+      const uid = String(p.userId || "").trim().toUpperCase();
+      if (!uid || uidExists(SHEETS.teachers, uid)) return json({ status: "duplicate", message: "User ID already exists." });
       getSheet(SHEETS.teachers).appendRow([
-        String(p.userId || ""), String(p.password || ""), String(p.name || ""),
+        uid, String(p.password || ""), String(p.name || ""),
         String(p.school || ""), String(p.cluster || ""), String(p.district || ""),
-        "'" + String(p.phone || ""), String(p.createdAt || new Date().toLocaleString()), String(p.birthYear || "")
+        "'" + String(p.phone || ""), String(p.createdAt || new Date().toLocaleString()), "'" + String(p.birthYear || "")
       ]);
       return json({ status: "success" });
     }
@@ -107,7 +137,8 @@ function doPost(e) {
           sh.getRange(i + 1, 4).setValue(String(p.school || vals[i][3]));
           sh.getRange(i + 1, 5).setValue(String(p.cluster || vals[i][4]));
           sh.getRange(i + 1, 6).setValue(String(p.district || vals[i][5]));
-          sh.getRange(i + 1, 7).setValue("'" + String(p.phone || vals[i][6]));
+          sh.getRange(i + 1, 7).setValue("'" + String(p.phone || stripLeadingApostrophe(vals[i][6])));
+          if (p.birthYear) sh.getRange(i + 1, 9).setValue("'" + String(p.birthYear));
         }
       }
       return json({ status: "updated" });
@@ -141,17 +172,13 @@ function doPost(e) {
       return json({ status: "deleted" });
     }
 
-    // --- CHAPTERS (Admin Bulk / Single) ---
+    // --- CHAPTERS ---
     if (action === "addChapter") {
       getSheet(SHEETS.chapters).appendRow([
         String(p.chapterId || "CH" + Date.now()),
-        String(p.studentClass || ""),
-        String(p.subject || ""),
-        String(p.chapterNo || ""),
-        String(p.title || ""),
-        String(p.contentUrl || ""),
-        String(p.notes || ""),
-        String(p.active || "Yes")
+        normalizeClass(String(p.studentClass || "")),
+        String(p.subject || ""), String(p.chapterNo || ""), String(p.title || ""),
+        String(p.contentUrl || ""), String(p.notes || ""), String(p.active || "Yes")
       ]);
       return json({ status: "added" });
     }
@@ -161,13 +188,9 @@ function doPost(e) {
       items.forEach((c, idx) => {
         sh.appendRow([
           String(c.chapterId || "CH" + (Date.now() + idx)),
-          String(c.studentClass || ""),
-          String(c.subject || ""),
-          String(c.chapterNo || ""),
-          String(c.title || ""),
-          String(c.contentUrl || ""),
-          String(c.notes || ""),
-          String(c.active || "Yes")
+          normalizeClass(String(c.studentClass || "")),
+          String(c.subject || ""), String(c.chapterNo || ""), String(c.title || ""),
+          String(c.contentUrl || ""), String(c.notes || ""), String(c.active || "Yes")
         ]);
       });
       return json({ status: "bulk_added", count: items.length });
@@ -176,37 +199,31 @@ function doPost(e) {
       deleteById(SHEETS.chapters, 0, p.chapterId);
       return json({ status: "deleted" });
     }
+    if (action === "toggleChapterActive") {
+      toggleActiveById(SHEETS.chapters, 0, 7, p.chapterId, String(p.active || "Yes"));
+      return json({ status: "toggled" });
+    }
 
-    // --- CHAPTER READING PROGRESS (Auto Sync from Student Panel) ---
+    // --- CHAPTER READING PROGRESS ---
     if (action === "logChapterProgress") {
       getSheet(SHEETS.progress).appendRow([
         String(p.timestamp || new Date().toLocaleString()),
-        String(p.userId || ""),
-        String(p.name || ""),
-        String(p.studentClass || ""),
-        String(p.school || ""),
-        String(p.subject || ""),
-        String(p.chapterId || ""),
-        String(p.chapterTitle || ""),
-        String(p.status || "Completed")
+        String(p.userId || ""), String(p.name || ""),
+        normalizeClass(String(p.studentClass || "")), String(p.school || ""),
+        String(p.subject || ""), String(p.chapterId || ""),
+        String(p.chapterTitle || ""), String(p.status || "Completed")
       ]);
       return json({ status: "logged" });
     }
 
-    // --- EXAM BANK (Admin Bulk / Single) ---
+    // --- EXAM BANK ---
     if (action === "addExam") {
       getSheet(SHEETS.exams).appendRow([
         String(p.examId || "EX" + Date.now()),
-        String(p.studentClass || ""),
-        String(p.subject || ""),
-        String(p.chapter || ""),
-        String(p.title || ""),
-        String(p.timeMin || "15"),
-        String(p.passPct || "40"),
-        String(p.negMarks || "0"),
-        String(p.minReset || "Yes"),
-        String(p.questionsJson || "[]"),
-        String(p.active || "Yes")
+        normalizeClass(String(p.studentClass || "")),
+        String(p.subject || ""), String(p.chapter || ""), String(p.title || ""),
+        String(p.timeMin || "15"), String(p.passPct || "40"), String(p.negMarks || "0"),
+        String(p.minReset || "Yes"), String(p.questionsJson || "[]"), String(p.active || "Yes")
       ]);
       return json({ status: "added" });
     }
@@ -216,16 +233,10 @@ function doPost(e) {
       items.forEach((ex, idx) => {
         sh.appendRow([
           String(ex.examId || "EX" + (Date.now() + idx)),
-          String(ex.studentClass || ""),
-          String(ex.subject || ""),
-          String(ex.chapter || ""),
-          String(ex.title || ""),
-          String(ex.timeMin || "15"),
-          String(ex.passPct || "40"),
-          String(ex.negMarks || "0"),
-          String(ex.minReset || "Yes"),
-          JSON.stringify(ex.questions || []),
-          String(ex.active || "Yes")
+          normalizeClass(String(ex.studentClass || "")),
+          String(ex.subject || ""), String(ex.chapter || ""), String(ex.title || ""),
+          String(ex.timeMin || "15"), String(ex.passPct || "40"), String(ex.negMarks || "0"),
+          String(ex.minReset || "Yes"), JSON.stringify(ex.questions || []), String(ex.active || "Yes")
         ]);
       });
       return json({ status: "bulk_added", count: items.length });
@@ -234,39 +245,35 @@ function doPost(e) {
       deleteById(SHEETS.exams, 0, p.examId);
       return json({ status: "deleted" });
     }
-    if (action === "toggleChapterActive") {
-      toggleActiveById(SHEETS.chapters, 0, 7, p.chapterId, String(p.active || "Yes"));
-      return json({ status: "toggled" });
-    }
     if (action === "toggleExamActive") {
       toggleActiveById(SHEETS.exams, 0, 10, p.examId, String(p.active || "Yes"));
       return json({ status: "toggled" });
     }
 
-    // --- QUIZ / EXAM RESULTS (Auto Sync on Student Submit) ---
+    // --- QUIZ RESULTS ---
     if (action === "logQuizResult") {
       const subId = String(p.submissionId || "").trim();
+      const sh = getSheet(SHEETS.quiz);
       if (subId) {
-        const qVals = getSheet(SHEETS.quiz).getDataRange().getValues();
+        const qVals = sh.getDataRange().getValues();
         for (let i = 1; i < qVals.length; i++) {
           if (String(qVals[i][10] || "").indexOf(subId) !== -1) {
             return json({ status: "duplicate_ignored" });
           }
         }
       }
-      getSheet(SHEETS.quiz).appendRow([
+      const row = [
         String(p.timestamp || new Date().toLocaleString()),
-        String(p.userId || ""),
-        String(p.name || ""),
-        String(p.studentClass || ""),
-        String(p.school || ""),
-        String(p.subject || "-"),
-        String(p.examId || "-"),
-        String(p.quizTitle || ""),
-        String(p.score || ""),
-        String(p.status || ""),
-        String(p.breakdown || "")
-      ]);
+        String(p.userId || ""), String(p.name || ""),
+        normalizeClass(String(p.studentClass || "")), String(p.school || ""),
+        String(p.subject || "-"), String(p.examId || "-"), String(p.quizTitle || ""),
+        "", String(p.status || ""), String(p.breakdown || "")
+      ];
+      sh.appendRow(row);
+      // FIX: force Score ("3/3") to plain text so Sheets never parses it as a date
+      sh.getRange(2, 9, Math.max(1, sh.getMaxRows() - 1), 1).setNumberFormat("@");
+      const newRow = sh.getLastRow();
+      sh.getRange(newRow, 9).setValue(String(p.score || ""));
       return json({ status: "logged" });
     }
 
@@ -286,12 +293,10 @@ function doPost(e) {
       for (let i = 1; i < vals.length; i++) {
         const r = vals[i];
         const rPhone = String(r[phoneCol] || "").replace(/\D/g, "").slice(-10);
-        const rPin = String(r[pinCol] || "").trim();
+        const rPin = stripLeadingApostrophe(r[pinCol]).trim();
         if (rPhone === phone && rPin === birthYear) {
           matches.push({
-            userId: String(r[0]),
-            password: String(r[1]),
-            name: String(r[2]),
+            userId: String(r[0]), password: String(r[1]), name: String(r[2]),
             studentClass: role === "teacher" ? "" : String(r[3]),
             school: role === "teacher" ? String(r[3]) : String(r[4])
           });
@@ -303,17 +308,34 @@ function doPost(e) {
     // --- CONTACT SUPPORT ---
     if (action === "sendContactQuery") {
       const userId = String(p.userId || "").trim();
-      const password = String(p.password || "").trim();
       const query = String(p.query || "").trim();
       const timestamp = String(p.timestamp || new Date().toLocaleString());
+      const senderEmail = String(p.senderEmail || "").trim();
+      const role = String(p.role || "").trim();
+      const name = String(p.name || "").trim();
+      const studentClass = String(p.studentClass || "").trim();
+      const school = String(p.school || "").trim();
+      const phone = String(p.phone || "").trim();
+      const targetEmail = String(p.targetEmail || SUPPORT_EMAIL);
       const hasImage = Boolean(p.imageBase64);
-      getSheet(SHEETS.queries).appendRow([timestamp, userId, password, query, hasImage ? "Yes" : "No"]);
+      getSheet(SHEETS.queries).appendRow([
+        timestamp, userId, role, name, studentClass, school,
+        "'" + phone, senderEmail, query, hasImage ? "Yes" : "No"
+      ]);
 
       const mailPayload = {
-        to: SUPPORT_EMAIL,
-        subject: "SIDHI Support Query from User ID: " + userId,
-        body: "New support query from SIDHI v12 Portal:\n\nDate & Time: " + timestamp +
-              "\nUser ID: " + userId + "\nPassword: " + password + "\n\nQuery:\n" + query
+        to: targetEmail,
+        replyTo: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail) ? senderEmail : SUPPORT_EMAIL,
+        subject: "SIDHI " + (role || "User") + " Support Query - " + name + " (" + userId + ")",
+        body: "New support query from SIDHI v41 Portal:\n\nDate & Time: " + timestamp +
+              "\nRole: " + (role || "-") +
+              "\nName: " + (name || "-") +
+              "\nUser ID: " + userId +
+              "\nClass: " + (studentClass || "-") +
+              "\nSchool: " + (school || "-") +
+              "\nPhone: " + (phone || "-") +
+              "\nReply-To Email: " + (senderEmail || "-") +
+              "\n\nQuery:\n" + query
       };
       if (hasImage) {
         try {
@@ -333,6 +355,13 @@ function doPost(e) {
   }
 }
 
+function normalizeClass(s) {
+  const m = String(s || "").trim().match(/^class\s*[-]?\s*(\d+)$/i);
+  return m ? "Class " + m[1] : String(s || "").trim();
+}
+function stripLeadingApostrophe(v) {
+  return String(v == null ? "" : v).replace(/^'/, "");
+}
 function toggleActiveById(cfg, idCol, activeCol, targetId, newVal) {
   const tid = String(targetId || "").trim().toUpperCase();
   const sh = getSheet(cfg);
@@ -345,7 +374,6 @@ function toggleActiveById(cfg, idCol, activeCol, targetId, newVal) {
   }
   return false;
 }
-
 function deleteById(cfg, colIdx, targetId) {
   const tid = String(targetId || "").trim().toUpperCase();
   const sh = getSheet(cfg);
@@ -365,9 +393,10 @@ function doGet() {
       const r = stuVals[i]; if (!r[0]) continue;
       students.push({
         userId: String(r[0]), password: String(r[1]), name: String(r[2]),
-        studentClass: String(r[3]), school: String(r[4]), phone: String(r[5]).replace(/^'/, ""),
+        studentClass: String(r[3]), school: String(r[4]), phone: stripLeadingApostrophe(r[5]),
         addedBy: String(r[6] || "Self"), createdAt: String(r[7] || ""),
-        cluster: String(r[8] || "-"), district: String(r[9] || "-"), birthYear: String(r[10] || "")
+        cluster: String(r[8] || "-"), district: String(r[9] || "-"),
+        birthYear: stripLeadingApostrophe(r[10])
       });
     }
 
@@ -378,7 +407,8 @@ function doGet() {
       teachers.push({
         userId: String(r[0]), password: String(r[1]), name: String(r[2]),
         school: String(r[3]), cluster: String(r[4]), district: String(r[5]),
-        phone: String(r[6]).replace(/^'/, ""), createdAt: String(r[7] || ""), birthYear: String(r[8] || "")
+        phone: stripLeadingApostrophe(r[6]), createdAt: String(r[7] || ""),
+        birthYear: stripLeadingApostrophe(r[8])
       });
     }
 
@@ -400,9 +430,10 @@ function doGet() {
       notices.push({ id: String(r[0]), timestamp: String(r[1]), message: String(r[2]) });
     }
 
+    // FIX: newest-first like every other tab
     const chVals = readRows(SHEETS.chapters);
     const chapters = [];
-    for (let i = 1; i < chVals.length; i++) {
+    for (let i = chVals.length - 1; i >= 1; i--) {
       const r = chVals[i]; if (!r[0]) continue;
       chapters.push({
         chapterId: String(r[0]), studentClass: String(r[1]), subject: String(r[2]),
@@ -454,8 +485,4 @@ function doGet() {
   } catch (err) {
     return json({ status: "error", message: err.toString() });
   }
-}
-
-function json(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }

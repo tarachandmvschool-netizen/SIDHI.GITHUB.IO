@@ -1,11 +1,68 @@
-# SIDHI v36 — Complete Fixed Setup
+# SIDHI v41 — Unified School Learning & Exam Portal
 
-## Fixes Included in v36
-1. **Bengali (বাংলা) UI Coverage:** Fixed broken `</span>` tags inside `<label>` elements, added `data-i18n` tags to class selectors, buttons, banners, and exam runner controls, and translated the Learn/Test hub cards and exam warning banner on toggle.
-2. **Verified Contact Flow:** Users first select **Student** or **Teacher**, verify their 5-character User ID & Password, then enter their Email ID and query. Submissions log to `SupportQueries` (with role, name, ID, class, school, phone, and sender email) and open a pre-filled `mailto:tarachandmvschool@gmail.com` draft.
-3. **Clean Code & Backend:** Kept `LockService` concurrency protection, duplicate `submissionId` guards, offline sync queue, question/option shuffling, and subject-scoped dropdowns intact.
+A complete, responsive **Student + Teacher + Admin + Contact** learning portal in English and বাংলা, backed by a Google Sheet (Apps Script) with an automatic offline/demo mode.
 
-## Deploy
-1. Open Google Sheet -> **Extensions -> Apps Script**, replace `Code.gs` with `google-apps-script.gs`, save, and deploy a **New version**.
-2. Upload `index.html`, `styles.css`, and `app.js` from `sidhi-lms-v36-FIXED-ALL.zip` to your repository root.
-3. Hard-refresh with `Ctrl+F5`.
+## Files in this release
+| File | Purpose |
+|---|---|
+| `index.html` | Student, Teacher, Admin, Contact panels + built-in MCQ exam runner + lesson reader |
+| `styles.css` | Red & black responsive UI, mobile-first MCQ runner, lesson modal, print stylesheet |
+| `app.js` | Live Sheet sync, verified writes, offline queue, EN/BN i18n, shuffled exam engine, certificates, CSV/XLSX import |
+| `google-apps-script.gs` | 9-sheet backend with LockService, duplicate guards, text-safe score column, full contact mail |
+
+> Replaces the v40 files (`index.html`, `styles.css`, `app.js`, `google-apps-script.gs.txt`). The backend keeps the same `doGet`/`doPost` API, so the new frontend works even before you redeploy the script.
+
+---
+
+## Mistakes found & fixed (v40 → v41)
+
+### Confirmed against the live Google Sheet
+1. **Every exam score became a date.** `appendRow` wrote `"3/3"` into QuizResults; Google Sheets auto-parsed it as `Thu Jan 01 2026 00:00:00 GMT+0530…`, breaking My Scores, teacher summaries and averages. **Fixed** in `google-apps-script.gs` by setting the Score column number format to plain text (`@`) before writing. The frontend now also detects legacy date-corrupted scores and shows `⚠ Legacy` instead of pretending they are marks.
+2. **Teacher saw zero students.** Student self-registration stored school `"TARACHAND"` while the teacher's school was `"TARACHAND MV SCHOOL"`. Exact string matching meant no students, chapter logs or exam results appeared. **Fixed** with `sameSchool()` / `normalizeSchoolKey()` (case, punctuation and common suffixes like MV School / High School are normalised).
+
+### Frontend logic & data bugs
+3. **Incomplete English translations:** switching বাংলা → EN left many labels permanently in Bengali. Both dictionaries now contain the **same 233 keys**, verified at runtime.
+4. **Required `*` disappeared on language switch:** `setLanguage` used `textContent`, deleting nested `<span class="req">*</span>` elements. Now only text nodes are replaced.
+5. **Chapter numbering mismatch:** `"Chapter 1"`, `"Ch 1"` and `"1"` did not align between Chapters and ExamBank; exam imports repeatedly auto-created duplicate chapter rows. All chapter numbers now go through `normalizeChapterNo()`.
+6. **Answer key shifted on import:** `bulkUploadExams` used `.filter(Boolean)` on Option1–4, so a blank early option moved the correct letter. Option positions A–D are now preserved.
+7. **Teacher summary table:** `colspan="9"` on a 10-column table, unnormalised class totals, placeholder "Subject Ready" chapters counted as real chapters, and CSV export omitted `Avg %`. All fixed.
+8. **Silent failed writes:** `postApi` used `mode: "no-cors"` (required by Apps Script) with no verification; registrations/progress/notices could be lost silently and only quiz results had an offline queue. Now critical writes are verified against a follow-up `syncAll()` and any failed write is queued in `localStorage` for automatic retry.
+9. **Polling disrupted the UI:** the 25-second refresh re-rendered tables even when data had not changed, cancelling pending "Confirm? Delete" clicks and resetting dropdowns. Polling now uses a data signature and skips while the user is typing, confirming or taking an exam.
+10. **Exam runner issues:** timer displayed `00:00` until the first tick and drifted on throttled tabs (now deadline-based); the Submit button overwrote its Bengali label with English; disabled buttons had no styling; no keyboard shortcuts; exiting mid-exam had no confirmation. All fixed.
+11. **Unsafe inline `onclick` escaping:** titles/subjects containing quotes or backslashes could break `markChapterDone` / `selectMgrSubject`. Added a dedicated `jsAttr()` escaper.
+12. **Cloud Repo uploads:** used a non-existent Accept header `application/vnd.cloud-repo+json` instead of `application/vnd.github+json`; entry HTML was picked on first match rather than prioritising `index.html`; PAT was always written to `localStorage`. All fixed, with an optional "remember token" checkbox.
+13. **Certificate:** long names/school titles could overflow the canvas; PDF download silently did nothing if the jsPDF CDN was blocked. Text now auto-fits and PDF falls back to the print dialog ("Save as PDF").
+14. **Offline/CDN resilience:** bulk import and templates required the jsSheet CDN. Built-in CSV parser/generator now works without any external library; `.xlsx` still uses SheetJS when available.
+15. **Accessibility & UX:** removed `user-scalable=no`; added focus-visible styles, ARIA roles/live regions, credential masking with a reveal toggle, live sync status pill, built-in lesson reader, demo accounts, and a print-friendly stylesheet.
+16. **Security:** admin credentials are now configurable in Admin → Settings instead of being hard-coded only; plaintext passwords are masked by default in credential tables; a clear warning explains the risks of a "Anyone" Apps Script deployment.
+17. **HTML mistakes:** missing `adminLoginError` banner, `data-i18n` wiping required asterisks, inconsistent `colspan`, and stale README claims about a missing sample workbook — all corrected.
+
+### Backend (`google-apps-script.gs`) fixes
+18. `LockService.getScriptLock().tryLock(15000)` return value was ignored — now checked so concurrent writes fail safely instead of corrupting rows.
+19. `getSheet()` did not add missing columns to sheets created by older versions — headers are now migrated automatically.
+20. Duplicate 5-character UserIDs were possible — registration now checks for existing IDs.
+21. `sendContactQuery` ignored `senderEmail`, `role`, `studentClass`, `school`, `phone` and `targetEmail` sent by the frontend, and emailed the user's password. SupportQueries now stores the full verified context and the mail includes Reply-To instead of the password.
+22. `doGet()` returned chapters oldest-first while all other tabs were newest-first; `recoverCredentials` stripped apostrophes inconsistently; class names are normalised on write. All fixed.
+
+---
+
+## Quick start
+1. Open `index.html` (or serve the folder with `python3 -m http.server 8000`).
+2. The portal connects to the configured Google Sheet automatically. If it is unreachable (or you set **Demo Mode = Always** in Admin → Settings), sample data loads so every feature can be explored safely.
+3. **Demo / sample accounts** (shown on the login pages with one-click fill):
+   - Student: `A7K9P` / `STU26`
+   - Teacher: `TCH26` / `TEA26`
+   - Admin: `admin` / `teacher2026` *(change this in Admin → Settings)*
+4. Live sheet accounts are also listed on the login pages for quick testing.
+
+## Deployment to Google Apps Script
+1. Open your Google Sheet → **Extensions → Apps Script**.
+2. Replace the existing code with `google-apps-script.gs` → **Save**.
+3. **Deploy → Manage deployments → Edit → New version** (or Deploy → New deployment → Web app: Execute as *Me*, Who has access: *Anyone / domain-restricted*).
+4. Copy the `/exec` URL and set it under **Admin → Settings → Google Apps Script Web App URL** if it differs from the default.
+5. **Fix existing date-corrupted scores:** in the `QuizResults` sheet, select column `I` (Score) → **Format → Number → Plain text**, then re-enter or re-submit the affected scores. New submissions are automatically saved as text by v41.
+
+## Notes & caveats
+- Google Apps Script web apps shared with "Anyone" expose all sheet data (including IDs and passwords) to anyone with the URL. Prefer domain-restricted access and change the default admin password immediately.
+- `postApi` intentionally uses `mode: "no-cors"` with form-encoded POST because that is what Google Apps Script web apps accept cross-origin; the exact response cannot be read, so v41 verifies important writes via a follow-up `getAll` and queues failures for retry.
+- Cloud Repo (GitHub) upload requires a fine-grained personal access token with Contents: read/write for the target repository.

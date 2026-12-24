@@ -27,6 +27,9 @@ let renderPending = false;
 let currentStudent = null;
 let stuNav = { view: "subjects", subject: "", chapterNo: "", mode: "learn" };
 let currentTeacher = null;
+let tchNav = { view: "classes", cls: "", subject: "", mode: "progress" };
+let admNav = { view: "classes", cls: "", subject: "", mode: "learn" };
+let admCustomClasses = [];
 let isAdmin = false;
 let verifiedContactUser = null;
 
@@ -199,10 +202,57 @@ const I18N = {
     tchLoginNote: "Use the User ID & Password issued by your school administrator.",
     admLoginNote: "Restricted access. Change your administrator password in Settings after signing in.",
     lblSupportEmail: "Support Desk Email (optional — leave blank to keep private)",
+    // Organised Class -> Subject hierarchy (Admin & Teacher)
+    admOrgTab: "Class → Subject Manager",
+    tchOrgTab: "Class & Subject Manager",
+    orgClassTitle: "Classes",
+    orgClassSub: "Pick a Class → add/delete Subjects → open a Subject to manage Learning Content and Tests.",
+    orgSubjectsSub: "Click a Subject to manage its Learning Content and Test Papers, or add a new Subject.",
+    tchOrgTitle: "My Classes",
+    tchOrgSub: "Choose a Class to see its Subjects and student progress / results.",
+    tchOrgSub2: "Choose a Subject to see student reading progress and exam results.",
+    openSubjects: "Open Subjects →",
+    chooseProgressResults: "Progress / Results →",
+    chooseLearnTest: "Choose Learn / Test →",
+    orgProgressTitle: "PROGRESS",
+    orgProgressSub: "Chapter reading progress of students in this subject",
+    orgResultsTitle: "RESULTS",
+    orgResultsSub: "Exam attempts and scores of students in this subject",
+    orgLearnTitle: "LEARNING CONTENT",
+    orgLearnSub: "Add, hide or delete chapters & modules",
+    orgTestTitle: "TEST PAPERS",
+    orgTestSub: "Add MCQ tests, manage or delete exam sets",
+    orgAddChTitle: "Add Learning Content",
+    orgAddTestTitle: "Add Test Paper (MCQ)",
+    orgQ1Hint: "Question 1 (optional — leave blank to create an empty test set)",
+    lblContentUrl: "Content URL (optional)",
+    lblOpt1: "Option A", lblOpt2: "Option B", lblOpt3: "Option C", lblOpt4: "Option D",
+    lblCorrect: "Correct Option", lblMarks: "Marks",
+    btnOrgAddChapter: "Save Learning Content", btnOrgAddTest: "Save Test Paper",
+    lblNewClass: "Add New Class", btnAddClass: "Add Class",
+    orgNoChapters: "No learning content saved under this subject yet.",
+    orgNoTests: "No test papers saved under this subject yet.",
+    orgNoSubjects: "No subjects yet for this class. Add one above.",
+    msgEnterClassName: "Enter a class name first.",
+    msgClassExists: "This class already exists.",
+    msgClassAdded: "Class created:",
+    msgConfirmDelClass: "Delete this Class and ALL its subjects, learning content and test papers?",
+    msgClassDeleted: "Class and its content deleted:",
+    msgEnterSubjectName: "Enter a subject name first.",
+    msgSubjectExists: "This subject already exists in this class.",
+    msgSubjectAdded: "Subject created:",
+    msgSelectSubjectFirst: "Select a class and subject first.",
+    msgEnterChapterTitle: "Enter a chapter title.",
+    msgInvalidUrl: "Enter a valid http(s) URL or leave blank.",
+    msgChapterSaved: "Learning content saved:",
+    msgEnterTestTitle: "Enter a test paper title.",
+    msgNeedOptions: "Provide at least 2 options for the MCQ question.",
+    msgTestSaved: "Test paper saved:",
+    lblDate: "Date", lblScore: "Score", lblStatus: "Status",
+    allSubjects: "All Subjects",
     msgNeedBaseUrl: "Enter your Published Content Base URL in Cloud Repo settings first.",
     subjectsTitle: "Subjects", subjectsSub: "Choose a subject to see its chapters, then pick Learn or Test.",
-    openChapters: "Open Chapters →", allSubjects: "← All Subjects", allChapters: "← All Chapters",
-    chooseLearnTest: "Choose Learn / Test →",
+    openChapters: "Open Chapters →", crumbAllSubjects: "← All Subjects", allChapters: "← All Chapters",
     chapterLearnTitle: "LEARN", chapterLearnSub: "Read lessons and mark chapters as done",
     chapterTestTitle: "TEST", chapterTestSub: "Take the exam sets for this chapter",
     noTestsForChapter: "No test papers published for this chapter yet.",
@@ -359,10 +409,57 @@ const I18N = {
     tchLoginNote: "বিদ্যালয় কর্তৃপক্ষ থেকে প্রাপ্ত ইউজার আইডি ও পাসওয়ার্ড দিন।",
     admLoginNote: "সীমিত প্রবেশ। লগইনের পর সেটিংসে অ্যাডমিন পাসওয়ার্ড পরিবর্তন করুন।",
     lblSupportEmail: "সহায়তা কক্ষের ইমেইল (ঐচ্ছিক — গোপন রাখতে খালি রাখুন)",
+    // Organised Class -> Subject hierarchy (Admin & Teacher)
+    admOrgTab: "শ্রেণি → বিষয় ব্যবস্থাপনা",
+    tchOrgTab: "শ্রেণি ও বিষয় ব্যবস্থাপনা",
+    orgClassTitle: "শ্রেণিসমূহ",
+    orgClassSub: "শ্রেণি বেছে নিন → বিষয় যোগ/মুছুন → বিষয় খুলে পড়াশোনা ও পরীক্ষা পরিচালনা করুন।",
+    orgSubjectsSub: "পড়াশোনা ও পরীক্ষাপত্র পরিচালনার জন্য একটি বিষয় বেছে নিন, অথবা নতুন বিষয় যোগ করুন।",
+    tchOrgTitle: "আমার শ্রেণিসমূহ",
+    tchOrgSub: "শ্রেণির বিষয় ও শিক্ষার্থীদের অগ্রগতি দেখতে একটি শ্রেণি বেছে নিন।",
+    tchOrgSub2: "শিক্ষার্থীদের পড়াশোনার অগ্রগতি ও পরীক্ষার ফল দেখতে একটি বিষয় বেছে নিন।",
+    openSubjects: "বিষয় খুলুন →",
+    chooseProgressResults: "অগ্রগতি / ফলাফল →",
+    chooseLearnTest: "পড়াশোনা / পরীক্ষা বেছে নিন →",
+    orgProgressTitle: "অগ্রগতি",
+    orgProgressSub: "এই বিষয়ে শিক্ষার্থীদের অধ্যায় পড়ার অগ্রগতি",
+    orgResultsTitle: "ফলাফল",
+    orgResultsSub: "এই বিষয়ে শিক্ষার্থীদের পরীক্ষার ফলাফল ও নম্বর",
+    orgLearnTitle: "শিক্ষামূলক বিষয়বস্তু",
+    orgLearnSub: "অধ্যায় ও মডিউল যোগ, লুকানো বা মুছে ফেলুন",
+    orgTestTitle: "পরীক্ষাপত্র",
+    orgTestSub: "এমসিকিউ পরীক্ষা যোগ, ব্যবস্থাপনা বা মুছে ফেলুন",
+    orgAddChTitle: "শিক্ষামূলক বিষয়বস্তু যোগ করুন",
+    orgAddTestTitle: "পরীক্ষাপত্র যোগ করুন (এমসিকিউ)",
+    orgQ1Hint: "প্রশ্ন ১ (ঐচ্ছিক — খালি রাখলে খালি পরীক্ষা সেট তৈরি হবে)",
+    lblContentUrl: "কনটেন্ট URL (ঐচ্ছিক)",
+    lblOpt1: "বিকল্প A", lblOpt2: "বিকল্প B", lblOpt3: "বিকল্প C", lblOpt4: "বিকল্প D",
+    lblCorrect: "সঠিক বিকল্প", lblMarks: "নম্বর",
+    btnOrgAddChapter: "বিষয়বস্তু সংরক্ষণ করুন", btnOrgAddTest: "পরীক্ষাপত্র সংরক্ষণ করুন",
+    lblNewClass: "নতুন শ্রেণি যোগ করুন", btnAddClass: "শ্রেণি যোগ করুন",
+    orgNoChapters: "এই বিষয়ে এখনো কোনো শিক্ষামূলক বিষয়বস্তু সংরক্ষিত নেই।",
+    orgNoTests: "এই বিষয়ে এখনো কোনো পরীক্ষাপত্র সংরক্ষিত নেই।",
+    orgNoSubjects: "এই শ্রেণিতে এখনো কোনো বিষয় নেই। উপরে থেকে যোগ করুন।",
+    msgEnterClassName: "আগে শ্রেণির নাম লিখুন।",
+    msgClassExists: "এই শ্রেণিটি ইতিমধ্যে আছে।",
+    msgClassAdded: "শ্রেণি তৈরি হয়েছে:",
+    msgConfirmDelClass: "এই শ্রেণি এবং এর সব বিষয়, পাঠ ও পরীক্ষাপত্র মুছে ফেলবেন?",
+    msgClassDeleted: "শ্রেণি ও এর বিষয়বস্তু মুছে ফেলা হয়েছে:",
+    msgEnterSubjectName: "আগে বিষয়ের নাম লিখুন।",
+    msgSubjectExists: "এই শ্রেণিতে বিষয়টি ইতিমধ্যে আছে।",
+    msgSubjectAdded: "বিষয় তৈরি হয়েছে:",
+    msgSelectSubjectFirst: "আগে শ্রেণি ও বিষয় বেছে নিন।",
+    msgEnterChapterTitle: "অধ্যায়ের শিরোনাম লিখুন।",
+    msgInvalidUrl: "সঠিক http(s) URL দিন অথবা খালি রাখুন।",
+    msgChapterSaved: "বিষয়বস্তু সংরক্ষিত:",
+    msgEnterTestTitle: "পরীক্ষাপত্রের শিরোনাম লিখুন।",
+    msgNeedOptions: "এমসিকিউ প্রশ্নের জন্য অন্তত ২টি বিকল্প দিন।",
+    msgTestSaved: "পরীক্ষাপত্র সংরক্ষিত:",
+    lblDate: "তারিখ", lblScore: "নম্বর", lblStatus: "অবস্থা",
+    allSubjects: "সব বিষয়",
     msgNeedBaseUrl: "আগে ক্লাউড রেপো সেটিংসে প্রকাশিত কনটেন্ট বেস URL দিন।",
     subjectsTitle: "বিষয়সমূহ", subjectsSub: "অধ্যায় দেখতে একটি বিষয় বেছে নিন, তারপর পড়াশোনা বা পরীক্ষা নির্বাচন করুন।",
-    openChapters: "অধ্যায় খুলুন →", allSubjects: "← সব বিষয়", allChapters: "← সব অধ্যায়",
-    chooseLearnTest: "পড়াশোনা / পরীক্ষা বেছে নিন →",
+    openChapters: "অধ্যায় খুলুন →", crumbAllSubjects: "← সব বিষয়", allChapters: "← সব অধ্যায়",
     chapterLearnTitle: "পড়াশোনা", chapterLearnSub: "পাঠ পড়ুন ও অধ্যায় পড়া হয়েছে চিহ্ন দিন",
     chapterTestTitle: "পরীক্ষা", chapterTestSub: "এই অধ্যায়ের পরীক্ষাপত্র দিন",
     noTestsForChapter: "এই অধ্যায়ের জন্য এখনো কোনো পরীক্ষাপত্র প্রকাশিত হয়নি।",
@@ -818,9 +915,18 @@ function applyDemoMutation(p) {
       break;
     }
     case "toggleChapterActive": { const c = d.chapters.find(x => x.chapterId === p.chapterId); if (c) c.active = p.active; break; }
+    case "addExam":
+      d.exams.unshift({ examId: p.examId, studentClass: p.studentClass, subject: p.subject, chapter: p.chapter, title: p.title, setName: p.setName, timeMin: p.timeMin, passPct: p.passPct, negMarks: p.negMarks, minReset: true, questions: (() => { try { return typeof p.questionsJson === "string" ? JSON.parse(p.questionsJson) : (p.questions || []); } catch { return []; } })(), active: p.active || "Yes" });
+      break;
     case "bulkExams":
       (() => { try { d.exams.unshift(...JSON.parse(p.items || "[]")); } catch {} })();
       break;
+    case "deleteClass": {
+      const cls = normalizeClassKey(p.studentClass);
+      d.chapters = d.chapters.filter(c => normalizeClassKey(c.studentClass) !== cls);
+      d.exams = d.exams.filter(e => normalizeClassKey(e.studentClass) !== cls);
+      break;
+    }
     case "deleteExam": d.exams = d.exams.filter(e => e.examId !== p.examId); break;
     case "deleteExamGroup": {
       const cls = normalizeClassKey(p.studentClass), subj = String(p.subject || "").toLowerCase(), ch = normalizeChapterNo(p.chapter);
@@ -935,21 +1041,23 @@ function switchStudentDashTab(tab) {
   });
 }
 function switchTeacherDashTab(tab) {
-  ["summary", "students", "progress", "quiz", "add"].forEach(k => {
-    const cap = k === "add" ? "AddStu" : k.charAt(0).toUpperCase() + k.slice(1);
+  ["org", "summary", "students", "progress", "quiz", "add"].forEach(k => {
+    const cap = k === "add" ? "AddStu" : k === "org" ? "Org" : k.charAt(0).toUpperCase() + k.slice(1);
     const v = document.getElementById(`tch${cap}View`), b = document.getElementById(`btnTch${cap}Tab`);
     if (v) v.classList.toggle("hidden", k !== tab);
     if (b) b.classList.toggle("active", k === tab);
   });
+  if (tab === "org") renderTeacherOrg();
 }
 function switchAdminTab(tab) {
-  ["builder", "chapters", "exams", "progress", "quiz", "students", "teachers", "notices", "settings"].forEach(k => {
-    const cap = k.charAt(0).toUpperCase() + k.slice(1);
+  ["org", "builder", "chapters", "exams", "progress", "quiz", "students", "teachers", "notices", "settings"].forEach(k => {
+    const cap = k === "org" ? "Org" : k.charAt(0).toUpperCase() + k.slice(1);
     const v = document.getElementById(`adm${cap}View`), b = document.getElementById(`btnAdm${cap}Tab`);
     if (v) v.classList.toggle("hidden", k !== tab);
     if (b) b.classList.toggle("active", k === tab);
   });
   if (tab === "builder") renderAdminSubjectExplorer();
+  if (tab === "org") renderAdminOrg();
 }
 function updateCredentialButtons() {
   document.querySelectorAll("#tchStudentsView [data-i18n='btnShowCreds'], #admStudentsView [data-i18n='btnShowCreds'], #admTeachersView [data-i18n='btnShowCreds']").forEach(b => {
@@ -1148,7 +1256,7 @@ function renderStudentDash() {
   const learnBanner = document.getElementById("stuLearnBanner");
   if (learnBanner) {
     const crumbs = [];
-    if (stuNav.view !== "subjects") crumbs.push(`<button type="button" class="btn btn-outline btn-sm-exit" onclick="backToSubjects()">${esc(t("allSubjects"))}</button>`);
+    if (stuNav.view !== "subjects") crumbs.push(`<button type="button" class="btn btn-outline btn-sm-exit" onclick="backToSubjects()">${esc(t("crumbAllSubjects"))}</button>`);
     if (stuNav.view === "detail") crumbs.push(`<button type="button" class="btn btn-outline btn-sm-exit" onclick="backToChapters()">${esc(t("allChapters"))}</button>`);
     const title = stuNav.view === "subjects" ? `${esc(cls)} — ${esc(t("subjectsTitle"))}`
       : stuNav.view === "chapters" ? `${esc(cls)} → ${esc(stuNav.subject)}`
@@ -1637,6 +1745,164 @@ function teacherLogout() {
 function emptyRow(colspan, msg) {
   return `<tr><td colspan="${colspan}" class="empty-cell">${esc(msg)}</td></tr>`;
 }
+function getAllOrgClasses() {
+  const set = new Set();
+  for (let i = 1; i <= 10; i++) set.add("Class " + i);
+  (db.students || []).forEach(s => { if (s.studentClass) set.add(normalizeClassKey(s.studentClass)); });
+  (db.chapters || []).forEach(c => { if (c.studentClass) set.add(normalizeClassKey(c.studentClass)); });
+  (db.exams || []).forEach(e => { if (e.studentClass) set.add(normalizeClassKey(e.studentClass)); });
+  (admCustomClasses || []).forEach(c => { if (c) set.add(normalizeClassKey(c)); });
+  return Array.from(set).filter(Boolean).sort((a, b) => classSortNum(a) - classSortNum(b) || a.localeCompare(b, undefined, { numeric: true }));
+}
+function getSubjectsForOrg(cls) {
+  const cKey = normalizeClassKey(cls), set = new Set();
+  (db.chapters || []).forEach(c => { if (normalizeClassKey(c.studentClass) === cKey && c.subject) set.add(String(c.subject).trim()); });
+  (db.exams || []).forEach(e => { if (normalizeClassKey(e.studentClass) === cKey && e.subject) set.add(String(e.subject).trim()); });
+  return Array.from(set).filter(s => s && !/\(Subject Ready\)$/i.test(s)).sort((a, b) => a.localeCompare(b));
+}
+function syncFilterOptions(clsSel, subjSel) {
+  const classes = getAllOrgClasses();
+  const subjects = (clsSel && clsSel.value && clsSel.value !== "ALL") ? getSubjectsForOrg(clsSel.value) : Array.from(new Set([
+    ...(db.chapters || []).map(c => String(c.subject || "").trim()),
+    ...(db.exams || []).map(e => String(e.subject || "").trim())
+  ])).filter(Boolean).sort((a, b) => a.localeCompare(b));
+  const fill = (el, list, allLabel) => {
+    if (!el) return;
+    const cur = el.value || "ALL";
+    el.innerHTML = `<option value="ALL">${esc(allLabel)}</option>` + list.map(x => `<option value="${escAttr(x)}">${esc(x)}</option>`).join("");
+    el.value = list.includes(cur) ? cur : "ALL";
+  };
+  if (clsSel) fill(clsSel, classes, t("allClasses"));
+  if (subjSel) fill(subjSel, subjects, t("allSubjects"));
+}
+function escAttr(s) { return esc(s).replace(/"/g, "&quot;"); }
+
+/* ---------- Teacher Class → Subject → Progress / Results ---------- */
+function openTchOrgClass(cls) {
+  tchNav.view = "subjects"; tchNav.cls = normalizeClassKey(cls); tchNav.subject = ""; tchNav.mode = "progress";
+  renderTeacherOrg();
+}
+function openTchOrgSubject(subj) {
+  tchNav.view = "detail"; tchNav.subject = String(subj || ""); tchNav.mode = "progress";
+  renderTeacherOrg();
+}
+function setTchOrgMode(mode) { tchNav.mode = mode === "results" ? "results" : "progress"; renderTeacherOrg(); }
+function tchOrgBack() { tchNav.view = "subjects"; tchNav.subject = ""; renderTeacherOrg(); }
+function tchOrgHome() { tchNav.view = "classes"; tchNav.cls = ""; tchNav.subject = ""; renderTeacherOrg(); }
+function renderTeacherOrg() {
+  if (!currentTeacher || !document.getElementById("tchOrgView")) return;
+  const stus = db.students.filter(s => sameSchool(s.school, currentTeacher.school));
+  const progs = db.chapterProgress.filter(p => sameSchool(p.school, currentTeacher.school));
+  const qz = db.quizResults.filter(r => sameSchool(r.school, currentTeacher.school));
+  const crumbs = [];
+  if (tchNav.view !== "classes") crumbs.push(`<button type="button" class="btn btn-outline btn-sm-exit" onclick="tchOrgHome()">${esc(t("allClasses"))}</button>`);
+  if (tchNav.view === "detail") crumbs.push(`<button type="button" class="btn btn-outline btn-sm-exit" onclick="tchOrgBack()">${esc(t("crumbAllSubjects"))}</button>`);
+  const crumbBar = document.getElementById("tchOrgCrumbs");
+  if (crumbBar) crumbBar.innerHTML = crumbs.join("");
+  const titleEl = document.getElementById("tchOrgCrumbTitle"), subEl = document.getElementById("tchOrgCrumbSub");
+  const cView = document.getElementById("tchOrgViewClasses"), sView = document.getElementById("tchOrgViewSubjects"), dView = document.getElementById("tchOrgViewDetail");
+  cView.classList.add("hidden"); sView.classList.add("hidden"); dView.classList.add("hidden");
+  const show = el => el.classList.remove("hidden");
+
+  if (tchNav.view === "classes" || !tchNav.cls) {
+    tchNav.view = "classes";
+    show(cView);
+    titleEl.textContent = t("tchOrgTitle");
+    subEl.textContent = t("tchOrgSub");
+    const clsList = Array.from(new Set([
+      ...stus.map(s => normalizeClassKey(s.studentClass)),
+      ...progs.map(p => normalizeClassKey(p.studentClass)),
+      ...qz.map(r => normalizeClassKey(r.studentClass))
+    ])).filter(Boolean).sort((a, b) => classSortNum(a) - classSortNum(b) || a.localeCompare(b, undefined, { numeric: true }));
+    cView.innerHTML = clsList.length ? `<div class="subject-grid">${clsList.map(cls => {
+      const clsStus = stus.filter(s => normalizeClassKey(s.studentClass) === cls);
+      const clsProgs = progs.filter(p => normalizeClassKey(p.studentClass) === cls);
+      const clsQz = qz.filter(r => normalizeClassKey(r.studentClass) === cls);
+      const pcts = clsQz.map(r => parseScore(r.score)).filter(Boolean).map(x => x.pct);
+      const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) + "%" : "—";
+      return `<button type="button" class="subject-card org-card-class" onclick="openTchOrgClass('${jsAttr(cls)}')">
+        <div class="subject-card-top"><span class="subject-icon" aria-hidden="true">🏫</span><span class="lms-badge">${clsStus.length} ${esc(t("statStudents"))}</span></div>
+        <strong>${esc(cls)}</strong>
+        <div class="org-pills"><span class="lms-badge">${clsProgs.length} ${esc(t("statReadingLogs"))}</span><span class="lms-badge">${clsQz.length} ${esc(t("statExamResults"))}</span><span class="lms-badge done-badge">${esc(t("statAvgScore"))}: ${avg}</span></div>
+        <span class="subject-open">${esc(t("openSubjects"))}</span>
+      </button>`;
+    }).join("")}</div>` : `<p class="subtitle">${esc(t("msgNoStudents"))}</p>`;
+    return;
+  }
+  const cls = tchNav.cls;
+  const clsStus = stus.filter(s => normalizeClassKey(s.studentClass) === cls);
+  const clsProgs = progs.filter(p => normalizeClassKey(p.studentClass) === cls);
+  const clsQz = qz.filter(r => normalizeClassKey(r.studentClass) === cls);
+  const subjList = Array.from(new Set([
+    ...clsProgs.map(p => String(p.subject || "").trim()),
+    ...clsQz.map(r => String(r.subject || "").trim()),
+    ...getSubjectsForOrg(cls)
+  ])).filter(Boolean).sort((a, b) => a.localeCompare(b));
+
+  if (tchNav.view === "subjects" || !tchNav.subject) {
+    tchNav.view = "subjects";
+    show(sView);
+    titleEl.textContent = `${cls} — ${t("subjectsTitle")}`;
+    subEl.textContent = t("tchOrgSub2");
+    sView.innerHTML = subjList.length ? `<div class="chapter-option-grid">${subjList.map(subj => {
+      const sProgs = clsProgs.filter(p => String(p.subject || "").trim().toLowerCase() === subj.toLowerCase());
+      const sQz = clsQz.filter(r => String(r.subject || "").trim().toLowerCase() === subj.toLowerCase());
+      const sChs = db.chapters.filter(c => normalizeClassKey(c.studentClass) === cls && String(c.subject || "").trim().toLowerCase() === subj.toLowerCase() && c.active !== "No" && !isPlaceholderChapter(c));
+      const sExs = db.exams.filter(e => normalizeClassKey(e.studentClass) === cls && String(e.subject || "").trim().toLowerCase() === subj.toLowerCase() && e.active !== "No");
+      const pcts = sQz.map(r => parseScore(r.score)).filter(Boolean).map(x => x.pct);
+      const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) + "%" : "—";
+      return `<button type="button" class="chapter-card org-card-subject" onclick="openTchOrgSubject('${jsAttr(subj)}')">
+        <span class="lms-badge">📘 ${esc(subj)}</span>
+        <strong>${esc(subj)}</strong>
+        <div class="org-pills"><span class="lms-badge">${sChs.length} ${esc(t("statChapters"))}</span><span class="lms-badge">${sExs.length} ${esc(t("statExams"))}</span><span class="lms-badge">${sProgs.length} ${esc(t("statReadingLogs"))}</span><span class="lms-badge done-badge">${avg}</span></div>
+        <span class="subject-open">${esc(t("chooseProgressResults"))}</span>
+      </button>`;
+    }).join("")}</div>` : `<p class="subtitle">${esc(t("msgNoChapters"))}</p>`;
+    return;
+  }
+
+  const subj = tchNav.subject;
+  show(dView);
+  const sProgs = clsProgs.filter(p => String(p.subject || "").trim().toLowerCase() === subj.toLowerCase());
+  const sQz = clsQz.filter(r => String(r.subject || "").trim().toLowerCase() === subj.toLowerCase());
+  const sChs = db.chapters.filter(c => normalizeClassKey(c.studentClass) === cls && String(c.subject || "").trim().toLowerCase() === subj.toLowerCase() && c.active !== "No" && !isPlaceholderChapter(c));
+  titleEl.textContent = `${cls} → ${subj}`;
+  subEl.textContent = t("chooseProgressResults");
+  const isProgress = tchNav.mode !== "results";
+  const progRows = clsStus.length ? clsStus.map(s => {
+    const uid = String(s.userId).trim().toUpperCase();
+    const mine = sProgs.filter(p => String(p.userId).trim().toUpperCase() === uid);
+    const doneIds = new Set(mine.map(p => String(p.chapterId || p.chapterTitle)));
+    const doneCount = sChs.filter(c => doneIds.has(String(c.chapterId || c.title))).length || mine.length;
+    const pct = sChs.length ? Math.min(100, Math.round((doneCount / sChs.length) * 100)) : 0;
+    const last = mine[0] ? mine[0].chapterTitle : "—";
+    return `<tr><td><strong>${esc(s.name)}</strong></td><td class="mono">${esc(s.userId)}</td>
+      <td>${doneCount}${sChs.length ? " / " + sChs.length : ""}</td>
+      <td><div class="progress-bar" style="max-width:140px;"><div class="progress-fill" style="width:${pct}%"></div></div> <span class="subtitle">${pct}%</span></td>
+      <td>${fmtMath(last)}</td><td>${statusBadge(mine[0] ? mine[0].status : "—")}</td></tr>`;
+  }).join("") : emptyRow(6, t("msgNoStudents"));
+  const pctsAll = sQz.map(r => parseScore(r.score)).filter(Boolean).map(x => x.pct);
+  const avgAll = pctsAll.length ? Math.round(pctsAll.reduce((a, b) => a + b, 0) / pctsAll.length) + "%" : "—";
+  const resRows = sQz.length ? sQz.map(r => `<tr><td>${esc(r.timestamp)}</td><td><strong>${esc(r.name)}</strong></td><td class="mono">${esc(r.userId)}</td>
+    <td>${fmtMath(r.quizTitle)}</td><td>${scoreBadge(r.score)}</td><td>${statusBadge(r.status)}</td></tr>`).join("") : emptyRow(6, t("msgNoQuiz"));
+  dView.innerHTML = `<div class="choice-hub chapter-choice-hub">
+      <button type="button" id="btnTchOrgModeProgress" class="choice-card choice-learn" onclick="setTchOrgMode('progress')">
+        <div class="choice-icon" aria-hidden="true">📊</div><div class="choice-title">${esc(t("orgProgressTitle"))}</div><div class="choice-sub">${esc(t("orgProgressSub"))}</div>
+      </button>
+      <button type="button" id="btnTchOrgModeResults" class="choice-card choice-test" onclick="setTchOrgMode('results')">
+        <div class="choice-icon" aria-hidden="true">📝</div><div class="choice-title">${esc(t("orgResultsTitle"))}</div><div class="choice-sub">${esc(t("orgResultsSub"))}</div>
+      </button>
+    </div>
+    <div class="lms-card">
+      <div class="org-section-head"><strong>${isProgress ? esc(t("orgProgressTitle")) : esc(t("orgResultsTitle"))} · ${esc(subj)}</strong>
+        <span class="lms-badge done-badge">${isProgress ? `${sProgs.length} ${esc(t("statReadingLogs"))}` : `${sQz.length} ${esc(t("statExamResults"))} · ${esc(t("statAvgScore"))} ${avgAll}`}</span></div>
+      <div class="table-wrap"><table><thead><tr>${isProgress
+        ? `<th>${esc(t("statStudents"))}</th><th>${esc(t("lblShortUid"))}</th><th>${esc(t("statChapters"))}</th><th>${esc(t("homeProgressTitle"))}</th><th>${esc(t("lblChNameOnly"))}</th><th>${esc(t("lblStatus"))}</th>`
+        : `<th>${esc(t("lblDate"))}</th><th>${esc(t("statStudents"))}</th><th>${esc(t("lblShortUid"))}</th><th>${esc(t("admQuizTab"))}</th><th>${esc(t("lblScore"))}</th><th>${esc(t("lblStatus"))}</th>`}</tr></thead>
+        <tbody>${isProgress ? progRows : resRows}</tbody></table></div>
+    </div>`;
+  if (currentLang === "bn") translateTableHeaders(true);
+}
 function renderTeacherDash() {
   if (!currentTeacher) return;
   document.getElementById("tchDashTitle").textContent = currentTeacher.name;
@@ -1645,6 +1911,9 @@ function renderTeacherDash() {
   const stus = db.students.filter(s => sameSchool(s.school, currentTeacher.school));
   const progs = db.chapterProgress.filter(p => sameSchool(p.school, currentTeacher.school));
   const qz = db.quizResults.filter(r => sameSchool(r.school, currentTeacher.school));
+  syncFilterOptions(document.getElementById("tchSumClassFilter"), document.getElementById("tchSumSubjectFilter"));
+  syncFilterOptions(document.getElementById("tchProgClass"), document.getElementById("tchProgSubject"));
+  syncFilterOptions(document.getElementById("tchQuizClass"), document.getElementById("tchQuizSubject"));
   const allScores = qz.map(r => parseScore(r.score)).filter(Boolean).map(x => x.pct);
   document.getElementById("tchStatStudents").textContent = stus.length;
   document.getElementById("tchStatReads").textContent = progs.length;
@@ -1656,20 +1925,31 @@ function renderTeacherDash() {
     <td class="mono">${esc(s.userId)}</td><td>${credCell(s.password)}</td><td>${esc(s.phone)}</td>
     <td><button class="btn-del-sm" onclick="delStu('${jsAttr(s.userId)}',this)">Delete</button></td></tr>`).join("") : emptyRow(7, t("msgNoStudents"));
 
-  document.getElementById("tchProgressBody").innerHTML = progs.length ? progs.map((p, i) => `
+  const matchFilters = (r, clsSel, subjSel) =>
+    (clsSel.value === "ALL" || normalizeClassKey(r.studentClass) === clsSel.value) &&
+    (subjSel.value === "ALL" || String(r.subject || "").trim().toLowerCase() === subjSel.value.toLowerCase());
+  const pCls = document.getElementById("tchProgClass"), pSub = document.getElementById("tchProgSubject");
+  const qCls = document.getElementById("tchQuizClass"), qSub = document.getElementById("tchQuizSubject");
+  const shownProgs = pCls && pSub ? progs.filter(r => matchFilters(r, pCls, pSub)) : progs;
+  const shownQz = qCls && qSub ? qz.filter(r => matchFilters(r, qCls, qSub)) : qz;
+  document.getElementById("tchProgressBody").innerHTML = shownProgs.length ? shownProgs.map((p, i) => `
     <tr><td>${i + 1}</td><td>${esc(p.timestamp)}</td><td class="mono">${esc(p.userId)}</td><td>${esc(p.name)}</td>
     <td>${esc(p.studentClass)}</td><td>${esc(p.subject)}</td><td>${esc(p.chapterTitle)}</td><td>${statusBadge(p.status)}</td></tr>`).join("") : emptyRow(8, t("msgNoProgress"));
 
-  document.getElementById("tchQuizBody").innerHTML = qz.length ? qz.map((r, i) => `
+  document.getElementById("tchQuizBody").innerHTML = shownQz.length ? shownQz.map((r, i) => `
     <tr><td>${i + 1}</td><td>${esc(r.timestamp)}</td><td class="mono">${esc(r.userId)}</td><td>${esc(r.name)}</td>
     <td>${esc(r.studentClass)}</td><td>${esc(r.subject)}</td><td>${fmtMath(r.quizTitle)}</td><td>${scoreBadge(r.score)}</td><td>${statusBadge(r.status)}</td></tr>`).join("") : emptyRow(9, t("msgNoQuiz"));
 
   const clsF = (document.getElementById("tchSumClassFilter") || {}).value || "ALL";
+  const subjF = (document.getElementById("tchSumSubjectFilter") || {}).value || "ALL";
   const srch = String((document.getElementById("tchSumSearch") || {}).value || "").trim().toLowerCase();
   const filteredStus = stus.filter(s => {
     const okCls = clsF === "ALL" || normalizeClassKey(s.studentClass) === clsF;
+    const uid = String(s.userId || "").trim().toUpperCase();
+    const okSubj = subjF === "ALL" || progs.some(p => String(p.userId).trim().toUpperCase() === uid && String(p.subject || "").trim().toLowerCase() === subjF.toLowerCase())
+      || qz.some(r => String(r.userId).trim().toUpperCase() === uid && String(r.subject || "").trim().toLowerCase() === subjF.toLowerCase());
     const okSrch = !srch || String(s.name).toLowerCase().includes(srch) || String(s.userId).toLowerCase().includes(srch);
-    return okCls && okSrch;
+    return okCls && okSubj && okSrch;
   });
   window._tchSummaryRows = filteredStus.map(s => {
     const uid = String(s.userId).trim().toUpperCase();
@@ -1696,6 +1976,7 @@ function renderTeacherDash() {
     <td><strong>${esc(row.avgPct)}</strong></td><td>${fmtMath(row.latestTitle)}</td>
     <td>${scoreBadge(row.latestScore)}</td><td>${statusBadge(row.latestStatus)}</td></tr>`).join("") : emptyRow(10, t("msgNoMatchingStudents"));
   if (currentLang === "bn") translateTableHeaders(true);
+  renderTeacherOrg();
 }
 document.getElementById("tchAddStuForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -1886,6 +2167,273 @@ async function publishChapterToCloudRepo() {
   } catch (err) { showMsg("bldMsg", err && err.message ? err.message : "Upload failed.", "error"); }
 }
 
+/* ---------- Admin Systematic Hierarchy: Class → Subject → Content / Tests ---------- */
+const ADM_CLASSES_KEY = "sidhi_v41_custom_classes";
+function loadAdmCustomClasses() {
+  try { admCustomClasses = JSON.parse(localStorage.getItem(ADM_CLASSES_KEY) || "[]"); } catch (e) { admCustomClasses = []; }
+  if (!Array.isArray(admCustomClasses)) admCustomClasses = [];
+}
+function saveAdmCustomClasses() {
+  try { localStorage.setItem(ADM_CLASSES_KEY, JSON.stringify(admCustomClasses)); } catch (e) {}
+}
+function openAdmClass(cls) {
+  admNav.view = "subjects"; admNav.cls = normalizeClassKey(cls); admNav.subject = ""; admNav.mode = "learn";
+  renderAdminOrg();
+}
+function openAdmSubject(subj) {
+  admNav.view = "detail"; admNav.subject = String(subj || ""); admNav.mode = "learn";
+  renderAdminOrg();
+}
+function setAdmOrgMode(mode) { admNav.mode = mode === "test" ? "test" : "learn"; renderAdminOrg(); }
+function admOrgBack() { admNav.view = "subjects"; admNav.subject = ""; renderAdminOrg(); }
+function admOrgHome() { admNav.view = "classes"; admNav.cls = ""; admNav.subject = ""; renderAdminOrg(); }
+function orgMsg(txt, type = "success") { showMsg("orgMsg", txt, type); }
+
+function addAdmClass() {
+  const inp = document.getElementById("orgNewClass");
+  const raw = String((inp || {}).value || "").trim();
+  if (!raw) { orgMsg(t("msgEnterClassName"), "error"); return; }
+  const cls = /^class\s*\d+/i.test(raw) ? normalizeClassKey(raw) : raw;
+  const all = getAllOrgClasses();
+  if (all.some(c => c.toLowerCase() === cls.toLowerCase())) { orgMsg(t("msgClassExists"), "error"); return; }
+  admCustomClasses.push(cls); saveAdmCustomClasses();
+  if (inp) inp.value = "";
+  admNav.view = "classes";
+  renderAdminDash();
+  orgMsg(`${t("msgClassAdded")} ${cls}`, "success");
+}
+async function delAdmClass(cls) {
+  const cKey = normalizeClassKey(cls);
+  if (!confirmDelete(`${t("msgConfirmDelClass")}\n${cKey}`)) return;
+  admCustomClasses = admCustomClasses.filter(c => normalizeClassKey(c) !== cKey);
+  saveAdmCustomClasses();
+  const chIds = db.chapters.filter(c => normalizeClassKey(c.studentClass) === cKey).map(c => c.chapterId);
+  const exIds = db.exams.filter(e => normalizeClassKey(e.studentClass) === cKey).map(e => e.examId);
+  db.chapters = db.chapters.filter(c => normalizeClassKey(c.studentClass) !== cKey);
+  db.exams = db.exams.filter(e => normalizeClassKey(e.studentClass) !== cKey);
+  admNav = { view: "classes", cls: "", subject: "", mode: "learn" };
+  rebuildLiveSubjectsFromDb();
+  renderAdminDash();
+  for (const id of chIds) await postApi({ action: "deleteChapter", chapterId: id });
+  for (const id of exIds) await postApi({ action: "deleteExam", examId: id });
+  orgMsg(`${t("msgClassDeleted")} ${cKey}`, "success");
+  toast(t("toastDeleted"), "success");
+}
+async function addAdmSubjectOrg() {
+  const cls = admNav.cls;
+  const inp = document.getElementById("orgNewSubject");
+  const subj = String((inp || {}).value || "").trim();
+  if (!subj) { orgMsg(t("msgEnterSubjectName"), "error"); return; }
+  const existing = getSubjectsForOrg(cls);
+  if (existing.some(s => s.toLowerCase() === subj.toLowerCase())) { orgMsg(t("msgSubjectExists"), "error"); return; }
+  const mgrCls = document.getElementById("mgrClass"), mgrInp = document.getElementById("mgrNewSubject");
+  if (mgrCls) mgrCls.value = cls;
+  if (mgrInp) mgrInp.value = subj;
+  await addSubjectForClass();
+  if (inp) inp.value = "";
+  admNav.view = "subjects";
+  renderAdminOrg();
+  orgMsg(`${t("msgSubjectAdded")} ${subj}`, "success");
+}
+async function addAdmChapterOrg() {
+  const cls = admNav.cls, subj = admNav.subject;
+  if (!cls || !subj) { orgMsg(t("msgSelectSubjectFirst"), "error"); return; }
+  const chNo = normalizeChapterNo((document.getElementById("orgChNo") || {}).value || "1");
+  const title = String((document.getElementById("orgChTitle") || {}).value || "").trim();
+  const module = String((document.getElementById("orgModule") || {}).value || "").trim() || "Module 1";
+  const notes = String((document.getElementById("orgNotes") || {}).value || "").trim();
+  const contentUrl = String((document.getElementById("orgContentUrl") || {}).value || "").trim();
+  if (!title) { orgMsg(t("msgEnterChapterTitle"), "error"); return; }
+  if (contentUrl && !sanitizeHttpUrl(contentUrl)) { orgMsg(t("msgInvalidUrl"), "error"); return; }
+  const rec = {
+    action: "addChapter", chapterId: "CH" + Date.now(),
+    studentClass: cls, subject: subj, chapterNo: chNo, title, module,
+    contentUrl: sanitizeHttpUrl(contentUrl) || "", notes, active: "Yes"
+  };
+  await postApi(rec);
+  db.chapters.unshift(rec);
+  ["orgChTitle", "orgNotes", "orgContentUrl"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  renderAdminDash();
+  orgMsg(`${t("msgChapterSaved")} ${cls} → ${subj} → ${t("lblChapter")} ${chNo}`, "success");
+}
+async function addAdmTestOrg() {
+  const cls = admNav.cls, subj = admNav.subject;
+  if (!cls || !subj) { orgMsg(t("msgSelectSubjectFirst"), "error"); return; }
+  const ch = normalizeChapterNo((document.getElementById("orgTestChNo") || {}).value || "1");
+  const title = String((document.getElementById("orgTestTitle") || {}).value || "").trim();
+  const setName = String((document.getElementById("orgTestSet") || {}).value || "").trim();
+  const timeMin = Number((document.getElementById("orgTestTime") || {}).value || 15) || 15;
+  const passPct = Number((document.getElementById("orgTestPass") || {}).value || 40) || 40;
+  const qText = String((document.getElementById("orgTestQ") || {}).value || "").trim();
+  const opts = ["orgTestO1", "orgTestO2", "orgTestO3", "orgTestO4"].map(id => String((document.getElementById(id) || {}).value || "").trim()).filter(Boolean);
+  const ansLetter = (document.getElementById("orgTestAns") || {}).value || "A";
+  const marks = Number((document.getElementById("orgTestMarks") || {}).value || 1) || 1;
+  if (!title) { orgMsg(t("msgEnterTestTitle"), "error"); return; }
+  let questions = [];
+  if (qText) {
+    if (opts.length < 2) { orgMsg(t("msgNeedOptions"), "error"); return; }
+    const answer = opts[Math.min(opts.length - 1, Math.max(0, "ABCD".indexOf(ansLetter)))] || opts[0];
+    questions = [{ type: "MCQ", question: qText, options: opts, answer, marks }];
+  }
+  const rec = {
+    action: "addExam", examId: "EX" + Date.now(),
+    studentClass: cls, subject: subj, chapter: ch,
+    title: setName && !title.toLowerCase().includes(setName.toLowerCase()) ? `${title} (${setName})` : title,
+    timeMin, passPct, negMarks: 0, minReset: "Yes", questions, active: "Yes"
+  };
+  await postApi(rec);
+  db.exams.unshift(rec);
+  ["orgTestTitle", "orgTestQ", "orgTestO1", "orgTestO2", "orgTestO3", "orgTestO4"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  admNav.mode = "test";
+  renderAdminDash();
+  orgMsg(`${t("msgTestSaved")} ${cls} → ${subj} → ${t("lblChapter")} ${ch}`, "success");
+}
+function renderAdminOrg() {
+  if (!document.getElementById("admOrgView")) return;
+  const classes = getAllOrgClasses();
+  const crumbs = [];
+  if (admNav.view !== "classes") crumbs.push(`<button type="button" class="btn btn-outline btn-sm-exit" onclick="admOrgHome()">${esc(t("allClasses"))}</button>`);
+  if (admNav.view === "detail") crumbs.push(`<button type="button" class="btn btn-outline btn-sm-exit" onclick="admOrgBack()">${esc(t("crumbAllSubjects"))}</button>`);
+  const crumbBar = document.getElementById("orgCrumbs");
+  if (crumbBar) crumbBar.innerHTML = crumbs.join("");
+  const titleEl = document.getElementById("orgCrumbTitle"), subEl = document.getElementById("orgCrumbSub");
+  const vClasses = document.getElementById("orgViewClasses"), vSubjects = document.getElementById("orgViewSubjects"), vDetail = document.getElementById("orgViewDetail");
+  vClasses.classList.add("hidden"); vSubjects.classList.add("hidden"); vDetail.classList.add("hidden");
+  const show = el => el.classList.remove("hidden");
+  if (admNav.view === "classes" || !admNav.cls) {
+    admNav.view = "classes";
+    show(vClasses);
+    titleEl.textContent = t("orgClassTitle");
+    subEl.textContent = t("orgClassSub");
+    document.getElementById("orgClassGrid").innerHTML = classes.map(cls => {
+      const subs = getSubjectsForOrg(cls);
+      const chs = db.chapters.filter(c => normalizeClassKey(c.studentClass) === cls && !isPlaceholderChapter(c)).length;
+      const exs = db.exams.filter(e => normalizeClassKey(e.studentClass) === cls).length;
+      return `<div class="subject-card org-card-class" role="button" tabindex="0" onclick="openAdmClass('${jsAttr(cls)}')" onkeydown="if(event.key==='Enter')openAdmClass('${jsAttr(cls)}')">
+        <div class="subject-card-top"><span class="subject-icon" aria-hidden="true">🏫</span>
+          <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelClass"))}" onclick="event.stopPropagation();delAdmClass('${jsAttr(cls)}')">✕</button></div>
+        <strong>${esc(cls)}</strong>
+        <div class="org-pills"><span class="lms-badge">${subs.length} ${esc(t("subjectsTitle"))}</span><span class="lms-badge">${chs} ${esc(t("unitChapters"))}</span><span class="lms-badge">${exs} ${esc(t("unitTests"))}</span></div>
+        <span class="subject-open">${esc(t("openSubjects"))}</span>
+      </div>`;
+    }).join("");
+    return;
+  }
+  const cls = admNav.cls;
+  const subs = getSubjectsForOrg(cls);
+  if (admNav.view === "subjects" || !admNav.subject || !subs.includes(admNav.subject)) {
+    admNav.view = "subjects";
+    admNav.subject = subs.includes(admNav.subject) ? admNav.subject : "";
+    show(vSubjects);
+    titleEl.textContent = `${cls} — ${t("subjectsTitle")}`;
+    subEl.textContent = t("orgSubjectsSub");
+    document.getElementById("orgSubjectGrid").innerHTML = subs.length ? subs.map(subj => {
+      const sLow = subj.toLowerCase();
+      const chs = db.chapters.filter(c => normalizeClassKey(c.studentClass) === cls && String(c.subject || "").trim().toLowerCase() === sLow && !isPlaceholderChapter(c));
+      const exs = db.exams.filter(e => normalizeClassKey(e.studentClass) === cls && String(e.subject || "").trim().toLowerCase() === sLow);
+      return `<div class="chapter-card org-card-subject" style="cursor:default;" role="button" tabindex="0" onclick="openAdmSubject('${jsAttr(subj)}')" onkeydown="if(event.key==='Enter')openAdmSubject('${jsAttr(subj)}')">
+        <span class="subject-card-top"><span class="lms-badge">📘 ${esc(t("lblSubject"))}</span>
+          <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelSubject"))}" onclick="event.stopPropagation();delSubject('${jsAttr(cls)}','${jsAttr(subj)}')">✕</button></span>
+        <strong>${esc(subj)}</strong>
+        <div class="org-pills"><span class="lms-badge">${chs.length} ${esc(t("unitChapters"))}</span><span class="lms-badge">${exs.length} ${esc(t("unitTests"))}</span></div>
+        <span class="subject-open">${esc(t("chooseLearnTest"))}</span>
+      </div>`;
+    }).join("") : `<p class="subtitle">${esc(t("orgNoSubjects"))}</p>`;
+    return;
+  }
+  const subj = admNav.subject, sLow = subj.toLowerCase();
+  show(vDetail);
+  titleEl.textContent = `${cls} → ${subj}`;
+  subEl.textContent = t("chooseLearnTest");
+  const isLearn = admNav.mode !== "test";
+  const chs = db.chapters.filter(c => normalizeClassKey(c.studentClass) === cls && String(c.subject || "").trim().toLowerCase() === sLow && !isPlaceholderChapter(c))
+    .sort((a, b) => compareChapterVal(a.chapterNo, b.chapterNo) || moduleSortNum(a.module) - moduleSortNum(b.module) || String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true }));
+  const exs = db.exams.filter(e => normalizeClassKey(e.studentClass) === cls && String(e.subject || "").trim().toLowerCase() === sLow)
+    .sort((a, b) => compareChapterVal(a.chapter, b.chapter) || String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true }));
+  const chNums = Array.from(new Set(chs.map(c => normalizeChapterNo(c.chapterNo)))).sort(compareChapterVal);
+  const exChs = Array.from(new Set(exs.map(e => normalizeChapterNo(e.chapter)))).sort(compareChapterVal);
+  const btnLearn = document.getElementById("btnOrgModeLearn"), btnTest = document.getElementById("btnOrgModeTest");
+  if (btnLearn) btnLearn.classList.toggle("active", isLearn);
+  if (btnTest) btnTest.classList.toggle("active", !isLearn);
+
+  const learnForm = `<div class="lms-card">
+      <div class="org-section-head"><strong>➕ ${esc(t("orgAddChTitle"))}</strong><span class="lms-badge">${esc(cls)} → ${esc(subj)}</span></div>
+      <form id="orgAddChForm" class="form-row-2" onsubmit="event.preventDefault();addAdmChapterOrg();" novalidate>
+        <div class="form-group"><label for="orgChNo">${esc(t("lblChNo"))}</label><input type="text" id="orgChNo" placeholder="e.g. 1" value="${chNums.length ? esc(chNums[chNums.length - 1]) : "1"}" /></div>
+        <div class="form-group"><label for="orgChTitle">${esc(t("lblChTitle"))}</label><input type="text" id="orgChTitle" placeholder="e.g. Real Numbers" /></div>
+        <div class="form-group"><label for="orgModule">${esc(t("lblModule"))}</label><input type="text" id="orgModule" value="Module 1" /></div>
+        <div class="form-group"><label for="orgContentUrl">${esc(t("lblContentUrl"))}</label><input type="url" id="orgContentUrl" placeholder="https://..." /></div>
+        <div class="form-group" style="grid-column:1/-1;"><label for="orgNotes">${esc(t("lblNotes"))}</label><input type="text" id="orgNotes" placeholder="${esc(t("phNotes"))}" /></div>
+        <div class="toolbar" style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">${esc(t("btnOrgAddChapter"))}</button>
+          <button class="btn btn-outline" type="button" onclick="switchAdminTab('builder')">${esc(t("admBuilderTab"))} →</button></div>
+      </form>
+    </div>`;
+  const learnBody = chs.length ? chNums.map(ch => {
+    const list = chs.filter(c => normalizeChapterNo(c.chapterNo) === ch);
+    const baseTitle = baseChapterTitle(list[0] ? list[0].title : "");
+    return `<div class="subj-block" style="margin-top:10px;">
+      <div class="subj-header"><span class="subj-title">${esc(t("lblChapter"))} ${esc(ch)}${baseTitle ? " · " + fmtMath(baseTitle) : ""}</span>
+        <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelAllChapter"))}" onclick="delChGroup('${jsAttr(cls)}','${jsAttr(subj)}','${jsAttr(ch)}')">${esc(t("btnDelAllChapter"))}</button></div>
+      <div class="mod-list">${list.map(c => {
+        const isAct = c.active !== "No";
+        return `<div class="mod-tile">
+          <div class="toolbar toolbar-between"><span class="lms-badge ${isAct ? "" : "done-badge"}">${esc(c.module || "Module 1")}${isAct ? "" : " · Hidden"}</span>
+            <span class="toolbar" style="gap:5px;"><button type="button" class="btn-ok-sm" style="background:${isAct ? "#15803d" : "#4b5563"};" onclick="toggleChActive('${jsAttr(c.chapterId)}','${isAct ? "No" : "Yes"}')">${isAct ? "Active" : "Hidden"}</button>
+            <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelChapter"))}" onclick="delCh('${jsAttr(c.chapterId)}')">✕</button></span></div>
+          <strong style="font-size:0.9rem;">${fmtMath(c.title)}</strong>
+          ${c.notes ? `<span class="subtitle">${esc(c.notes)}</span>` : ""}
+          ${c.contentUrl ? `<a href="${esc(sanitizeHttpUrl(c.contentUrl))}" target="_blank" rel="noopener" class="btn btn-outline btn-sm-exit">${esc(t("btnOpen"))} ↗</a>` : ""}
+        </div>`;
+      }).join("")}</div>
+    </div>`;
+  }).join("") : `<p class="subtitle" style="margin-top:10px;">${esc(t("orgNoChapters"))}</p>`;
+
+  const testForm = `<div class="lms-card">
+      <div class="org-section-head"><strong>➕ ${esc(t("orgAddTestTitle"))}</strong><span class="lms-badge">${esc(cls)} → ${esc(subj)}</span></div>
+      <form id="orgAddTestForm" onsubmit="event.preventDefault();addAdmTestOrg();" novalidate>
+        <div class="form-row-2">
+          <div class="form-group"><label for="orgTestChNo">${esc(t("lblChNo"))}</label><input type="text" id="orgTestChNo" placeholder="e.g. 1" value="${exChs.length ? esc(exChs[exChs.length - 1]) : "1"}" /></div>
+          <div class="form-group"><label for="orgTestTitle">${esc(t("lblTestTitle"))}</label><input type="text" id="orgTestTitle" placeholder="e.g. Chapter 1 MCQ Test" /></div>
+          <div class="form-group"><label for="orgTestSet">${esc(t("lblSetLabel"))}</label><input type="text" id="orgTestSet" placeholder="e.g. Set 1" value="Set 1" /></div>
+          <div class="form-group"><label for="orgTestTime">${esc(t("lblMin"))}</label><input type="number" id="orgTestTime" value="15" min="1" /></div>
+          <div class="form-group"><label for="orgTestPass">${esc(t("lblPassPct"))}</label><input type="number" id="orgTestPass" value="40" min="1" max="100" /></div>
+        </div>
+        <div class="form-group"><label for="orgTestQ">${esc(t("orgQ1Hint"))}</label><input type="text" id="orgTestQ" placeholder="${esc(t("orgQ1Hint"))}" /></div>
+        <div class="form-row-2">
+          <div class="form-group"><label for="orgTestO1">${esc(t("lblOpt1"))}</label><input type="text" id="orgTestO1" /></div>
+          <div class="form-group"><label for="orgTestO2">${esc(t("lblOpt2"))}</label><input type="text" id="orgTestO2" /></div>
+          <div class="form-group"><label for="orgTestO3">${esc(t("lblOpt3"))}</label><input type="text" id="orgTestO3" /></div>
+          <div class="form-group"><label for="orgTestO4">${esc(t("lblOpt4"))}</label><input type="text" id="orgTestO4" /></div>
+          <div class="form-group"><label for="orgTestAns">${esc(t("lblCorrect"))}</label><select id="orgTestAns"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+          <div class="form-group"><label for="orgTestMarks">${esc(t("lblMarks"))}</label><input type="number" id="orgTestMarks" value="1" min="1" /></div>
+        </div>
+        <div class="toolbar"><button class="btn btn-primary" type="submit">${esc(t("btnOrgAddTest"))}</button>
+          <button class="btn btn-outline" type="button" onclick="switchAdminTab('exams')">${esc(t("btnImportEx"))} →</button></div>
+      </form>
+    </div>`;
+  const testBody = exs.length ? exChs.map(ch => {
+    const list = exs.filter(e => normalizeChapterNo(e.chapter) === ch);
+    return `<div class="subj-block" style="margin-top:10px;">
+      <div class="subj-header"><span class="subj-title">${esc(t("lblChapter"))} ${esc(ch)} · ${list.length} ${esc(t("unitTests"))}</span>
+        <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelAllPapers"))}" onclick="delExGroup('${jsAttr(cls)}','${jsAttr(subj)}','${jsAttr(ch)}')">${esc(t("btnDelAllPapers"))}</button></div>
+      <div class="quick-list">${list.map(ex => {
+        const isAct = ex.active !== "No";
+        return `<div class="quick-item"><span>📝 ${fmtMath(ex.title)} · ${(ex.questions || []).length} ${esc(t("lblQuestions"))}${ex.setName ? " · " + esc(ex.setName) : ""}</span>
+          <span class="toolbar" style="gap:5px;"><button type="button" class="btn-ok-sm" style="background:${isAct ? "#15803d" : "#4b5563"};" onclick="toggleExActive('${jsAttr(ex.examId)}','${isAct ? "No" : "Yes"}')">${isAct ? "Active" : "Hidden"}</button>
+          <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelPaper"))}" onclick="delEx('${jsAttr(ex.examId)}')">✕</button></span></div>`;
+      }).join("")}</div>
+    </div>`;
+  }).join("") : `<p class="subtitle" style="margin-top:10px;">${esc(t("orgNoTests"))}</p>`;
+
+  document.getElementById("orgDetailBody").innerHTML = `<div class="choice-hub chapter-choice-hub">
+      <button type="button" id="btnOrgModeLearn" class="choice-card choice-learn" onclick="setAdmOrgMode('learn')">
+        <div class="choice-icon" aria-hidden="true">📚</div><div class="choice-title">${esc(t("orgLearnTitle"))}</div><div class="choice-sub">${esc(t("orgLearnSub"))}</div>
+      </button>
+      <button type="button" id="btnOrgModeTest" class="choice-card choice-test" onclick="setAdmOrgMode('test')">
+        <div class="choice-icon" aria-hidden="true">📝</div><div class="choice-title">${esc(t("orgTestTitle"))}</div><div class="choice-sub">${esc(t("orgTestSub"))}</div>
+      </button>
+    </div>${isLearn ? learnForm + learnBody : testForm + testBody}`;
+}
 function renderAdminDash() {
   document.getElementById("admStatStu").textContent = db.students.length;
   document.getElementById("admStatCh").textContent = db.chapters.length;
@@ -1895,6 +2443,7 @@ function renderAdminDash() {
   rebuildLiveSubjectsFromDb();
   refreshSubjectDropdowns();
   renderAdminSubjectExplorer();
+  renderAdminOrg();
 
   const chSort = (document.getElementById("admChSort") || {}).value || "chapter";
   const sortedChapters = chSort === "recent" ? db.chapters.slice() : db.chapters.slice().sort((a, b) => {
@@ -2461,6 +3010,7 @@ async function boot() {
   const missing = enKeys.filter(k => !bnKeys.includes(k));
   if (missing.length) console.warn("SIDHI i18n missing BN keys:", missing);
   loadGhSettings();
+  loadAdmCustomClasses();
   loadSettingsForm();
   setLanguageSafe();
   await Promise.all([syncAll(), flushPendingSync()]);

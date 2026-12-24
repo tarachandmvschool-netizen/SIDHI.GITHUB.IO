@@ -218,6 +218,17 @@ tbody tr:last-child td { border-bottom: none; }
 .subject-card:hover, .chapter-card:hover { transform: translateY(-2px); border-color: var(--blue); background: rgba(59,130,246,0.10); }
 .chapter-card { border-top-color: var(--red); }
 .chapter-card:hover { border-color: var(--red); background: rgba(229,9,20,0.10); }
+.org-card-class { border-top-color: #f59e0b; }
+.org-card-class:hover { border-color: #f59e0b; background: rgba(245,158,11,0.10); }
+.org-card-subject { border-top-color: var(--blue); }
+.org-card-metric { border-top-color: #10b981; }
+.org-card-metric:hover { border-color: #10b981; background: rgba(16,185,129,0.10); }
+.org-pills { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.org-banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.org-add-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 10px 0 14px; }
+.org-add-form .form-group { flex: 1 1 200px; margin: 0; }
+.org-section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0 8px; }
+.org-section-head strong { font-size: 0.96rem; }
 .subject-card-top { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px; }
 .subject-icon { font-size: 1.6rem; line-height: 1; }
 .subject-card strong, .chapter-card strong { font-size: 1.02rem; font-weight: 800; line-height: 1.35; }

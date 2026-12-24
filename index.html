@@ -313,13 +313,26 @@
             <div class="stat-box"><span class="stat-label" data-i18n="statAvgScore">Average Score</span><span id="tchStatAvg" class="stat-value">—</span></div>
           </div>
           <div class="sub-tab-bar" role="tablist">
-            <button id="btnTchSummaryTab" class="sub-tab-btn active" type="button" onclick="switchTeacherDashTab('summary')" data-i18n="tchSummaryTab">Progress Summary</button>
+            <button id="btnTchOrgTab" class="sub-tab-btn active" type="button" onclick="switchTeacherDashTab('org')" data-i18n="tchOrgTab">Class &amp; Subject Manager</button>
+            <button id="btnTchSummaryTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('summary')" data-i18n="tchSummaryTab">Progress Summary</button>
             <button id="btnTchStudentsTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('students')" data-i18n="tchStudentsTab">My Students</button>
             <button id="btnTchProgressTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('progress')" data-i18n="tchProgressTab">Chapter Logs</button>
             <button id="btnTchQuizTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('quiz')" data-i18n="tchQuizTab">Exam Logs</button>
             <button id="btnTchAddStuTab" class="sub-tab-btn" type="button" onclick="switchTeacherDashTab('add')" data-i18n="tchAddStuTab">+ Add Student</button>
           </div>
-          <div id="tchSummaryView">
+
+          <!-- Teacher: Class -> Subject -> Progress / Results -->
+          <div id="tchOrgView">
+            <div class="org-banner">
+              <div><strong id="tchOrgCrumbTitle">My Classes</strong><p class="subtitle" id="tchOrgCrumbSub">Choose a class to see its subjects and student performance.</p></div>
+              <div class="crumb-bar" id="tchOrgCrumbs"></div>
+            </div>
+            <div id="tchOrgViewClasses"></div>
+            <div id="tchOrgViewSubjects" class="hidden"></div>
+            <div id="tchOrgViewDetail" class="hidden"></div>
+          </div>
+
+          <div id="tchSummaryView" class="hidden">
             <div class="toolbar toolbar-between">
               <div class="toolbar">
                 <select id="tchSumClassFilter" onchange="renderTeacherDash()" style="width:auto;padding:8px 10px;">
@@ -330,6 +343,7 @@
                   <option value="Class 7" data-i18n="cls7">Class 7</option><option value="Class 8" data-i18n="cls8">Class 8</option>
                   <option value="Class 9" data-i18n="cls9">Class 9</option><option value="Class 10" data-i18n="cls10">Class 10</option>
                 </select>
+                <select id="tchSumSubjectFilter" onchange="renderTeacherDash()" style="width:auto;padding:8px 10px;"><option value="ALL" data-i18n="allSubjects">All Subjects</option></select>
                 <input type="text" id="tchSumSearch" placeholder="Search Name or User ID..." data-i18n-ph="phSearch" oninput="renderTeacherDash()" style="width:200px;padding:8px 10px;" />
               </div>
               <div class="toolbar">
@@ -352,9 +366,17 @@
             <div class="table-wrap"><table><thead><tr><th>#</th><th>Class</th><th>Name</th><th>User ID</th><th>Password</th><th>WhatsApp</th><th>Action</th></tr></thead><tbody id="tchStuBody"></tbody></table></div>
           </div>
           <div id="tchProgressView" class="hidden">
+            <div class="toolbar" style="margin-bottom:8px;">
+              <select id="tchProgClass" onchange="renderTeacherDash()" style="width:auto;padding:7px 10px;"><option value="ALL" data-i18n="allClasses">All Classes</option></select>
+              <select id="tchProgSubject" onchange="renderTeacherDash()" style="width:auto;padding:7px 10px;"><option value="ALL" data-i18n="allSubjects">All Subjects</option></select>
+            </div>
             <div class="table-wrap"><table><thead><tr><th>#</th><th>Date</th><th>User ID</th><th>Name</th><th>Class</th><th>Subject</th><th>Chapter</th><th>Status</th></tr></thead><tbody id="tchProgressBody"></tbody></table></div>
           </div>
           <div id="tchQuizView" class="hidden">
+            <div class="toolbar" style="margin-bottom:8px;">
+              <select id="tchQuizClass" onchange="renderTeacherDash()" style="width:auto;padding:7px 10px;"><option value="ALL" data-i18n="allClasses">All Classes</option></select>
+              <select id="tchQuizSubject" onchange="renderTeacherDash()" style="width:auto;padding:7px 10px;"><option value="ALL" data-i18n="allSubjects">All Subjects</option></select>
+            </div>
             <div class="table-wrap"><table><thead><tr><th>#</th><th>Date</th><th>User ID</th><th>Name</th><th>Class</th><th>Subject</th><th>Exam</th><th>Score</th><th>Status</th></tr></thead><tbody id="tchQuizBody"></tbody></table></div>
           </div>
           <div id="tchAddStuView" class="hidden">
@@ -401,9 +423,10 @@
             <div class="stat-box"><span class="stat-label" data-i18n="statExamResults">Exam Results</span><span id="admStatQuiz" class="stat-value">0</span></div>
           </div>
           <div class="sub-tab-bar" role="tablist">
-            <button id="btnAdmBuilderTab" class="sub-tab-btn active" type="button" onclick="switchAdminTab('builder')" data-i18n="admBuilderTab">Content Builder</button>
-            <button id="btnAdmChaptersTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('chapters')" data-i18n="admChaptersTab">Manage Chapters</button>
-            <button id="btnAdmExamsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('exams')" data-i18n="admExamsTab">Manage Exams</button>
+            <button id="btnAdmOrgTab" class="sub-tab-btn active" type="button" onclick="switchAdminTab('org')" data-i18n="admOrgTab">Class → Subject Manager</button>
+            <button id="btnAdmBuilderTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('builder')" data-i18n="admBuilderTab">Publish HTML Lessons</button>
+            <button id="btnAdmChaptersTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('chapters')" data-i18n="admChaptersTab">Bulk Chapters</button>
+            <button id="btnAdmExamsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('exams')" data-i18n="admExamsTab">Bulk Exams</button>
             <button id="btnAdmProgressTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('progress')" data-i18n="admProgressTab">Reading Progress</button>
             <button id="btnAdmQuizTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('quiz')" data-i18n="admQuizTab">Exam Results</button>
             <button id="btnAdmStudentsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('students')" data-i18n="admStudentsTab">Students</button>
@@ -412,8 +435,46 @@
             <button id="btnAdmSettingsTab" class="sub-tab-btn" type="button" onclick="switchAdminTab('settings')" data-i18n="admSettingsTab">Settings</button>
           </div>
 
+          <!-- Admin Systematic Hierarchy: Class -> Subject -> Learning Content / Tests -->
+          <div id="admOrgView">
+            <div class="org-banner">
+              <div><strong id="orgCrumbTitle">Classes</strong><p class="subtitle" id="orgCrumbSub">Pick a Class → add/delete Subjects → open a Subject to manage Learning Content and Tests.</p></div>
+              <div class="crumb-bar" id="orgCrumbs"></div>
+            </div>
+            <div id="orgViewClasses">
+              <form id="orgClassForm" class="org-add-form" onsubmit="event.preventDefault();addAdmClass();" novalidate>
+                <div class="form-group"><label for="orgNewClass"><span data-i18n="lblNewClass">Add New Class</span></label><input type="text" id="orgNewClass" placeholder="e.g. Class 11" /></div>
+                <button class="btn btn-secondary" type="submit" data-i18n="btnAddClass">Add Class</button>
+              </form>
+              <div id="orgClassGrid" class="subject-grid"></div>
+            </div>
+            <div id="orgViewSubjects" class="hidden">
+              <form id="orgSubjectForm" class="org-add-form" onsubmit="event.preventDefault();addAdmSubjectOrg();" novalidate>
+                <div class="form-group"><label for="orgNewSubject"><span data-i18n="lblAddSubject">Add New Subject (for selected class)</span></label><input type="text" id="orgNewSubject" placeholder="e.g. Mathematics, Science, History" data-i18n-ph="phNewSubjectLong" /></div>
+                <button class="btn btn-secondary" type="submit" data-i18n="btnAddSubject">Add Subject</button>
+              </form>
+              <div id="orgSubjectGrid" class="chapter-option-grid"></div>
+            </div>
+            <div id="orgViewDetail" class="hidden">
+              <div class="choice-hub chapter-choice-hub">
+                <button type="button" id="btnOrgModeLearn" class="choice-card choice-learn" onclick="setAdmOrgMode('learn')">
+                  <div class="choice-icon" aria-hidden="true">📚</div>
+                  <div class="choice-title" data-i18n="orgLearnTitle">LEARNING CONTENT</div>
+                  <div class="choice-sub" data-i18n="orgLearnSub">Add, edit, hide or delete chapters &amp; modules</div>
+                </button>
+                <button type="button" id="btnOrgModeTest" class="choice-card choice-test" onclick="setAdmOrgMode('test')">
+                  <div class="choice-icon" aria-hidden="true">📝</div>
+                  <div class="choice-title" data-i18n="orgTestTitle">TEST PAPERS</div>
+                  <div class="choice-sub" data-i18n="orgTestSub">Add MCQ tests, manage or delete exam sets</div>
+                </button>
+              </div>
+              <div id="orgDetailBody"></div>
+            </div>
+            <div id="orgMsg" class="status-banner hidden" role="status"></div>
+          </div>
+
           <!-- Admin Content Builder -->
-          <div id="admBuilderView">
+          <div id="admBuilderView" class="hidden">
             <div class="upload-box">
               <h3 data-i18n="bulkBuilderTitle">Hierarchy: Class → Subject → Chapter → Upload HTML/Folder to Cloud Repo</h3>
               <p class="subtitle" data-i18n="bulkBuilderSub">Creates a live hosted URL for each chapter and updates the Chapters sheet automatically.</p>

@@ -208,6 +208,12 @@ function doPost(e) {
       deleteWhere(SHEETS.exams, r => normalizeClass(String(r[1] || "")) === cls && String(r[2] || "").trim().toLowerCase() === subj);
       return json({ status: "deleted" });
     }
+    if (action === "deleteClass") {
+      const cls = normalizeClass(String(p.studentClass || ""));
+      deleteWhere(SHEETS.chapters, r => normalizeClass(String(r[1] || "")) === cls);
+      deleteWhere(SHEETS.exams, r => normalizeClass(String(r[1] || "")) === cls);
+      return json({ status: "deleted" });
+    }
     if (action === "deleteChapterGroup") {
       const cls = normalizeClass(String(p.studentClass || ""));
       const subj = String(p.subject || "").trim().toLowerCase();

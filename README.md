@@ -46,6 +46,13 @@ A complete, responsive **Student + Teacher + Admin + Contact** learning portal i
 
 ---
 
+## v41.3 Additions — Systematic Admin & Teacher Hierarchy
+- **Admin → Class → Subject Manager** (first tab): a clean step-by-step workflow instead of all tables at once.
+  1. **Classes:** add a new class or delete a class (with all its subjects, learning content and test papers). Click a class to open it.
+  2. **Subjects in that Class:** add or delete any subject. Click a subject to open it.
+  3. **Subject hub:** two clear options — **📚 LEARNING CONTENT** (add chapter/module with optional Content URL & notes, Active/Hidden toggle, delete one module or delete all modules of a chapter, sorted Ch 1 → last) and **📝 TEST PAPERS** (add an MCQ test paper with question/options/answer/marks, Active/Hidden toggle, delete one paper or delete a chapter's papers, sorted Ch 1 → last). Bulk HTML/Excel tools stay in their own tabs, not mixed with daily management.
+- **Teacher → Class & Subject Manager** (first tab): **Classes → Subjects → PROGRESS / RESULTS**. Shows per-student chapter reading progress (chapters read, % bar, latest chapter) and per-student exam results (exam, score, status) scoped to the teacher's school, class and subject. Existing summary/logs tabs also gained **Class** and **Subject** filters, CSV export and print.
+
 ## v41.2 Additions — Student Drill-down (Subjects → Chapters → Learn / Test)
 - The Student **Learn** panel now shows **Subjects only** — no chapter list is expanded on entry. Home quick actions list subjects too.
 - Clicking a **Subject** shows only its **Chapters**, sorted **1 → last**, with chapter read status and module/test counts.

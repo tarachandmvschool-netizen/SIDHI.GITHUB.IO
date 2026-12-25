@@ -27,15 +27,12 @@ let lastDbSignature = "";
 let renderPending = false;
 
 let currentStudent = null;
-  updateHomeBottomNav();
 let stuNav = { view: "subjects", subject: "", chapterNo: "", mode: "learn" };
 let currentTeacher = null;
-  updateHomeBottomNav();
 let tchNav = { view: "classes", cls: "", subject: "", mode: "progress" };
 let admNav = { view: "classes", cls: "", subject: "", mode: "learn" };
 let admCustomClasses = [];
 let isAdmin = false;
-  updateHomeBottomNav();
 let verifiedContactUser = null;
 
 // Exam runner state
@@ -58,6 +55,59 @@ let sessionGhToken = "";
 const I18N = {
   en: {
     brandTitle: "SIDHI", brandSub: "Unified Class 1–10 Learning & Exam Portal",
+    bannerNotice: "NOTICE",
+
+    // Complete Bengali coverage — remaining UI strings
+    footerBrand: "SIDHI · Unified School Learning & Exam Portal",
+    lblWelcome: "Welcome", tchDashHeading: "Teacher Dashboard", admDashHeading: "Master Admin LMS",
+    mgrNoSubjectSel: "Select or add a subject",
+    lblChPrefix: "Ch",
+    mgrSubjectMeta: "Chapters saved under this subject appear below.",
+    msgMgrAddSubjectHint: "Add a subject above to start adding chapters.",
+    lblAddNewSubjectOpt: "+ Add New Subject", lblLesson: "Lesson", selClass: "-- Select Class --",
+    syncConnecting: "Connecting…",
+    btnActive: "Active", btnHidden: "Hidden", btnDelete: "Delete",
+    msgNoChaptersYet: "No chapters yet.", msgNoExamsYet: "No exams yet.", msgNoTeachers: "No teachers.",
+    msgSelectExcelFirst: "Select an Excel/CSV file first.",
+    msgNoValidChapterRows: "No valid chapter rows found.",
+    msgUploadedChapters: "Uploaded {n} chapter(s) successfully!",
+    msgImportFailed: "Import failed:",
+    msgNoValidMcq: "No valid MCQ questions found. Ensure your file has Question, Option1-4, and Answer columns.",
+    msgUploadedExams: "Uploaded {n} exam set(s) successfully!",
+    msgAutoChapters: " (auto-created {n} missing chapter entries)",
+    msgMgrSelectSubjectFirst: "Select or add a subject first.",
+    msgMgrEnterSubject: "Enter a subject name first.",
+    msgMgrSubjectSaved: "Subject \"{s}\" saved under {c}.",
+    msgMgrNoSubjects: "No subjects yet for {c}. Add one above.",
+    msgMgrNoSubSel: "{c} — No Subject Selected",
+    msgMgrNoChaptersSaved: "No chapters saved under this subject yet. Add a chapter name above.",
+    msgMgrEnterChName: "Enter a chapter name.",
+    msgMgrChSaved: "Saved chapter \"{s}\" under {c} → {sub}.",
+    lblModule1: "Module 1", lblChapterNameOnly: "Chapter name only", lblQs: "Qs",
+    msgBldFill: "Fill Subject, Chapter Title, and choose a single .html file or a folder.",
+    msgBldUploading: "Uploading {n} file(s) to {p}...",
+    msgBldPublished: "Published! Live Student URL: {u}",
+    msgUploadFailed: "Upload failed.",
+    msgExCfgFirst: "Configure Cloud Repo Owner/Repo and Token in Content Builder first.",
+    msgExFill: "Enter Test Title and choose a single .html file or a test folder.",
+    msgExSyncing: "Syncing {n} file(s) to {p}...",
+    msgExSynced: "Synced! Live Test URL: {u}",
+    msgSyncFailed: "Sync failed.",
+    lblQuestionOf: "Question {a} of {b}",
+    lblVerifiedInfo: "Verified ✓", lblInfoName: "Name:", lblInfoId: "ID:", lblInfoSchool: "School:",
+    lblConfirmBtn: "Confirm?",
+    continueTitle: "Continue Learning", continueNone: "Your next chapter is ready", btnResume: "Resume",
+    lblAchievements: "Achievements", achFirstChapter: "First Chapter ✓", achFiveChapters: "5 Chapters",
+    achFirstExam: "First Exam", achPerfect: "100% Score",
+    lblActivity: "Recent Activity", lblNoActivity: "No activity yet.", lblPending: "Pending retries",
+    syncLastAt: "Last synced", noticeExam: "Exam", noticeResult: "Result", noticeGeneral: "Notice",
+    lblYourProgress: "Your Progress",
+    phNewClass: "e.g. Class 11", phRepo: "e.g. owner/repository", phToken: "Paste your access token",
+    phPagesBase: "https://portal.example.edu/content", phChTitleShort: "e.g. Real Numbers",
+    phModule1: "e.g. Module 1", phChTest: "e.g. Ch 1 Test", phSet1: "e.g. Set 1",
+    phScriptUrl: "https://script.google.com/macros/s/.../exec", phAdminOnly: "only visible to Admin",
+    phEmailExample: "name@example.com", phCh1Mcq: "e.g. Chapter 1 MCQ Test", phCh1Short: "e.g. 1",
+
     tabStudent: "Student", tabTeacher: "Teacher", tabAdmin: "Admin", tabContact: "Contact",
     noticeLabel: "NOTICE", tabHome: "Home", btnClose: "Close",
     stuHeading: "Student Panel",
@@ -141,6 +191,7 @@ const I18N = {
     demoAuto: "Automatic when offline", demoOn: "Always use demo data", demoOff: "Never (cloud only)",
     btnSaveSettings: "Save Settings", btnExportBackup: "Download Local Data Backup (JSON)",
     securityNote: "Security note: Google Apps Script web apps shared with \"Anyone\" expose sheet data (including credentials) to anyone with the URL. Restrict access to your domain where possible and change the default admin password immediately.",
+    securityNoteHeading: "Security note:",
     cntHeading: "Contact Support",
     cntSub: "Select Student or Teacher, verify User ID & Password, enter your Email ID, and send your query to the school support desk.",
     cntRoleLbl: "Select Role *", btnVerifyAccount: "Verify Account",
@@ -254,6 +305,25 @@ const I18N = {
     msgNeedOptions: "Provide at least 2 options for the MCQ question.",
     msgTestSaved: "Test paper saved:",
     lblDate: "Date", lblScore: "Score", lblStatus: "Status", lblAction: "Action",
+    // v43 features (fixed)
+    btnExtraLearn: "Extra Learn",
+    reviewHeading: "Answer Review ({n} Questions)",
+    lblYourAnswer: "Your answer", lblCorrectAnswer: "Correct",
+    bulkStuTitle: "Bulk Import Students (CSV / XLSX)",
+    bulkStuTchSub: "Columns: <code>Name, Class, Phone, BirthYear</code>. School is set to your school; 5-character ID & Password are auto-generated and downloaded privately.",
+    bulkStuAdmSub: "Columns: <code>Name, Class, School, Phone, BirthYear</code>. Blank School uses the Default School below. Generated credentials are downloaded as a private CSV.",
+    lblBulkDefaultSchool: "Default School for Import (optional)",
+    phSchoolName: "Enter school name",
+    btnImportStu: "Import Students",
+    msgSelectImportFile: "Select a CSV or XLSX file first.",
+    msgSelectDefaultSchool: "Enter a Default School or include a School column in the file.",
+    msgNoValidStuRows: "No valid student rows found.",
+    msgBulkImportDone: "Imported {n} student(s); {bad} row(s) skipped as invalid or duplicate.",
+    msgBulkImportPending: "{n} record(s) could not be confirmed on the server and were queued for retry.",
+    msgCredDownloaded: "Generated credentials downloaded as a CSV — keep it private.",
+    msgBulkImportFailed: "Import failed:",
+    lblTargetClass: "Target Class",
+
     // Session & Promotion (Admin)
     admSessionTab: "Session & Promotion",
     sesPromoteTitle: "🎓 Promote Students to Next Class",
@@ -304,6 +374,59 @@ const I18N = {
   },
   bn: {
     brandTitle: "সিদ্ধি (SIDHI)", brandSub: "প্রথম থেকে দশম শ্রেণির সমন্বিত শিক্ষামঞ্চ",
+    bannerNotice: "বিজ্ঞপ্তি",
+
+    // Complete Bengali coverage — remaining UI strings
+    footerBrand: "SIDHI · প্রথম থেকে দশম শ্রেণির সমন্বিত শিক্ষামঞ্চ",
+    lblWelcome: "স্বাগতম", tchDashHeading: "শিক্ষক ড্যাশবোর্ড", admDashHeading: "মাস্টার অ্যাডমিন এলএমএস",
+    mgrNoSubjectSel: "বিষয় বেছে নিন বা যোগ করুন",
+    lblChPrefix: "অধ্যায়",
+    mgrSubjectMeta: "এই বিষয়ে সংরক্ষিত অধ্যায় নিচে দেখা যাবে।",
+    msgMgrAddSubjectHint: "অধ্যায় যোগ করতে উপর থেকে একটি বিষয় যোগ করুন।",
+    lblAddNewSubjectOpt: "+ নতুন বিষয় যোগ করুন", lblLesson: "পাঠ", selClass: "-- শ্রেণি বেছে নিন --",
+    syncConnecting: "সংযোগ হচ্ছে…",
+    btnActive: "সক্রিয়", btnHidden: "লুকানো", btnDelete: "মুছুন",
+    msgNoChaptersYet: "এখনো কোনো অধ্যায় নেই।", msgNoExamsYet: "এখনো কোনো পরীক্ষা নেই।", msgNoTeachers: "এখনো কোনো শিক্ষক নেই।",
+    msgSelectExcelFirst: "আগে একটি Excel/CSV ফাইল বেছে নিন।",
+    msgNoValidChapterRows: "কোনো সঠিক অধ্যায় সারি পাওয়া যায়নি।",
+    msgUploadedChapters: "{n}টি অধ্যায় সফলভাবে আপলোড হয়েছে!",
+    msgImportFailed: "ইমপোর্ট ব্যর্থ:",
+    msgNoValidMcq: "কোনো সঠিক এমসিকিউ প্রশ্ন পাওয়া যায়নি। ফাইলে Question, Option1-4 ও Answer কলাম আছে কি যাচাই করুন।",
+    msgUploadedExams: "{n}টি পরীক্ষা সেট সফলভাবে আপলোড হয়েছে!",
+    msgAutoChapters: " ({n}টি অনুপস্থিত অধ্যায় স্বয়ংক্রিয়ভাবে তৈরি হয়েছে)",
+    msgMgrSelectSubjectFirst: "আগে একটি বিষয় বেছে নিন বা যোগ করুন।",
+    msgMgrEnterSubject: "আগে বিষয়ের নাম লিখুন।",
+    msgMgrSubjectSaved: "{c} এর অধীনে \"{s}\" বিষয় সংরক্ষিত হয়েছে।",
+    msgMgrNoSubjects: "{c} এর জন্য এখনো কোনো বিষয় নেই। উপরে যোগ করুন।",
+    msgMgrNoSubSel: "{c} — কোনো বিষয় নির্বাচিত নেই",
+    msgMgrNoChaptersSaved: "এই বিষয়ে এখনো কোনো অধ্যায় সংরক্ষিত নেই। উপরে অধ্যায়ের নাম যোগ করুন।",
+    msgMgrEnterChName: "অধ্যায়ের নাম লিখুন।",
+    msgMgrChSaved: "{c} → {sub} এর অধীনে \"{s}\" অধ্যায় সংরক্ষিত হয়েছে।",
+    lblModule1: "মডিউল ১", lblChapterNameOnly: "শুধু অধ্যায়ের নাম", lblQs: "প্রশ্ন",
+    msgBldFill: "বিষয়, অধ্যায়ের শিরোনাম পূরণ করুন এবং একটি .html ফাইল বা ফোল্ডার বেছে নিন।",
+    msgBldUploading: "{p} এ {n}টি ফাইল আপলোড হচ্ছে…",
+    msgBldPublished: "প্রকাশিত! শিক্ষার্থী লিংক: {u}",
+    msgUploadFailed: "আপলোড ব্যর্থ।",
+    msgExCfgFirst: "আগে কনটেন্ট বিল্ডারে ক্লাউড রেপো তথ্য ও টোকেন সেট করুন।",
+    msgExFill: "পরীক্ষার শিরোনাম লিখুন এবং একটি .html ফাইল বা পরীক্ষা ফোল্ডার বেছে নিন।",
+    msgExSyncing: "{p} এ {n}টি ফাইল সিঙ্ক হচ্ছে…",
+    msgExSynced: "সিঙ্ক সম্পন্ন! পরীক্ষার লিংক: {u}",
+    msgSyncFailed: "সিঙ্ক ব্যর্থ।",
+    lblQuestionOf: "প্রশ্ন {a} / {b}",
+    lblVerifiedInfo: "যাচাই সম্পন্ন ✓", lblInfoName: "নাম:", lblInfoId: "আইডি:", lblInfoSchool: "বিদ্যালয়:",
+    lblConfirmBtn: "নিশ্চিত?",
+    continueTitle: "পড়াশোনা চালিয়ে যান", continueNone: "আপনার পরবর্তী অধ্যায় প্রস্তুত", btnResume: "চালিয়ে যান",
+    lblAchievements: "অর্জনসমূহ", achFirstChapter: "প্রথম অধ্যায় ✓", achFiveChapters: "৫টি অধ্যায়",
+    achFirstExam: "প্রথম পরীক্ষা", achPerfect: "১০০% নম্বর",
+    lblActivity: "সাম্প্রতিক কার্যক্রম", lblNoActivity: "এখনো কোনো কার্যক্রম নেই।", lblPending: "বাকি পুনরায় চেষ্টা",
+    syncLastAt: "সর্বশেষ সিঙ্ক", noticeExam: "পরীক্ষা", noticeResult: "ফলাফল", noticeGeneral: "বিজ্ঞপ্তি",
+    lblYourProgress: "আপনার অগ্রগতি",
+    phNewClass: "যেমন একাদশ শ্রেণি", phRepo: "যেমন owner/repository", phToken: "অ্যাক্সেস টোকেন পেস্ট করুন",
+    phPagesBase: "https://portal.example.edu/content", phChTitleShort: "যেমন বাস্তব সংখ্যা",
+    phModule1: "যেমন মডিউল ১", phChTest: "যেমন অধ্যায় ১ পরীক্ষা", phSet1: "যেমন সেট ১",
+    phScriptUrl: "https://script.google.com/macros/s/.../exec", phAdminOnly: "শুধু অ্যাডমিনের জন্য দৃশ্যমান",
+    phEmailExample: "name@example.com", phCh1Mcq: "যেমন অধ্যায় ১ বহুনির্বাচনী পরীক্ষা", phCh1Short: "যেমন ১",
+
     tabStudent: "ছাত্র-ছাত্রী", tabTeacher: "শিক্ষক", tabAdmin: "অ্যাডমিন", tabContact: "যোগাযোগ",
     noticeLabel: "বিজ্ঞপ্তি", tabHome: "হোম", btnClose: "বন্ধ করুন",
     stuHeading: "ছাত্র-ছাত্রী প্যানেল",
@@ -387,6 +510,7 @@ const I18N = {
     demoAuto: "অফলাইনে স্বয়ংক্রিয়", demoOn: "সবসময় ডেমো তথ্য", demoOff: "কখনোই নয় (শুধু ক্লাউড)",
     btnSaveSettings: "সেটিংস সংরক্ষণ", btnExportBackup: "লোকাল তথ্যের ব্যাকআপ (JSON) ডাউনলোড",
     securityNote: "নিরাপত্তা সতর্কতা: \"যেকেউ\"র জন্য খোলা Google Apps Script ওয়েব অ্যাপের তথ্য (আইডি/পাসওয়ার্ডসহ) URL জানা যেকেউ দেখতে পারে। ডিফল্ট অ্যাডমিন পাসওয়ার্ড অবিলম্বে বদলান।",
+    securityNoteHeading: "নিরাপত্তা সতর্কতা:",
     cntHeading: "সহায়তা ও যোগাযোগ",
     cntSub: "ছাত্র বা শিক্ষক নির্বাচন করুন, আইডি ও পাসওয়ার্ড যাচাই করুন, আপনার ইমেইল দিন এবং স্কুল সহায়তা কক্ষে প্রশ্ন পাঠান।",
     cntRoleLbl: "ভূমিকা নির্বাচন করুন *", btnVerifyAccount: "অ্যাকাউন্ট যাচাই করুন",
@@ -499,6 +623,25 @@ const I18N = {
     msgNeedOptions: "এমসিকিউ প্রশ্নের জন্য অন্তত ২টি বিকল্প দিন।",
     msgTestSaved: "পরীক্ষাপত্র সংরক্ষিত:",
     lblDate: "তারিখ", lblScore: "নম্বর", lblStatus: "অবস্থা", lblAction: "কাজ",
+    // v43 features (fixed)
+    btnExtraLearn: "অতিরিক্ত পড়াশোনা",
+    reviewHeading: "উত্তর পর্যালোচনা ({n} প্রশ্ন)",
+    lblYourAnswer: "আপনার উত্তর", lblCorrectAnswer: "সঠিক উত্তর",
+    bulkStuTitle: "শিক্ষার্থী বাল্ক ইমপোর্ট (CSV / XLSX)",
+    bulkStuTchSub: "কলাম: <code>Name, Class, Phone, BirthYear</code>। বিদ্যালয় আপনার বিদ্যালয় হিসেবে নির্ধারিত হবে; ৫-অক্ষরের আইডি ও পাসওয়ার্ড স্বয়ংক্রিয়ভাবে তৈরি করে গোপনে ডাউনলোড করা হবে।",
+    bulkStuAdmSub: "কলাম: <code>Name, Class, School, Phone, BirthYear</code>। খালি বিদ্যালয়ের জন্য নিচের ডিফল্ট বিদ্যালয় ব্যবহৃত হবে। তৈরি লগইন তথ্য গোপন CSV হিসেবে ডাউনলোড হবে।",
+    lblBulkDefaultSchool: "ইমপোর্টের ডিফল্ট বিদ্যালয় (ঐচ্ছিক)",
+    phSchoolName: "বিদ্যালয়ের নাম লিখুন",
+    btnImportStu: "শিক্ষার্থী ইমপোর্ট করুন",
+    msgSelectImportFile: "আগে একটি CSV বা XLSX ফাইল বেছে নিন।",
+    msgSelectDefaultSchool: "ডিফল্ট বিদ্যালয় লিখুন অথবা ফাইলে School কলাম রাখুন।",
+    msgNoValidStuRows: "কোনো সঠিক শিক্ষার্থী সারি পাওয়া যায়নি।",
+    msgBulkImportDone: "{n} জন শিক্ষার্থী ইমপোর্ট হয়েছে; অসঠিক বা ডুপ্লিকেট {bad}টি সারি বাদ দেওয়া হয়েছে।",
+    msgBulkImportPending: "{n}টি রেকর্ড সার্ভারে নিশ্চিত করা যায়নি এবং পুনরায় চেষ্টার জন্য সংরক্ষিত হয়েছে।",
+    msgCredDownloaded: "তৈরি লগইন তথ্য CSV হিসেবে ডাউনলোড হয়েছে — গোপন রাখুন।",
+    msgBulkImportFailed: "ইমপোর্ট ব্যর্থ:",
+    lblTargetClass: "লক্ষ্য শ্রেণি",
+
     // Session & Promotion (Admin)
     admSessionTab: "সেশন ও প্রমোশন",
     sesPromoteTitle: "🎓 শিক্ষার্থীদের পরবর্তী শ্রেণিতে প্রমোশন",
@@ -560,11 +703,21 @@ const TH_BN = {
   "Chapter": "অধ্যায়", "Ch": "অঃ", "Title": "শিরোনাম", "Link": "লিংক",
   "Exam Title": "পরীক্ষার শিরোনাম", "Questions": "প্রশ্ন", "School": "বিদ্যালয়",
   "Cluster": "ক্লাস্টার", "District": "জেলা", "Message": "বার্তা",
-  "Published Chapters": "প্রকাশিত অধ্যায়"
+  "Target Class": "লক্ষ্য শ্রেণি", "Published Chapters": "প্রকাশিত অধ্যায়"
 };
 
 function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || (I18N.en[key]) || key;
+}
+function fmtClass(v) {
+  const str = String(v || "").trim();
+  const m = str.match(/^Class\s+(\d+)$/i);
+  const key = m ? "cls" + Number(m[1]) : "";
+  return currentLang === "bn" && key && I18N.bn[key] ? I18N.bn[key] : str;
+}
+function fmtModule(v) {
+  const str = String(v || "").trim();
+  return currentLang === "bn" && str === "Module 1" ? t("lblModule1") : str;
 }
 
 /* ==================== CORE UTILITIES ==================== */
@@ -681,13 +834,15 @@ function isLegacyScore(s) {
 function scoreBadge(s) {
   const p = parseScore(s);
   if (p) return `<strong>${esc(s)}</strong>`;
-  if (isLegacyScore(s)) return `<span class="status-badge warn" title="${esc(t('legacyScore'))}">⚠ Legacy</span>`;
+  if (isLegacyScore(s)) return `<span class="status-badge warn" title="${esc(t('legacyScore'))}">⚠ ${esc(currentLang === "bn" ? "পূর্ববর্তী" : "Legacy")}</span>`;
   return `<span class="subtitle">—</span>`;
 }
 function statusBadge(st) {
   const s = String(st || "");
   const cls = /pass|completed|active/i.test(s) ? "pass" : /practice|fail|needs/i.test(s) ? "warn" : "hidden-st";
-  return `<span class="status-badge ${cls}">${esc(s || "—")}</span>`;
+  const BN_ST = { "Completed": "সম্পন্ন", "Passed": "উত্তীর্ণ", "Failed": "অনুত্তীর্ণ", "Needs Practice": "আরও অনুশীলন প্রয়োজন", "Active": "সক্রিয়", "Hidden": "লুকানো" };
+  const label = currentLang === "bn" ? (BN_ST[s] || s) : s;
+  return `<span class="status-badge ${cls}">${esc(label || "—")}</span>`;
 }
 function credCell(val) {
   if (showCredentials) return `<span class="mono">${esc(val)}</span>`;
@@ -699,7 +854,81 @@ function setSyncStatus(kind, label) {
   if (!pill || !txt) return;
   pill.className = "sync-pill " + kind;
   txt.textContent = label || t({ online: "syncOnline", syncing: "syncSyncing", offline: "syncOffline", demo: "syncDemo" }[kind] || "syncOnline");
+  const lastEl = document.getElementById("syncLastTime");
+  if (kind === "online" || kind === "demo") {
+    const now = new Date();
+    const stamp = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    if (lastEl) lastEl.textContent = stamp;
+    pill.title = t("syncLastAt") + ": " + stamp;
+  } else if (lastEl && lastEl.textContent) {
+    pill.title = t("syncLastAt") + ": " + lastEl.textContent;
+  }
 }
+function lastChapterKey() {
+  return "sidhi_v44_last_chapter_" + String((currentStudent && currentStudent.userId) || "anon");
+}
+function rememberChapter(subject, chapterNo) {
+  if (!currentStudent || !subject || !chapterNo) return;
+  try { localStorage.setItem(lastChapterKey(), JSON.stringify({ subject, chapterNo, at: Date.now() })); } catch {}
+}
+function resumeLastChapter() {
+  if (!currentStudent) return;
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem(lastChapterKey()) || "null"); } catch {}
+  const cls = normalizeClassKey(currentStudent.studentClass);
+  const exists = last && (db.chapters || []).some(c => normalizeClassKey(c.studentClass) === cls
+    && String(c.subject || "").trim().toLowerCase() === String(last.subject || "").trim().toLowerCase()
+    && normalizeChapterNo(c.chapterNo) === normalizeChapterNo(last.chapterNo) && c.active !== "No");
+  if (exists) {
+    openStudentSubject(last.subject);
+    openStudentChapter(normalizeChapterNo(last.chapterNo));
+    return;
+  }
+  openStudentLearn();
+}
+function studentAchievements() {
+  if (!currentStudent) return [];
+  const uid = String(currentStudent.userId).trim().toUpperCase();
+  const done = (db.chapterProgress || []).filter(p => String(p.userId).trim().toUpperCase() === uid).length;
+  const res = (db.quizResults || []).filter(r => String(r.userId).trim().toUpperCase() === uid);
+  const perfect = res.some(r => {
+    const x = parseScore(r.score); return x && x.pct >= 100;
+  });
+  return [
+    { on: done >= 1, label: t("achFirstChapter"), icon: "📘" },
+    { on: done >= 5, label: t("achFiveChapters"), icon: "🔥" },
+    { on: res.length >= 1, label: t("achFirstExam"), icon: "📝" },
+    { on: perfect, label: t("achPerfect"), icon: "🏆" }
+  ];
+}
+function celebratePass() {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = document.createElement("div");
+  layer.className = "celebrate-layer";
+  const colors = ["#e50914", "#d4af37", "#3b82f6", "#16a34a", "#ff6b72"];
+  for (let i = 0; i < 34; i++) {
+    const c = document.createElement("span");
+    c.className = "confetti-piece";
+    c.style.left = Math.random() * 100 + "%";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDelay = (Math.random() * 0.45).toFixed(2) + "s";
+    c.style.animationDuration = (1.8 + Math.random() * 1.1).toFixed(2) + "s";
+    layer.appendChild(c);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 3200);
+}
+function renderAdminActivity() {
+  const strip = document.getElementById("admActivityStrip");
+  if (!strip) return;
+  let pending = 0;
+  try { pending = JSON.parse(localStorage.getItem(PENDING_SYNC_KEY) || "[]").length; } catch {}
+  const logs = (db.logs || []).slice(0, 6);
+  strip.innerHTML = `<div class="activity-title">✨ ${esc(t("lblActivity"))}${pending ? `<span class="lms-badge">${esc(t("lblPending"))}: ${pending}</span>` : ""}</div>
+    <div class="activity-list">${logs.length ? logs.map(x => `<span class="activity-item"><strong>${esc(x.role || "—")}</strong> · ${esc(x.name || x.userId || "—")} · ${esc(x.action || x.timestamp || "")}</span>`).join("")
+      : `<span class="activity-item">${esc(t("lblNoActivity"))}</span>`}</div>`;
+}
+
 function toast(msg, type = "info") {
   const host = document.getElementById("toastHost");
   if (!host) return;
@@ -753,6 +982,11 @@ function setLanguage(l) {
     : "<strong>Warning:</strong> Do not minimize or switch tabs during the exam. Leaving twice resets all questions.";
   const sb = document.getElementById("runSubmitBtn");
   if (sb && !submittingExam) sb.textContent = t("btnSubmitExam");
+  if (activeQuestions && activeQuestions.length) renderExamReviewBox();
+  document.title = currentLang === "bn"
+    ? "SIDHI — একীভূত বিদ্যালয় শিক্ষা ও পরীক্ষা পোর্টাল"
+    : "SIDHI — Unified School Learning & Exam Portal";
+  setSyncStatusForMode(backendOk);
   updateCredentialButtons();
   if (currentStudent) renderStudentDash();
   if (currentTeacher) renderTeacherDash();
@@ -806,7 +1040,7 @@ function buildDemoDb() {
   return {
     students, teachers, chapters, exams,
     logs: [{ timestamp: nowStr(), role: "Student", userId: "A7K9P", name: "Ananya Das", studentClass: "Class 10", school, cluster: "-", district: "-" }],
-    notices: [{ id: "DN1", timestamp: nowStr(), message: "Welcome to SIDHI! Demo data is active — log in with the sample accounts shown on the login page." }],
+    notices: [{ id: "DN1", timestamp: nowStr(), message: "Welcome to SIDHI! Demo data is active — register a new account or sign in with your school credentials.", targetClass: "ALL" }],
     chapterProgress: [
       { timestamp: nowStr(), userId: "B3M8Q", name: "Rohan Kapoor", studentClass: "Class 10", school, subject: "Mathematics", chapterId: "DCH101", chapterTitle: "Real Numbers", status: "Completed" }
     ],
@@ -976,7 +1210,7 @@ function applyDemoMutation(p) {
     case "logQuizResult":
       if (!d.quizResults.some(r => String(r.breakdown || "").includes(p.submissionId))) d.quizResults.unshift({ ...p });
       break;
-    case "addNotice": d.notices.unshift({ id: p.id, timestamp: p.timestamp, message: p.message }); break;
+    case "addNotice": d.notices.unshift({ id: p.id, timestamp: p.timestamp, targetClass: normalizeClassKey(p.targetClass || "ALL"), message: p.message }); break;
     case "deleteNotice": d.notices = d.notices.filter(n => n.id !== p.id); break;
     case "addChapter": d.chapters.unshift({ chapterId: p.chapterId, studentClass: p.studentClass, subject: p.subject, chapterNo: p.chapterNo, title: p.title, module: p.module, contentUrl: p.contentUrl, notes: p.notes, active: p.active }); break;
     case "bulkChapters":
@@ -1072,7 +1306,7 @@ async function syncAll() {
     const data = await res.json();
     if (demoMode) { // demo mode was enabled while the request was in flight
       db = loadDemoDb();
-      renderNotices(); renderLoginHints();
+      renderNotices();
       lastDbSignature = dbSignature(db);
       setSyncStatus("demo", t("syncDemo"));
       return true;
@@ -1112,14 +1346,19 @@ function renderNotices() {
   const list = (db.notices || []).filter(n => {
     const target = normalizeClassKey(n.targetClass || "ALL");
     if (!target || target === "ALL") return true;
-    return !stuCls || target === stuCls;
+    // Class-targeted notices are only shown to logged-in students of that class.
+    return Boolean(stuCls) && target === stuCls;
   });
   if (!list.length) { b.classList.add("hidden"); return; }
-  tx.textContent = list.map(n => (n.targetClass && n.targetClass !== "ALL" ? `[${n.targetClass}] ` : "") + n.message).join("  •  ");
+  tx.innerHTML = list.map(n => {
+    const msg = String(n.message || "");
+    const kind = /exam|test|পরীক্ষা/i.test(msg) ? "exam" : /result|score|ফলাফল|নম্বর/i.test(msg) ? "result" : "";
+    const chip = `<span class="notice-chip ${kind}">${esc(t(kind === "exam" ? "noticeExam" : kind === "result" ? "noticeResult" : "noticeGeneral"))}</span>`;
+    const target = n.targetClass && n.targetClass !== "ALL" ? `[${esc(fmtClass(n.targetClass))}] ` : "";
+    return `<span>${chip}${target}${esc(msg)}</span>`;
+  }).join("  •  ");
   b.classList.remove("hidden");
 }
-/* ==================== PANEL SWITCHING ==================== */
-
 function updateHomeBottomNav() {
   const nav = document.getElementById("homeBottomNav");
   if (!nav) return;
@@ -1127,7 +1366,7 @@ function updateHomeBottomNav() {
   nav.classList.toggle("hidden", loggedIn);
   document.body.classList.toggle("has-bottom-nav", !loggedIn);
 }
-
+/* ==================== PANEL SWITCHING ==================== */
 function switchPanel(p) {
   ["student", "teacher", "admin", "contact"].forEach(x => {
     const el = document.getElementById(`${x}Panel`);
@@ -1217,7 +1456,7 @@ document.getElementById("studentRegisterForm").addEventListener("submit", async 
   const userId = gen5(), password = gen5();
   const rec = { action: "registerStudent", userId, password, name, studentClass, school, phone, birthYear, addedBy: "Self", createdAt: nowStr() };
   const ok = await postApiVerified(rec, d => d.students.some(s => s.userId === userId));
-  db.students.unshift(rec);
+  if (!demoMode) db.students.unshift(rec);
   document.getElementById("stuOutId").textContent = userId;
   document.getElementById("stuOutPass").textContent = password;
   document.getElementById("stuCredCard").classList.remove("hidden");
@@ -1259,11 +1498,12 @@ document.getElementById("studentForgotForm").addEventListener("submit", async (e
   await syncAll();
   const m = db.students.filter(s => String(s.phone || "").replace(/\D/g, "").slice(-10) === phone && String(s.birthYear || "").trim() === pin);
   if (!m.length) { showMsg("studentMessage", t("msgNoMatch"), "error"); return; }
-  showMsg("studentMessage", t("msgFound") + " " + m.map(x => `${x.name} (${x.studentClass}) — ID: ${x.userId} | Pass: ${x.password}`).join(" • "), "success");
+  showMsg("studentMessage", t("msgFound") + " " + m.map(x => `${x.name} (${fmtClass(x.studentClass)}) — ID: ${x.userId} | Pass: ${x.password}`).join(" • "), "success");
 });
 
 function studentLogout() {
   currentStudent = null;
+  updateHomeBottomNav();
   stuNav = { view: "subjects", subject: "", chapterNo: "", mode: "learn" };
   examRunning = false;
   activeExam = null;
@@ -1274,7 +1514,6 @@ function studentLogout() {
 function baseChapterTitle(title) {
   return String(title || "").replace(/\s*[—–-]\s*Module\s*\d+\s*$/i, "").trim();
 }
-
 const CLASS_GOOGLE_SITES = {
   "Class 1": "https://sites.google.com/view/shikhasahay/class-1",
   "Class 2": "https://sites.google.com/view/shikhasahay/class-2",
@@ -1287,14 +1526,12 @@ const CLASS_GOOGLE_SITES = {
   "Class 9": "https://sites.google.com/view/shikhasahay/class-9",
   "Class 10": "https://sites.google.com/view/shikhasahay/class-10"
 };
-
 function getStudentGoogleSiteUrl() {
   if (!currentStudent) return "https://sites.google.com/view/shikhasahay/home";
   const raw = String(currentStudent.studentClass || "").trim();
   const key = /^class\s*\d+$/i.test(raw) ? "Class " + raw.replace(/\D+/g, "") : raw;
   return CLASS_GOOGLE_SITES[key] || "https://sites.google.com/view/shikhasahay/home";
 }
-
 function openStudentExtraLearn() {
   const url = getStudentGoogleSiteUrl();
   if (currentStudent) {
@@ -1302,12 +1539,32 @@ function openStudentExtraLearn() {
       action: "logAccess", timestamp: nowStr(), role: "Student",
       userId: currentStudent.userId, name: currentStudent.name,
       studentClass: currentStudent.studentClass, school: currentStudent.school,
-      cluster: "ExtraLearn", district: url
+      cluster: "ExtraLearn", district: "-"
     }).catch(() => {});
   }
   window.open(url, "_blank", "noopener");
 }
-
+function renderExamReviewBox() {
+  const box = document.getElementById("resReviewBox");
+  if (!box) return;
+  if (!activeQuestions || !activeQuestions.length) { box.classList.add("hidden"); return; }
+  const items = activeQuestions.map((q, idx) => {
+    const ua = String(userAnswers[idx] || "").trim().toUpperCase();
+    const ca = String(q._correctValue || q.answer || "").trim().toUpperCase();
+    const ok = Boolean(ua && ca && ua === ca);
+    const opts = Array.isArray(q._shuffledOpts) ? q._shuffledOpts : [];
+    const pickObj = opts.find(o => String(o.value).toUpperCase() === ua);
+    const corrObj = opts.find(o => String(o.value).toUpperCase() === ca);
+    const yourTxt = pickObj ? `${pickObj.label}: ${plainMathText(pickObj.text)}` : (ua || "—");
+    const corrTxt = corrObj ? `${corrObj.label}: ${plainMathText(corrObj.text)}` : (ca || "—");
+    return `<div class="review-item">
+      <div class="review-q">Q${idx + 1}. ${fmtMath(q.question)}</div>
+      <div class="${ok ? "review-ok" : "review-bad"}">${ok ? "✓" : "✕"} ${esc(t("lblYourAnswer"))}: ${esc(yourTxt)}${ok ? "" : ` · ${esc(t("lblCorrectAnswer"))}: ${esc(corrTxt)}`}</div>
+    </div>`;
+  }).join("");
+  box.innerHTML = `<strong style="display:block;margin-bottom:6px;">${esc(t("reviewHeading").replace("{n}", String(activeQuestions.length)))}</strong>${items}`;
+  box.classList.remove("hidden");
+}
 function openStudentLearn() {
   stuNav.view = "subjects";
   stuNav.subject = "";
@@ -1326,6 +1583,7 @@ function openStudentSubject(subject) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function openStudentChapter(chapterNo) {
+  rememberChapter(stuNav.subject, chapterNo);
   stuNav.view = "detail";
   stuNav.chapterNo = String(chapterNo || "1");
   stuNav.mode = "learn";
@@ -1368,7 +1626,7 @@ function renderStudentDash() {
   if (!data) return;
   const { cls, myClassCh, myDoneIds, myExams, myRes, avgPct } = data;
   document.getElementById("stuDashName").textContent = `${t("homeWelcome")} ${currentStudent.name}`;
-  document.getElementById("stuDashMeta").textContent = `${currentStudent.studentClass} • ${currentStudent.school} • ID: ${currentStudent.userId}`;
+  document.getElementById("stuDashMeta").textContent = `${fmtClass(currentStudent.studentClass)} • ${currentStudent.school} • ID: ${currentStudent.userId}`;
   document.getElementById("stuStatChRead").textContent = myDoneIds.size;
   document.getElementById("stuStatChTotal").textContent = myClassCh.length;
   document.getElementById("stuStatExams").textContent = myRes.length;
@@ -1400,12 +1658,34 @@ function renderStudentDash() {
   const totalChapters = Object.values(subjMap).reduce((n, o) => n + Object.keys(o).length, 0);
   const progressPct = totalChapters ? Math.min(100, Math.round((myDoneIds.size / totalChapters) * 100)) : 0;
   const homeEl = document.getElementById("stuHomeView");
-  if (homeEl) homeEl.innerHTML = `<div class="home-grid">
+  let resume = null;
+  try { resume = JSON.parse(localStorage.getItem(lastChapterKey()) || "null"); } catch {}
+  const resumeValid = resume && (db.chapters || []).some(c => normalizeClassKey(c.studentClass) === cls
+    && String(c.subject || "").trim().toLowerCase() === String(resume.subject || "").trim().toLowerCase()
+    && normalizeChapterNo(c.chapterNo) === normalizeChapterNo(resume.chapterNo) && c.active !== "No");
+  const nextUnfinished = (db.chapters || []).find(c => normalizeClassKey(c.studentClass) === cls
+    && c.active !== "No" && !isPlaceholderChapter(c) && !myDoneIds.has(String(c.chapterId || c.title)));
+  const contSubject = resumeValid ? resume.subject : (nextUnfinished ? nextUnfinished.subject : "");
+  const contCh = resumeValid ? normalizeChapterNo(resume.chapterNo) : (nextUnfinished ? normalizeChapterNo(nextUnfinished.chapterNo) : "");
+  const ach = studentAchievements();
+  const circ = 2 * Math.PI * 26;
+  if (homeEl) homeEl.innerHTML = (contSubject && contCh ? `<div class="continue-card">
+      <div><div class="continue-title">🚀 ${esc(t("continueTitle"))}</div>
+        <div class="continue-meta">${esc(contSubject)} · ${esc(t("lblChPrefix"))} ${esc(contCh)}</div></div>
+      <button class="btn btn-primary btn-sm-exit" type="button" onclick="${resumeValid ? "resumeLastChapter()" : `openStudentSubject('${jsAttr(contSubject)}');openStudentChapter('${jsAttr(contCh)}')`}">${esc(t("btnResume"))} →</button>
+    </div>` : "") + `<div class="home-grid">
     <div class="lms-card">
-      <span class="lms-badge">${t("homeProgressTitle")}</span>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;"><strong>${myDoneIds.size} / ${totalChapters}</strong><span class="subtitle">${progressPct}%</span></div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${progressPct}%"></div></div>
-      <p class="subtitle">${esc(t("homeMarkDone"))}</p>
+      <span class="lms-badge">${esc(t("lblYourProgress"))}</span>
+      <div class="ring-wrap">
+        <svg class="progress-ring" viewBox="0 0 66 66" aria-hidden="true">
+          <circle class="progress-ring-bg" cx="33" cy="33" r="26"></circle>
+          <circle class="progress-ring-fill" cx="33" cy="33" r="26" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(circ * (1 - progressPct / 100)).toFixed(1)}"></circle>
+        </svg>
+        <div><span class="progress-ring-label">${progressPct}%</span>
+          <div class="subtitle">${myDoneIds.size} / ${totalChapters} · ${esc(t("homeProgressTitle"))}</div></div>
+      </div>
+      <div class="badge-strip">${ach.map(a => `<span class="ach-chip${a.on ? "" : " locked"}">${a.icon} ${esc(a.label)}</span>`).join("")}</div>
+      <p class="subtitle" style="margin-top:6px;">${esc(t("homeMarkDone"))}</p>
       <div class="toolbar" style="margin-top:6px;">
         <button class="btn btn-secondary" type="button" onclick="openStudentLearn()">📚 ${esc(t("homeBrowse"))}</button>
         <button class="btn btn-primary" type="button" onclick="switchStudentDashTab('exams')">📝 ${esc(t("homeTakeExam"))}</button>
@@ -1426,8 +1706,8 @@ function renderStudentDash() {
     if (stuNav.view !== "subjects") crumbs.push(`<button type="button" class="btn btn-outline btn-sm-exit" onclick="backToSubjects()">${esc(t("crumbAllSubjects"))}</button>`);
     if (stuNav.view === "detail") crumbs.push(`<button type="button" class="btn btn-outline btn-sm-exit" onclick="backToChapters()">${esc(t("allChapters"))}</button>`);
     const title = stuNav.view === "subjects" ? `${esc(cls)} — ${esc(t("subjectsTitle"))}`
-      : stuNav.view === "chapters" ? `${esc(cls)} → ${esc(stuNav.subject)}`
-      : `${esc(cls)} → ${esc(stuNav.subject)} → ${esc(t("lblChapter"))} ${esc(stuNav.chapterNo)}`;
+      : stuNav.view === "chapters" ? `${esc(fmtClass(cls))} → ${esc(stuNav.subject)}`
+      : `${esc(fmtClass(cls))} → ${esc(stuNav.subject)} → ${esc(t("lblChapter"))} ${esc(stuNav.chapterNo)}`;
     const sub = stuNav.view === "subjects" ? esc(t("subjectsSub"))
       : stuNav.view === "chapters" ? `${esc(t("subjectsSub"))} (${esc(t("sortedAscBadge"))})`
       : esc(t("chooseLearnTest"));
@@ -1485,7 +1765,7 @@ function renderStudentDash() {
     const isLearn = stuNav.mode !== "test";
     const learnBody = mods.length ? `<div class="mod-list">${mods.map((m, mIdx) => {
       const isDone = myDoneIds.has(String(m.chapterId || m.title));
-      const modLabel = m.module || `Module ${mIdx + 1}`;
+      const modLabel = fmtModule(m.module);
       const linkBtn = m.contentUrl ? `<a href="${esc(sanitizeHttpUrl(m.contentUrl))}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm-exit">${esc(t("btnOpen"))} ${esc(modLabel)}</a>` : "";
       return `<div class="mod-tile">
         <span class="lms-badge ${isDone ? "done-badge" : ""}">${esc(modLabel)} ${isDone ? "✓" : ""}</span>
@@ -1566,7 +1846,8 @@ async function markChapterDone(chapterId, subject, title) {
 function openLesson(chapterId) {
   const c = db.chapters.find(x => x.chapterId === chapterId);
   if (!c) return;
-  document.getElementById("lessonBadge").textContent = `${c.studentClass} · ${c.subject} · Ch ${normalizeChapterNo(c.chapterNo)}`;
+  rememberChapter(c.subject, normalizeChapterNo(c.chapterNo));
+  document.getElementById("lessonBadge").textContent = `${fmtClass(c.studentClass)} · ${c.subject} · ${t("lblChPrefix")} ${normalizeChapterNo(c.chapterNo)}`;
   document.getElementById("lessonTitle").textContent = c.title;
   const built = c.builtin && BUILTIN_LESSONS[c.builtin];
   document.getElementById("lessonBody").innerHTML = built || `<h3>${esc(c.title)}</h3>
@@ -1706,7 +1987,7 @@ function renderCurrentMcqCard() {
   document.getElementById("runQArea").innerHTML = `
     <div class="mcq-hero-card">
       <div class="mcq-q-head">
-        <span class="mcq-q-num">Question ${currentQIndex + 1} of ${activeQuestions.length} • ${esc(q.type || "MCQ")}</span>
+        <span class="mcq-q-num">${esc(t("lblQuestionOf").replace("{a}", String(currentQIndex + 1)).replace("{b}", String(activeQuestions.length)))} • ${esc(q.type || "MCQ")}</span>
         <span class="mcq-q-marks">${q.marks || 1} Mark${(q.marks || 1) > 1 ? "s" : ""}</span>
       </div>
       <div class="mcq-q-text">${fmtMath(q.question)}</div>
@@ -1796,6 +2077,7 @@ async function submitBuiltInExam() {
   document.getElementById("studentExamResult").classList.remove("hidden");
   document.getElementById("resScoreBig").textContent = `${got} / ${total} (${pct}%)`;
   document.getElementById("resStatusText").textContent = t(status === "Passed" ? "statusPassed" : "statusPractice");
+  if (status === "Passed") celebratePass();
   document.getElementById("resStatusText").style.color = status === "Passed" ? "#86efac" : "#fde68a";
   const sm = document.getElementById("resSyncMsg");
   if (sm) sm.textContent = demoMode ? t("demoSaved") : (syncedOk ? t("syncedShort") : t("offlineSaved"));
@@ -1908,6 +2190,7 @@ document.getElementById("teacherForgotForm").addEventListener("submit", async (e
 });
 function teacherLogout() {
   currentTeacher = null;
+  updateHomeBottomNav();
   document.getElementById("teacherDashboardView").classList.add("hidden");
   document.getElementById("teacherAuthView").classList.remove("hidden");
 }
@@ -1935,13 +2218,13 @@ function syncFilterOptions(clsSel, subjSel) {
     ...(db.chapters || []).map(c => String(c.subject || "").trim()),
     ...(db.exams || []).map(e => String(e.subject || "").trim())
   ])).filter(Boolean).sort((a, b) => a.localeCompare(b));
-  const fill = (el, list, allLabel) => {
+  const fill = (el, list, allLabel, isClass) => {
     if (!el) return;
     const cur = el.value || "ALL";
-    el.innerHTML = `<option value="ALL">${esc(allLabel)}</option>` + list.map(x => `<option value="${escAttr(x)}">${esc(x)}</option>`).join("");
+    el.innerHTML = `<option value="ALL">${esc(allLabel)}</option>` + list.map(x => `<option value="${escAttr(x)}">${esc(isClass ? fmtClass(x) : x)}</option>`).join("");
     el.value = list.includes(cur) ? cur : "ALL";
   };
-  if (clsSel) fill(clsSel, classes, t("allClasses"));
+  if (clsSel) fill(clsSel, classes, t("allClasses"), true);
   if (subjSel) fill(subjSel, subjects, t("allSubjects"));
 }
 function escAttr(s) { return esc(s).replace(/"/g, "&quot;"); }
@@ -1991,7 +2274,7 @@ function renderTeacherOrg() {
       const avg = pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) + "%" : "—";
       return `<button type="button" class="subject-card org-card-class" onclick="openTchOrgClass('${jsAttr(cls)}')">
         <div class="subject-card-top"><span class="subject-icon" aria-hidden="true">🏫</span><span class="lms-badge">${clsStus.length} ${esc(t("statStudents"))}</span></div>
-        <strong>${esc(cls)}</strong>
+        <strong>${esc(fmtClass(cls))}</strong>
         <div class="org-pills"><span class="lms-badge">${clsProgs.length} ${esc(t("statReadingLogs"))}</span><span class="lms-badge">${clsQz.length} ${esc(t("statExamResults"))}</span><span class="lms-badge done-badge">${esc(t("statAvgScore"))}: ${avg}</span></div>
         <span class="subject-open">${esc(t("openSubjects"))}</span>
       </button>`;
@@ -2011,7 +2294,7 @@ function renderTeacherOrg() {
   if (tchNav.view === "subjects" || !tchNav.subject) {
     tchNav.view = "subjects";
     show(sView);
-    titleEl.textContent = `${cls} — ${t("subjectsTitle")}`;
+    titleEl.textContent = `${fmtClass(cls)} — ${t("subjectsTitle")}`;
     subEl.textContent = t("tchOrgSub2");
     sView.innerHTML = subjList.length ? `<div class="chapter-option-grid">${subjList.map(subj => {
       const sProgs = clsProgs.filter(p => String(p.subject || "").trim().toLowerCase() === subj.toLowerCase());
@@ -2035,7 +2318,7 @@ function renderTeacherOrg() {
   const sProgs = clsProgs.filter(p => String(p.subject || "").trim().toLowerCase() === subj.toLowerCase());
   const sQz = clsQz.filter(r => String(r.subject || "").trim().toLowerCase() === subj.toLowerCase());
   const sChs = db.chapters.filter(c => normalizeClassKey(c.studentClass) === cls && String(c.subject || "").trim().toLowerCase() === subj.toLowerCase() && c.active !== "No" && !isPlaceholderChapter(c));
-  titleEl.textContent = `${cls} → ${subj}`;
+  titleEl.textContent = `${fmtClass(cls)} → ${subj}`;
   subEl.textContent = t("chooseProgressResults");
   const isProgress = tchNav.mode !== "results";
   const progRows = clsStus.length ? clsStus.map(s => {
@@ -2090,9 +2373,9 @@ function renderTeacherDash() {
   document.getElementById("tchStatAvg").textContent = allScores.length ? Math.round(allScores.reduce((a, b) => a + b, 0) / allScores.length) + "%" : "—";
 
   document.getElementById("tchStuBody").innerHTML = stus.length ? stus.map((s, i) => `
-    <tr><td>${i + 1}</td><td>${esc(s.studentClass)}</td><td>${esc(s.name)}</td>
+    <tr><td>${i + 1}</td><td>${esc(fmtClass(s.studentClass))}</td><td>${esc(s.name)}</td>
     <td class="mono">${esc(s.userId)}</td><td>${credCell(s.password)}</td><td>${esc(s.phone)}</td>
-    <td><button class="btn-del-sm" onclick="delStu('${jsAttr(s.userId)}',this)">Delete</button></td></tr>`).join("") : emptyRow(7, t("msgNoStudents"));
+    <td><button class="btn-del-sm" onclick="delStu('${jsAttr(s.userId)}',this)">${esc(t("btnDelete"))}</button></td></tr>`).join("") : emptyRow(7, t("msgNoStudents"));
 
   const matchFilters = (r, clsSel, subjSel) =>
     (clsSel.value === "ALL" || normalizeClassKey(r.studentClass) === clsSel.value) &&
@@ -2103,11 +2386,11 @@ function renderTeacherDash() {
   const shownQz = qCls && qSub ? qz.filter(r => matchFilters(r, qCls, qSub)) : qz;
   document.getElementById("tchProgressBody").innerHTML = shownProgs.length ? shownProgs.map((p, i) => `
     <tr><td>${i + 1}</td><td>${esc(p.timestamp)}</td><td class="mono">${esc(p.userId)}</td><td>${esc(p.name)}</td>
-    <td>${esc(p.studentClass)}</td><td>${esc(p.subject)}</td><td>${esc(p.chapterTitle)}</td><td>${statusBadge(p.status)}</td></tr>`).join("") : emptyRow(8, t("msgNoProgress"));
+    <td>${esc(fmtClass(p.studentClass))}</td><td>${esc(p.subject)}</td><td>${esc(p.chapterTitle)}</td><td>${statusBadge(p.status)}</td></tr>`).join("") : emptyRow(8, t("msgNoProgress"));
 
   document.getElementById("tchQuizBody").innerHTML = shownQz.length ? shownQz.map((r, i) => `
     <tr><td>${i + 1}</td><td>${esc(r.timestamp)}</td><td class="mono">${esc(r.userId)}</td><td>${esc(r.name)}</td>
-    <td>${esc(r.studentClass)}</td><td>${esc(r.subject)}</td><td>${fmtMath(r.quizTitle)}</td><td>${scoreBadge(r.score)}</td><td>${statusBadge(r.status)}</td></tr>`).join("") : emptyRow(9, t("msgNoQuiz"));
+    <td>${esc(fmtClass(r.studentClass))}</td><td>${esc(r.subject)}</td><td>${fmtMath(r.quizTitle)}</td><td>${scoreBadge(r.score)}</td><td>${statusBadge(r.status)}</td></tr>`).join("") : emptyRow(9, t("msgNoQuiz"));
 
   const clsF = (document.getElementById("tchSumClassFilter") || {}).value || "ALL";
   const subjF = (document.getElementById("tchSumSubjectFilter") || {}).value || "ALL";
@@ -2140,7 +2423,7 @@ function renderTeacherDash() {
   });
   const sumBody = document.getElementById("tchSummaryBody");
   if (sumBody) sumBody.innerHTML = window._tchSummaryRows.length ? window._tchSummaryRows.map((row, i) => `<tr>
-    <td>${i + 1}</td><td>${esc(row.studentClass)}</td><td><strong>${esc(row.name)}</strong></td>
+    <td>${i + 1}</td><td>${esc(fmtClass(row.studentClass))}</td><td><strong>${esc(row.name)}</strong></td>
     <td class="mono">${esc(row.userId)}</td><td><strong>${esc(row.readText)}</strong></td><td>${row.attempts}</td>
     <td><strong>${esc(row.avgPct)}</strong></td><td>${fmtMath(row.latestTitle)}</td>
     <td>${scoreBadge(row.latestScore)}</td><td>${statusBadge(row.latestStatus)}</td></tr>`).join("") : emptyRow(10, t("msgNoMatchingStudents"));
@@ -2164,7 +2447,7 @@ document.getElementById("tchAddStuForm").addEventListener("submit", async (e) =>
     showMsg("tchDashMsg", t("msgFillFields"), "error"); return;
   }
   const ok = await postApiVerified(rec, d => d.students.some(s => s.userId === userId));
-  db.students.unshift(rec);
+  if (!demoMode) db.students.unshift(rec);
   renderTeacherDash();
   showMsg("tchDashMsg", `${t("msgRegistered")} ${t("lblShortUid")}: ${userId} | ${t("lblShortPass")}: ${password}${ok ? "" : " (" + t("offlineSaved") + ")"}`, "success");
   lastDbSignature = dbSignature(db);
@@ -2185,7 +2468,7 @@ document.getElementById("adminLoginForm").addEventListener("submit", async (e) =
   const p = document.getElementById("admPass").value;
   if (u === SETTINGS.adminUser && p === SETTINGS.adminPass) {
     isAdmin = true;
-  updateHomeBottomNav();
+    updateHomeBottomNav();
     document.getElementById("adminLoginView").classList.add("hidden");
     document.getElementById("adminDashboardView").classList.remove("hidden");
     renderAdminDash();
@@ -2198,6 +2481,7 @@ document.getElementById("adminLoginForm").addEventListener("submit", async (e) =
 });
 function adminLogout() {
   isAdmin = false;
+  updateHomeBottomNav();
   document.getElementById("adminDashboardView").classList.add("hidden");
   document.getElementById("adminLoginView").classList.remove("hidden");
 }
@@ -2225,7 +2509,7 @@ function refreshSubjectDropdowns() {
     if (!clsEl || !sel || !inp) return;
     const prev = sel.value;
     const subjects = getSubjectsForClass(clsEl.value);
-    sel.innerHTML = subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("") + `<option value="__NEW__">+ Add New Subject</option>`;
+    sel.innerHTML = subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("") + `<option value="__NEW__">${esc(t("lblAddNewSubjectOpt"))}</option>`;
     if (subjects.includes(prev)) sel.value = prev;
     else if (subjects.length) sel.value = subjects[0];
     else sel.value = "__NEW__";
@@ -2309,10 +2593,10 @@ async function publishChapterToCloudRepo() {
   const folderFiles = Array.from(document.getElementById("bldFiles").files || []);
   const files = singleHtml ? [singleHtml] : folderFiles;
   if (!cfg.repo || !cfg.token) { showMsg("bldMsg", t("msgNoRepos"), "error"); return; }
-  if (!subj || !title || !files.length) { showMsg("bldMsg", "Fill Subject, Chapter Title, and choose a single .html file or a folder.", "error"); return; }
+  if (!subj) { showMsg("bldMsg", t("msgBldFill"), "error"); return; }
   const clsSlug = "c" + cls.replace(/\D+/g, "");
   const folderPath = `content/${clsSlug}/${slugify(subj)}/ch-${slugify(chNo)}-${slugify(title).slice(0, 28)}`;
-  showMsg("bldMsg", `Uploading ${files.length} file(s) to ${cfg.repo}/${folderPath}...`, "info");
+  showMsg("bldMsg", t("msgBldUploading").replace("{n}", String(files.length)).replace("{p}", cfg.repo + "/" + folderPath), "info");
   try {
     for (const f of files) {
       const rawRel = singleHtml ? f.name : (f.webkitRelativePath || f.name).replace(/^[^/]+\//, "");
@@ -2333,8 +2617,8 @@ async function publishChapterToCloudRepo() {
     await postApi(rec);
     db.chapters.unshift(rec);
     renderAdminDash();
-    showMsg("bldMsg", `Published! Live Student URL: ${contentUrl}`, "success");
-  } catch (err) { showMsg("bldMsg", err && err.message ? err.message : "Upload failed.", "error"); }
+    showMsg("bldMsg", t("msgBldPublished").replace("{u}", contentUrl), "success");
+  } catch (err) { showMsg("bldMsg", err && err.message ? err.message : t("msgUploadFailed"), "error"); }
 }
 
 /* ---------- Admin Systematic Hierarchy: Class → Subject → Content / Tests ---------- */
@@ -2370,7 +2654,7 @@ function addAdmClass() {
   if (inp) inp.value = "";
   admNav.view = "classes";
   renderAdminDash();
-  orgMsg(`${t("msgClassAdded")} ${cls}`, "success");
+  orgMsg(`${t("msgClassAdded")} ${fmtClass(cls)}`, "success");
 }
 async function delAdmClass(cls) {
   const cKey = normalizeClassKey(cls);
@@ -2424,7 +2708,7 @@ async function addAdmChapterOrg() {
   db.chapters.unshift(rec);
   ["orgChTitle", "orgNotes", "orgContentUrl"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   renderAdminDash();
-  orgMsg(`${t("msgChapterSaved")} ${cls} → ${subj} → ${t("lblChapter")} ${chNo}`, "success");
+  orgMsg(`${t("msgChapterSaved")} ${fmtClass(cls)} → ${subj} → ${t("lblChapter")} ${chNo}`, "success");
 }
 async function addAdmTestOrg() {
   const cls = admNav.cls, subj = admNav.subject;
@@ -2456,7 +2740,7 @@ async function addAdmTestOrg() {
   ["orgTestTitle", "orgTestQ", "orgTestO1", "orgTestO2", "orgTestO3", "orgTestO4"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   admNav.mode = "test";
   renderAdminDash();
-  orgMsg(`${t("msgTestSaved")} ${cls} → ${subj} → ${t("lblChapter")} ${ch}`, "success");
+  orgMsg(`${t("msgTestSaved")} ${fmtClass(cls)} → ${subj} → ${t("lblChapter")} ${ch}`, "success");
 }
 function renderAdminOrg() {
   if (!document.getElementById("admOrgView")) return;
@@ -2473,6 +2757,8 @@ function renderAdminOrg() {
   if (admNav.view === "classes" || !admNav.cls) {
     admNav.view = "classes";
     show(vClasses);
+    renderAdminActivity();
+    const strip = document.getElementById("admActivityStrip"); if (strip) strip.classList.remove("hidden");
     titleEl.textContent = t("orgClassTitle");
     subEl.textContent = t("orgClassSub");
     document.getElementById("orgClassGrid").innerHTML = classes.map(cls => {
@@ -2482,20 +2768,21 @@ function renderAdminOrg() {
       return `<div class="subject-card org-card-class" role="button" tabindex="0" onclick="openAdmClass('${jsAttr(cls)}')" onkeydown="if(event.key==='Enter')openAdmClass('${jsAttr(cls)}')">
         <div class="subject-card-top"><span class="subject-icon" aria-hidden="true">🏫</span>
           <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelClass"))}" onclick="event.stopPropagation();delAdmClass('${jsAttr(cls)}')">✕</button></div>
-        <strong>${esc(cls)}</strong>
+        <strong>${esc(fmtClass(cls))}</strong>
         <div class="org-pills"><span class="lms-badge">${subs.length} ${esc(t("subjectsTitle"))}</span><span class="lms-badge">${chs} ${esc(t("unitChapters"))}</span><span class="lms-badge">${exs} ${esc(t("unitTests"))}</span></div>
         <span class="subject-open">${esc(t("openSubjects"))}</span>
       </div>`;
     }).join("");
     return;
   }
+  const strip0 = document.getElementById("admActivityStrip"); if (strip0) strip0.classList.add("hidden");
   const cls = admNav.cls;
   const subs = getSubjectsForOrg(cls);
   if (admNav.view === "subjects" || !admNav.subject || !subs.includes(admNav.subject)) {
     admNav.view = "subjects";
     admNav.subject = subs.includes(admNav.subject) ? admNav.subject : "";
     show(vSubjects);
-    titleEl.textContent = `${cls} — ${t("subjectsTitle")}`;
+    titleEl.textContent = `${fmtClass(cls)} — ${t("subjectsTitle")}`;
     subEl.textContent = t("orgSubjectsSub");
     document.getElementById("orgSubjectGrid").innerHTML = subs.length ? subs.map(subj => {
       const sLow = subj.toLowerCase();
@@ -2513,7 +2800,7 @@ function renderAdminOrg() {
   }
   const subj = admNav.subject, sLow = subj.toLowerCase();
   show(vDetail);
-  titleEl.textContent = `${cls} → ${subj}`;
+  titleEl.textContent = `${fmtClass(cls)} → ${subj}`;
   subEl.textContent = t("chooseLearnTest");
   const isLearn = admNav.mode !== "test";
   const chs = db.chapters.filter(c => normalizeClassKey(c.studentClass) === cls && String(c.subject || "").trim().toLowerCase() === sLow && !isPlaceholderChapter(c))
@@ -2527,11 +2814,11 @@ function renderAdminOrg() {
   if (btnTest) btnTest.classList.toggle("active", !isLearn);
 
   const learnForm = `<div class="lms-card">
-      <div class="org-section-head"><strong>➕ ${esc(t("orgAddChTitle"))}</strong><span class="lms-badge">${esc(cls)} → ${esc(subj)}</span></div>
+      <div class="org-section-head"><strong>➕ ${esc(t("orgAddChTitle"))}</strong><span class="lms-badge">${esc(fmtClass(cls))} → ${esc(subj)}</span></div>
       <form id="orgAddChForm" class="form-row-2" onsubmit="event.preventDefault();addAdmChapterOrg();" novalidate>
-        <div class="form-group"><label for="orgChNo">${esc(t("lblChNo"))}</label><input type="text" id="orgChNo" placeholder="e.g. 1" value="${chNums.length ? esc(chNums[chNums.length - 1]) : "1"}" /></div>
-        <div class="form-group"><label for="orgChTitle">${esc(t("lblChTitle"))}</label><input type="text" id="orgChTitle" placeholder="e.g. Real Numbers" /></div>
-        <div class="form-group"><label for="orgModule">${esc(t("lblModule"))}</label><input type="text" id="orgModule" value="Module 1" /></div>
+        <div class="form-group"><label for="orgChNo">${esc(t("lblChNo"))}</label><input type="text" id="orgChNo" placeholder="${esc(t("phCh1Short"))}" value="${chNums.length ? esc(chNums[chNums.length - 1]) : "1"}" /></div>
+        <div class="form-group"><label for="orgChTitle">${esc(t("lblChTitle"))}</label><input type="text" id="orgChTitle" placeholder="${esc(t("phChTitleShort"))}" /></div>
+        <div class="form-group"><label for="orgModule">${esc(t("lblModule"))}</label><input type="text" id="orgModule" value="${esc(t("lblModule1"))}" /></div>
         <div class="form-group"><label for="orgContentUrl">${esc(t("lblContentUrl"))}</label><input type="url" id="orgContentUrl" placeholder="https://..." /></div>
         <div class="form-group" style="grid-column:1/-1;"><label for="orgNotes">${esc(t("lblNotes"))}</label><input type="text" id="orgNotes" placeholder="${esc(t("phNotes"))}" /></div>
         <div class="toolbar" style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">${esc(t("btnOrgAddChapter"))}</button>
@@ -2547,8 +2834,8 @@ function renderAdminOrg() {
       <div class="mod-list">${list.map(c => {
         const isAct = c.active !== "No";
         return `<div class="mod-tile">
-          <div class="toolbar toolbar-between"><span class="lms-badge ${isAct ? "" : "done-badge"}">${esc(c.module || "Module 1")}${isAct ? "" : " · Hidden"}</span>
-            <span class="toolbar" style="gap:5px;"><button type="button" class="btn-ok-sm" style="background:${isAct ? "#15803d" : "#4b5563"};" onclick="toggleChActive('${jsAttr(c.chapterId)}','${isAct ? "No" : "Yes"}')">${isAct ? "Active" : "Hidden"}</button>
+          <div class="toolbar toolbar-between"><span class="lms-badge ${isAct ? "" : "done-badge"}">${esc(fmtModule(c.module))}${isAct ? "" : " · " + esc(t("btnHidden"))}</span>
+            <span class="toolbar" style="gap:5px;"><button type="button" class="btn-ok-sm" style="background:${isAct ? "#15803d" : "#4b5563"};" onclick="toggleChActive('${jsAttr(c.chapterId)}','${isAct ? "No" : "Yes"}')">${isAct ? t("btnActive") : t("btnHidden")}</button>
             <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelChapter"))}" onclick="delCh('${jsAttr(c.chapterId)}')">✕</button></span></div>
           <strong style="font-size:0.9rem;">${fmtMath(c.title)}</strong>
           ${c.notes ? `<span class="subtitle">${esc(c.notes)}</span>` : ""}
@@ -2559,12 +2846,12 @@ function renderAdminOrg() {
   }).join("") : `<p class="subtitle" style="margin-top:10px;">${esc(t("orgNoChapters"))}</p>`;
 
   const testForm = `<div class="lms-card">
-      <div class="org-section-head"><strong>➕ ${esc(t("orgAddTestTitle"))}</strong><span class="lms-badge">${esc(cls)} → ${esc(subj)}</span></div>
+      <div class="org-section-head"><strong>➕ ${esc(t("orgAddTestTitle"))}</strong><span class="lms-badge">${esc(fmtClass(cls))} → ${esc(subj)}</span></div>
       <form id="orgAddTestForm" onsubmit="event.preventDefault();addAdmTestOrg();" novalidate>
         <div class="form-row-2">
-          <div class="form-group"><label for="orgTestChNo">${esc(t("lblChNo"))}</label><input type="text" id="orgTestChNo" placeholder="e.g. 1" value="${exChs.length ? esc(exChs[exChs.length - 1]) : "1"}" /></div>
-          <div class="form-group"><label for="orgTestTitle">${esc(t("lblTestTitle"))}</label><input type="text" id="orgTestTitle" placeholder="e.g. Chapter 1 MCQ Test" /></div>
-          <div class="form-group"><label for="orgTestSet">${esc(t("lblSetLabel"))}</label><input type="text" id="orgTestSet" placeholder="e.g. Set 1" value="Set 1" /></div>
+          <div class="form-group"><label for="orgTestChNo">${esc(t("lblChNo"))}</label><input type="text" id="orgTestChNo" placeholder="${esc(t("phCh1Short"))}" value="${exChs.length ? esc(exChs[exChs.length - 1]) : "1"}" /></div>
+          <div class="form-group"><label for="orgTestTitle">${esc(t("lblTestTitle"))}</label><input type="text" id="orgTestTitle" placeholder="${esc(t("phCh1Mcq"))}" /></div>
+          <div class="form-group"><label for="orgTestSet">${esc(t("lblSetLabel"))}</label><input type="text" id="orgTestSet" placeholder="${esc(t("phSet1"))}" value="Set 1" /></div>
           <div class="form-group"><label for="orgTestTime">${esc(t("lblMin"))}</label><input type="number" id="orgTestTime" value="15" min="1" /></div>
           <div class="form-group"><label for="orgTestPass">${esc(t("lblPassPct"))}</label><input type="number" id="orgTestPass" value="40" min="1" max="100" /></div>
         </div>
@@ -2589,7 +2876,7 @@ function renderAdminOrg() {
       <div class="quick-list">${list.map(ex => {
         const isAct = ex.active !== "No";
         return `<div class="quick-item"><span>📝 ${fmtMath(ex.title)} · ${(ex.questions || []).length} ${esc(t("lblQuestions"))}${ex.setName ? " · " + esc(ex.setName) : ""}</span>
-          <span class="toolbar" style="gap:5px;"><button type="button" class="btn-ok-sm" style="background:${isAct ? "#15803d" : "#4b5563"};" onclick="toggleExActive('${jsAttr(ex.examId)}','${isAct ? "No" : "Yes"}')">${isAct ? "Active" : "Hidden"}</button>
+          <span class="toolbar" style="gap:5px;"><button type="button" class="btn-ok-sm" style="background:${isAct ? "#15803d" : "#4b5563"};" onclick="toggleExActive('${jsAttr(ex.examId)}','${isAct ? "No" : "Yes"}')">${isAct ? t("btnActive") : t("btnHidden")}</button>
           <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelPaper"))}" onclick="delEx('${jsAttr(ex.examId)}')">✕</button></span></div>`;
       }).join("")}</div>
     </div>`;
@@ -2660,7 +2947,7 @@ function renderAdminSession() {
     const { school } = getPromotionTargets();
     const matches = matchingPromoteStudents(fromSel.value, school);
     const info = document.getElementById("sesPromoteInfo");
-    if (info) info.textContent = `${t("sesPromotePreview")} ${matches.length} · ${fromSel.value} → ${toSel.value}${school !== "ALL" ? " · " + school : ""}`;
+    if (info) info.textContent = `${t("sesPromotePreview")} ${matches.length} · ${fmtClass(fromSel.value)} → ${fmtClass(toSel.value)}${school !== "ALL" ? " · " + school : ""}`;
   }
   const archEl = document.getElementById("sesArchiveList");
   if (archEl) {
@@ -2675,14 +2962,14 @@ async function promoteStudents() {
   const { from, school, to } = getPromotionTargets();
   const matches = matchingPromoteStudents(from, school);
   if (!matches.length) { showMsg("sesPromoteMsg", t("sesNoStudentsToPromote"), "error"); return; }
-  if (!confirmDelete(`${t("msgConfirmPromote")}\n${matches.length} ${t("statStudents")}: ${from} → ${to}${school !== "ALL" ? " · " + school : ""}`)) return;
+  if (!confirmDelete(`${t("msgConfirmPromote")}\n${matches.length} ${t("statStudents")}: ${fmtClass(from)} → ${fmtClass(to)}${school !== "ALL" ? " · " + school : ""}`)) return;
   const payload = { action: "promoteClass", fromClass: from, toClass: to, school };
   matches.forEach(s => { s.studentClass = to; });
   try {
     await postApi(payload);
     await syncAll();
     renderAdminDash();
-    showMsg("sesPromoteMsg", `${t("msgPromoted")} ${matches.length} ${t("statStudents")} (${from} → ${to})`, "success");
+    showMsg("sesPromoteMsg", `${t("msgPromoted")} ${matches.length} ${t("statStudents")} (${fmtClass(from)} → ${fmtClass(to)})`, "success");
     toast(t("toastSaved"), "success");
   } catch { showMsg("sesPromoteMsg", t("syncOffline"), "error"); }
 }
@@ -2773,12 +3060,12 @@ function renderAdminDash() {
   });
   document.getElementById("admChBody").innerHTML = sortedChapters.length ? sortedChapters.map((c, i) => {
     const isAct = c.active !== "No";
-    return `<tr><td>${i + 1}</td><td>${esc(c.studentClass)}</td><td>${esc(c.subject)}</td><td>${esc(c.chapterNo)}</td><td>${fmtMath(c.title)}</td>
+    return `<tr><td>${i + 1}</td><td>${esc(fmtClass(c.studentClass))}</td><td>${esc(c.subject)}</td><td>${esc(c.chapterNo)}</td><td>${fmtMath(c.title)}</td>
     <td>${c.contentUrl ? `<a href="${esc(sanitizeHttpUrl(c.contentUrl))}" target="_blank" rel="noopener" style="color:#93c5fd;">${esc(t("btnOpen"))}</a>` : "-"}</td>
-    <td><button class="btn-ok-sm" style="background:${isAct ? "#15803d" : "#4b5563"};" onclick="toggleChActive('${jsAttr(c.chapterId)}','${isAct ? "No" : "Yes"}')">${isAct ? "Active" : "Hidden"}</button></td>
-    <td class="toolbar" style="gap:5px;"><button class="btn-del-sm" onclick="delCh('${jsAttr(c.chapterId)}',this)">Delete</button>
+    <td><button class="btn-ok-sm" style="background:${isAct ? "#15803d" : "#4b5563"};" onclick="toggleChActive('${jsAttr(c.chapterId)}','${isAct ? "No" : "Yes"}')">${isAct ? t("btnActive") : t("btnHidden")}</button></td>
+    <td class="toolbar" style="gap:5px;"><button class="btn-del-sm" onclick="delCh('${jsAttr(c.chapterId)}',this)">${esc(t("btnDelete"))}</button>
     <button class="btn-del-sm" title="${esc(t("msgConfirmDelAllChapter"))}" onclick="delChGroup('${jsAttr(c.studentClass)}','${jsAttr(c.subject)}','${jsAttr(c.chapterNo)}',this)">${esc(t("btnDelAllChapter"))}</button></td></tr>`;
-  }).join("") : emptyRow(8, "No chapters yet.");
+  }).join("") : emptyRow(8, t("msgNoChaptersYet"));
 
   const exSort = (document.getElementById("admExSort") || {}).value || "chapter";
   const sortedExams = exSort === "recent" ? db.exams.slice() : db.exams.slice().sort((a, b) => {
@@ -2791,29 +3078,29 @@ function renderAdminDash() {
   });
   document.getElementById("admExBody").innerHTML = sortedExams.length ? sortedExams.map((ex, i) => {
     const isAct = ex.active !== "No";
-    return `<tr><td>${i + 1}</td><td>${esc(ex.studentClass)}</td><td>${esc(ex.subject)}</td><td>${esc(ex.chapter)}</td><td>${fmtMath(ex.title)}</td><td>${(ex.questions || []).length} Qs</td>
-    <td><button class="btn-ok-sm" style="background:${isAct ? "#15803d" : "#4b5563"};" onclick="toggleExActive('${jsAttr(ex.examId)}','${isAct ? "No" : "Yes"}')">${isAct ? "Active" : "Hidden"}</button></td>
-    <td class="toolbar" style="gap:5px;"><button class="btn-del-sm" onclick="delEx('${jsAttr(ex.examId)}',this)">Delete</button>
+    return `<tr><td>${i + 1}</td><td>${esc(fmtClass(ex.studentClass))}</td><td>${esc(ex.subject)}</td><td>${esc(ex.chapter)}</td><td>${fmtMath(ex.title)}</td><td>${(ex.questions || []).length} ${esc(t("lblQs"))}</td>
+    <td><button class="btn-ok-sm" style="background:${isAct ? "#15803d" : "#4b5563"};" onclick="toggleExActive('${jsAttr(ex.examId)}','${isAct ? "No" : "Yes"}')">${isAct ? t("btnActive") : t("btnHidden")}</button></td>
+    <td class="toolbar" style="gap:5px;"><button class="btn-del-sm" onclick="delEx('${jsAttr(ex.examId)}',this)">${esc(t("btnDelete"))}</button>
     <button class="btn-del-sm" title="${esc(t("msgConfirmDelAllPapers"))}" onclick="delExGroup('${jsAttr(ex.studentClass)}','${jsAttr(ex.subject)}','${jsAttr(ex.chapter)}',this)">${esc(t("btnDelAllPapers"))}</button></td></tr>`;
-  }).join("") : emptyRow(8, "No exams yet.");
+  }).join("") : emptyRow(8, t("msgNoExamsYet"));
 
   document.getElementById("admProgBody").innerHTML = db.chapterProgress.length ? db.chapterProgress.map((p, i) => `
-    <tr><td>${i + 1}</td><td>${esc(p.timestamp)}</td><td class="mono">${esc(p.userId)}</td><td>${esc(p.name)}</td><td>${esc(p.studentClass)}</td><td>${esc(p.school)}</td><td>${esc(p.subject)}</td><td>${esc(p.chapterTitle)}</td><td>${statusBadge(p.status)}</td></tr>`).join("") : emptyRow(9, t("msgNoProgress"));
+    <tr><td>${i + 1}</td><td>${esc(p.timestamp)}</td><td class="mono">${esc(p.userId)}</td><td>${esc(p.name)}</td><td>${esc(fmtClass(p.studentClass))}</td><td>${esc(p.school)}</td><td>${esc(p.subject)}</td><td>${esc(p.chapterTitle)}</td><td>${statusBadge(p.status)}</td></tr>`).join("") : emptyRow(9, t("msgNoProgress"));
 
   document.getElementById("admQuizBody").innerHTML = db.quizResults.length ? db.quizResults.map((r, i) => `
-    <tr><td>${i + 1}</td><td>${esc(r.timestamp)}</td><td class="mono">${esc(r.userId)}</td><td>${esc(r.name)}</td><td>${esc(r.studentClass)}</td><td>${esc(r.school)}</td><td>${esc(r.subject)}</td><td>${fmtMath(r.quizTitle)}</td><td>${scoreBadge(r.score)}</td><td>${statusBadge(r.status)}</td>
+    <tr><td>${i + 1}</td><td>${esc(r.timestamp)}</td><td class="mono">${esc(r.userId)}</td><td>${esc(r.name)}</td><td>${esc(fmtClass(r.studentClass))}</td><td>${esc(r.school)}</td><td>${esc(r.subject)}</td><td>${fmtMath(r.quizTitle)}</td><td>${scoreBadge(r.score)}</td><td>${statusBadge(r.status)}</td>
     <td><button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelResult"))}" onclick="delQuizResult('${esc(r.rowNo || "")}','${jsAttr(r.userId || "")}')">${esc(t("btnDelResult"))}</button></td></tr>`).join("") : emptyRow(11, t("msgNoQuiz"));
 
   document.getElementById("admStuBody").innerHTML = db.students.length ? db.students.map((s, i) => `
-    <tr><td>${i + 1}</td><td class="mono">${esc(s.userId)}</td><td>${credCell(s.password)}</td><td>${esc(s.name)}</td><td>${esc(s.studentClass)}</td><td>${esc(s.school)}</td><td>${esc(s.phone)}</td>
-    <td><button class="btn-del-sm" onclick="delStu('${jsAttr(s.userId)}',this)">Delete</button></td></tr>`).join("") : emptyRow(8, t("msgNoStudents"));
+    <tr><td>${i + 1}</td><td class="mono">${esc(s.userId)}</td><td>${credCell(s.password)}</td><td>${esc(s.name)}</td><td>${esc(fmtClass(s.studentClass))}</td><td>${esc(s.school)}</td><td>${esc(s.phone)}</td>
+    <td><button class="btn-del-sm" onclick="delStu('${jsAttr(s.userId)}',this)">${esc(t("btnDelete"))}</button></td></tr>`).join("") : emptyRow(8, t("msgNoStudents"));
 
   document.getElementById("admTchBody").innerHTML = db.teachers.length ? db.teachers.map((x, i) => `
     <tr><td>${i + 1}</td><td class="mono">${esc(x.userId)}</td><td>${credCell(x.password)}</td><td>${esc(x.name)}</td><td>${esc(x.school)}</td><td>${esc(x.cluster)}</td><td>${esc(x.district)}</td>
-    <td><button class="btn-del-sm" onclick="delTch('${jsAttr(x.userId)}',this)">Delete</button></td></tr>`).join("") : emptyRow(8, "No teachers.");
+    <td><button class="btn-del-sm" onclick="delTch('${jsAttr(x.userId)}',this)">${esc(t("btnDelete"))}</button></td></tr>`).join("") : emptyRow(8, t("msgNoTeachers"));
 
   document.getElementById("admNoticesBody").innerHTML = db.notices.length ? db.notices.map((n, i) => `
-    <tr><td>${i + 1}</td><td>${esc(n.timestamp)}</td><td>${esc(n.message)}</td><td><button class="btn-del-sm" onclick="delNotice('${jsAttr(n.id)}',this)">Delete</button></td></tr>`).join("") : emptyRow(4, t("msgNoNotices"));
+    <tr><td>${i + 1}</td><td>${esc(n.timestamp)}</td><td>${esc(n.targetClass || "ALL")}</td><td>${esc(n.message)}</td><td><button class="btn-del-sm" onclick="delNotice('${jsAttr(n.id)}',this)">${esc(t("btnDelete"))}</button></td></tr>`).join("") : emptyRow(5, t("msgNoNotices"));
   if (currentLang === "bn") translateTableHeaders(true);
 }
 
@@ -2894,7 +3181,7 @@ function pickField(row, names) {
 }
 async function bulkUploadChapters() {
   const f = document.getElementById("admChExcel").files[0];
-  if (!f) { showMsg("admChMsg", "Select an Excel/CSV file first.", "error"); return; }
+  if (!f) { showMsg("admChMsg", t("msgSelectExcelFirst"), "error"); return; }
   try {
     const rows = await readSheetFile(f);
     const items = rows.filter(x => pickField(x, ["Title"])).map((x, i) => ({
@@ -2907,17 +3194,17 @@ async function bulkUploadChapters() {
       notes: pickField(x, ["Notes"]),
       active: "Yes"
     }));
-    if (!items.length) { showMsg("admChMsg", "No valid chapter rows found.", "error"); return; }
+    if (!items.length) { showMsg("admChMsg", t("msgNoValidChapterRows"), "error"); return; }
     await postApi({ action: "bulkChapters", items: JSON.stringify(items) });
     db.chapters.push(...items);
     renderAdminDash();
-    showMsg("admChMsg", `Uploaded ${items.length} chapter(s) successfully!`, "success");
+    showMsg("admChMsg", t("msgUploadedChapters").replace("{n}", String(items.length)), "success");
     document.getElementById("admChExcel").value = "";
-  } catch (err) { showMsg("admChMsg", "Import failed: " + err.message, "error"); }
+  } catch (err) { showMsg("admChMsg", t("msgImportFailed") + " " + err.message, "error"); }
 }
 async function bulkUploadExams() {
   const f = document.getElementById("admExExcel").files[0];
-  if (!f) { showMsg("admExMsg", "Select an Excel/CSV file first.", "error"); return; }
+  if (!f) { showMsg("admExMsg", t("msgSelectExcelFirst"), "error"); return; }
   try {
     const rows = await readSheetFile(f);
     const map = {};
@@ -2973,7 +3260,7 @@ async function bulkUploadExams() {
       }
     });
     const items = Object.values(map);
-    if (!items.length) { showMsg("admExMsg", "No valid MCQ questions found. Ensure your file has Question, Option1-4, and Answer columns.", "error"); return; }
+    if (!items.length) { showMsg("admExMsg", t("msgNoValidMcq"), "error"); return; }
     if (autoChapters.length) {
       await postApi({ action: "bulkChapters", items: JSON.stringify(autoChapters) });
       db.chapters.push(...autoChapters);
@@ -2981,15 +3268,15 @@ async function bulkUploadExams() {
     await postApi({ action: "bulkExams", items: JSON.stringify(items) });
     db.exams.unshift(...items);
     renderAdminDash();
-    showMsg("admExMsg", `Uploaded ${items.length} exam set(s) successfully!${autoChapters.length ? ` (auto-created ${autoChapters.length} missing chapter entries)` : ""}`, "success");
+    showMsg("admExMsg", t("msgUploadedExams").replace("{n}", String(items.length)) + (autoChapters.length ? t("msgAutoChapters").replace("{n}", String(autoChapters.length)) : ""), "success");
     document.getElementById("admExExcel").value = "";
-  } catch (err) { showMsg("admExMsg", "Import failed: " + err.message, "error"); }
+  } catch (err) { showMsg("admExMsg", t("msgImportFailed") + " " + err.message, "error"); }
 }
 
 function confirmInline(btn) {
   if (!btn.dataset.c) {
     btn.dataset.c = "1";
-    btn.textContent = "Confirm?";
+    btn.textContent = t("lblConfirmBtn");
     btn.classList.add("confirming");
     setTimeout(() => { if (btn.dataset.c) { delete btn.dataset.c; btn.textContent = "Delete"; btn.classList.remove("confirming"); } }, 5000);
     return false;
@@ -3059,7 +3346,7 @@ async function delSelectedSubject() {
   const cls = normalizeClassKey((document.getElementById("mgrClass") || {}).value || "Class 1");
   const subj = mgrSelectedSubject;
   if (!subj) { showMsg("mgrMsg", "Select or add a subject first.", "error"); return; }
-  if (!confirmDelete(`${t("msgConfirmDelSubject")}\n${cls} → ${subj}`)) return;
+  if (!confirmDelete(`${t("msgConfirmDelSubject")}\n${fmtClass(cls)} → ${subj}`)) return;
   const payload = { action: "deleteSubject", studentClass: cls, subject: subj };
   db.chapters = db.chapters.filter(c => !(normalizeClassKey(c.studentClass) === cls && String(c.subject || "").trim().toLowerCase() === subj.toLowerCase()));
   db.exams = db.exams.filter(e => !(normalizeClassKey(e.studentClass) === cls && String(e.subject || "").trim().toLowerCase() === subj.toLowerCase()));
@@ -3078,7 +3365,7 @@ async function delSubject(cls, subj) {
 }
 async function delChGroup(cls, subj, chapterNo) {
   const ch = normalizeChapterNo(chapterNo);
-  if (!confirmDelete(`${t("msgConfirmDelAllChapter")}\n${cls} → ${subj} → Ch ${ch}`)) return;
+  if (!confirmDelete(`${t("msgConfirmDelAllChapter")}\n${fmtClass(cls)} → ${subj} → ${t("lblChPrefix")} ${ch}`)) return;
   const payload = { action: "deleteChapterGroup", studentClass: cls, subject: subj, chapterNo: ch };
   const sLow = String(subj || "").trim().toLowerCase();
   db.chapters = db.chapters.filter(c => !(normalizeClassKey(c.studentClass) === normalizeClassKey(cls) && String(c.subject || "").trim().toLowerCase() === sLow && normalizeChapterNo(c.chapterNo || c.title) === ch));
@@ -3089,7 +3376,7 @@ async function delChGroup(cls, subj, chapterNo) {
 }
 async function delExGroup(cls, subj, chapter) {
   const ch = normalizeChapterNo(chapter);
-  if (!confirmDelete(`${t("msgConfirmDelAllPapers")}\n${cls} → ${subj} → Ch ${ch}`)) return;
+  if (!confirmDelete(`${t("msgConfirmDelAllPapers")}\n${fmtClass(cls)} → ${subj} → ${t("lblChPrefix")} ${ch}`)) return;
   const payload = { action: "deleteExamGroup", studentClass: cls, subject: subj, chapter: ch };
   const sLow = String(subj || "").trim().toLowerCase();
   db.exams = db.exams.filter(e => !(normalizeClassKey(e.studentClass) === normalizeClassKey(cls) && String(e.subject || "").trim().toLowerCase() === sLow && normalizeChapterNo(e.chapter) === ch));
@@ -3102,10 +3389,10 @@ document.getElementById("admNoticeForm").addEventListener("submit", async (e) =>
   e.preventDefault();
   const message = document.getElementById("admNoticeText").value.trim();
   if (!message) return;
-  const targetClass = (document.getElementById("admNoticeClass") || {}).value || "ALL";
+  const targetClass = normalizeClassKey((document.getElementById("admNoticeClass") || {}).value || "ALL");
   const item = { action: "addNotice", id: "N" + Date.now(), timestamp: nowStr(), targetClass, message };
   await postApi(item);
-  db.notices.unshift(item);
+  if (!demoMode) db.notices.unshift(item);
   renderNotices(); renderAdminDash();
   showMsg("settingsMsg", "", "success");
   e.target.reset();
@@ -3133,10 +3420,10 @@ async function publishExamPackageToCloudRepo() {
   const singleFile = (document.getElementById("admExHtml").files || [])[0] || null;
   const folderFiles = Array.from(document.getElementById("admExFolder").files || []);
   const files = singleFile ? [singleFile] : folderFiles;
-  if (!cfg.repo || !token) { showMsg("admExHtmlMsg", "Configure Cloud Repo Owner/Repo and Token in Content Builder first.", "error"); return; }
-  if (!files.length || !title) { showMsg("admExHtmlMsg", "Enter Test Title and choose a single .html file or a test folder.", "error"); return; }
+  if (!cfg.repo || !token) { showMsg("admExHtmlMsg", t("msgExCfgFirst"), "error"); return; }
+  if (!files.length || !title) { showMsg("admExHtmlMsg", t("msgExFill"), "error"); return; }
   const folderPath = `exams/c${cls.replace(/\D+/g, "")}/${slugify(subj)}/${slugify(ch)}-${slugify(title).slice(0, 32)}`;
-  showMsg("admExHtmlMsg", `Syncing ${files.length} file(s) to ${cfg.repo}/${folderPath}...`, "info");
+  showMsg("admExHtmlMsg", t("msgExSyncing").replace("{n}", String(files.length)).replace("{p}", cfg.repo + "/" + folderPath), "info");
   try {
     for (const f of files) {
       const rawRel = singleFile ? f.name : (f.webkitRelativePath || f.name).replace(/^[^/]+\//, "");
@@ -3156,10 +3443,10 @@ async function publishExamPackageToCloudRepo() {
     await postApi({ action: "bulkExams", items: JSON.stringify([examRec]) });
     db.exams.unshift(examRec);
     renderAdminDash();
-    showMsg("admExHtmlMsg", `Synced! Live Test URL: ${examUrl}`, "success");
+    showMsg("admExHtmlMsg", t("msgExSynced").replace("{u}", examUrl), "success");
     document.getElementById("admExHtml").value = "";
     document.getElementById("admExFolder").value = "";
-  } catch (err) { showMsg("admExHtmlMsg", err && err.message ? err.message : "Sync failed.", "error"); }
+  } catch (err) { showMsg("admExHtmlMsg", err && err.message ? err.message : t("msgSyncFailed"), "error"); }
 }
 async function publishSingleExamHtmlToCloudRepo() { return publishExamPackageToCloudRepo(); }
 
@@ -3181,7 +3468,7 @@ function rebuildLiveSubjectsFromDb() {
 async function addSubjectForClass() {
   const cls = normalizeClassKey((document.getElementById("mgrClass") || {}).value || "Class 1");
   const subj = ((document.getElementById("mgrNewSubject") || {}).value || "").trim();
-  if (!subj) { showMsg("mgrMsg", "Enter a subject name first.", "error"); return; }
+  if (!subj) { showMsg("mgrMsg", t("msgMgrEnterSubject"), "error"); return; }
   const placeholderChapter = {
     action: "addChapter", chapterId: "SUBJ_" + cls.replace(/\D+/g, "") + "_" + Date.now(),
     studentClass: cls, subject: subj, chapterNo: "0",
@@ -3194,7 +3481,7 @@ async function addSubjectForClass() {
   mgrSelectedSubject = subj;
   document.getElementById("mgrNewSubject").value = "";
   renderAdminDash();
-  showMsg("mgrMsg", `Subject "${subj}" saved under ${cls}.`, "success");
+  showMsg("mgrMsg", t("msgMgrSubjectSaved").replace("{s}", subj).replace("{c}", fmtClass(cls)), "success");
 }
 function selectMgrSubject(subj) { mgrSelectedSubject = subj; renderAdminSubjectExplorer(); }
 function renderAdminSubjectExplorer() {
@@ -3204,7 +3491,7 @@ function renderAdminSubjectExplorer() {
   const subjects = getSubjectsForClass(cls);
   if (!subjects.length) {
     mgrSelectedSubject = "";
-    listEl.innerHTML = `<span class="subtitle">No subjects yet for ${esc(cls)}. Add one above.</span>`;
+    listEl.innerHTML = `<span class="subtitle">${esc(t("msgMgrNoSubjects").replace("{c}", fmtClass(cls)))}</span>`;
   } else {
     if (!mgrSelectedSubject || !subjects.includes(mgrSelectedSubject)) mgrSelectedSubject = subjects[0];
     listEl.innerHTML = subjects.map(s => `<span class="toolbar" style="gap:3px;">
@@ -3218,14 +3505,14 @@ function renderAdminSubjectExplorer() {
   const papersSec = document.getElementById("mgrPapersSection"), papersEl = document.getElementById("mgrPapersList");
   if (!titleEl || !metaEl || !chListEl) return;
   if (!mgrSelectedSubject) {
-    titleEl.textContent = `${cls} — No Subject Selected`;
-    metaEl.textContent = "Add a subject above to start adding chapters.";
+    titleEl.textContent = t("msgMgrNoSubSel").replace("{c}", fmtClass(cls));
+    metaEl.textContent = t("msgMgrAddSubjectHint");
     chListEl.innerHTML = "";
     if (papersSec) papersSec.classList.add("hidden");
     return;
   }
   const subjLow = mgrSelectedSubject.toLowerCase();
-  titleEl.textContent = `${cls} → ${mgrSelectedSubject}`;
+  titleEl.textContent = `${fmtClass(cls)} → ${mgrSelectedSubject}`;
   const matching = (db.chapters || []).filter(c => normalizeClassKey(c.studentClass) === cls && String(c.subject || "").trim().toLowerCase() === subjLow && !isPlaceholderChapter(c))
     .sort((a, b) => compareChapterVal(a.chapterNo, b.chapterNo) ||
       moduleSortNum(a.module) - moduleSortNum(b.module) ||
@@ -3233,33 +3520,33 @@ function renderAdminSubjectExplorer() {
   const papers = (db.exams || []).filter(e => normalizeClassKey(e.studentClass) === cls && String(e.subject || "").trim().toLowerCase() === subjLow)
     .sort((a, b) => compareChapterVal(a.chapter, b.chapter) ||
       String(a.title || "").localeCompare(String(b.title || ""), undefined, { numeric: true }));
-  metaEl.textContent = `${matching.length} chapter(s) · ${papers.length} test paper(s) under ${mgrSelectedSubject}.`;
   const chNums = Array.from(new Set(matching.map(c => normalizeChapterNo(c.chapterNo)))).sort(compareChapterVal);
+  metaEl.textContent = `${chNums.length} ${t("unitChapters")} · ${papers.length} ${t("unitTests")} — ${mgrSelectedSubject}`;
   chListEl.innerHTML = matching.length
     ? `<div class="card-grid">${matching.map(c => `<div class="mod-tile">
-        <div class="toolbar toolbar-between"><span class="lms-badge">Ch ${esc(normalizeChapterNo(c.chapterNo))} · ${esc(c.module || "Module 1")}</span>
+        <div class="toolbar toolbar-between"><span class="lms-badge">${esc(t("lblChPrefix"))} ${esc(normalizeChapterNo(c.chapterNo))} · ${esc(fmtModule(c.module))}</span>
           <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelChapter"))}" onclick="delCh('${jsAttr(c.chapterId)}')">✕</button></div>
         <strong>${fmtMath(c.title)}</strong>
-        <span class="subtitle">${esc(c.notes || "Chapter name only")}</span>
+        <span class="subtitle">${esc(c.notes || t("lblChapterNameOnly"))}</span>
         ${c.contentUrl ? `<a href="${esc(sanitizeHttpUrl(c.contentUrl))}" target="_blank" rel="noopener" class="btn btn-outline btn-sm-exit">${esc(t("btnOpen"))} ↗</a>` : ""}
       </div>`).join("")}</div>
-      ${chNums.length ? `<div class="toolbar" style="margin-top:8px;">${chNums.map(ch => `<button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelAllChapter"))}" onclick="delChGroup('${jsAttr(cls)}','${jsAttr(mgrSelectedSubject)}','${jsAttr(ch)}')">${esc(t("btnDelAllChapter"))} · Ch ${esc(ch)}</button>`).join("")}</div>` : ""}`
-    : `<p class="subtitle">No chapters saved under this subject yet. Add a chapter name above.</p>`;
+      ${chNums.length ? `<div class="toolbar" style="margin-top:8px;">${chNums.map(ch => `<button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelAllChapter"))}" onclick="delChGroup('${jsAttr(cls)}','${jsAttr(mgrSelectedSubject)}','${jsAttr(ch)}')">${esc(t("btnDelAllChapter"))} · ${esc(t("lblChPrefix"))} ${esc(ch)}</button>`).join("")}</div>` : ""}`
+    : `<p class="subtitle">${esc(t("msgMgrNoChaptersSaved"))}</p>`;
   if (papersSec && papersEl) {
     papersSec.classList.toggle("hidden", !papers.length);
     const paperChs = Array.from(new Set(papers.map(p => normalizeChapterNo(p.chapter)))).sort(compareChapterVal);
     papersEl.innerHTML = papers.map(ex => `<div class="quick-item">
-      <span>📝 Ch ${esc(normalizeChapterNo(ex.chapter))} · ${fmtMath(ex.title)}</span>
+      <span>📝 ${esc(t("lblChPrefix"))} ${esc(normalizeChapterNo(ex.chapter))} · ${fmtMath(ex.title)}</span>
       <button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelPaper"))}" onclick="delEx('${jsAttr(ex.examId)}')">${esc(t("btnDelPapers"))}</button>
-    </div>`).join("") + (paperChs.length ? `<div class="toolbar" style="margin-top:6px;">${paperChs.map(ch => `<button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelAllPapers"))}" onclick="delExGroup('${jsAttr(cls)}','${jsAttr(mgrSelectedSubject)}','${jsAttr(ch)}')">${esc(t("btnDelAllPapers"))} · Ch ${esc(ch)}</button>`).join("")}</div>` : "");
+    </div>`).join("") + (paperChs.length ? `<div class="toolbar" style="margin-top:6px;">${paperChs.map(ch => `<button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelAllPapers"))}" onclick="delExGroup('${jsAttr(cls)}','${jsAttr(mgrSelectedSubject)}','${jsAttr(ch)}')">${esc(t("btnDelAllPapers"))} · ${esc(t("lblChPrefix"))} ${esc(ch)}</button>`).join("")}</div>` : "");
   }
 }
 async function addChapterNameOnly() {
   const cls = normalizeClassKey((document.getElementById("mgrClass") || {}).value || "Class 1");
   const chNo = normalizeChapterNo((document.getElementById("mgrChNo") || {}).value || "1");
   const chName = ((document.getElementById("mgrChName") || {}).value || "").trim();
-  if (!mgrSelectedSubject) { showMsg("mgrMsg", "Select or add a subject first.", "error"); return; }
-  if (!chName) { showMsg("mgrMsg", "Enter a chapter name.", "error"); return; }
+  if (!mgrSelectedSubject) { showMsg("mgrMsg", t("msgMgrSelectSubjectFirst"), "error"); return; }
+  if (!chName) { showMsg("mgrMsg", t("msgMgrEnterChName"), "error"); return; }
   const rec = {
     action: "addChapter", chapterId: "CH" + Date.now(),
     studentClass: cls, subject: mgrSelectedSubject, chapterNo: chNo, title: chName,
@@ -3269,7 +3556,7 @@ async function addChapterNameOnly() {
   db.chapters.unshift(rec);
   document.getElementById("mgrChName").value = "";
   renderAdminDash();
-  showMsg("mgrMsg", `Saved chapter "${chName}" under ${cls} → ${mgrSelectedSubject}.`, "success");
+  showMsg("mgrMsg", t("msgMgrChSaved").replace("{s}", chName).replace("{c}", fmtClass(cls)).replace("{sub}", mgrSelectedSubject), "success");
 }
 
 /* ---------- Settings ---------- */
@@ -3330,8 +3617,8 @@ async function verifyContactAccount() {
   document.getElementById("cntVerifyBox").classList.add("hidden");
   document.getElementById("contactForm").classList.remove("hidden");
   document.getElementById("cntVerifiedInfo").innerHTML = `
-    <strong>${esc(role)} Verified ✓</strong>
-    <p class="subtitle">Name: <strong>${esc(found.name)}</strong> • ID: <span class="mono">${esc(found.userId)}</span> • School: <strong>${esc(found.school)}</strong>${found.studentClass ? " • " + esc(found.studentClass) : ""}</p>`;
+    <strong>${esc(role)} ${esc(t("lblVerifiedInfo"))}</strong>
+    <p class="subtitle">${esc(t("lblInfoName"))} <strong>${esc(found.name)}</strong> • ${esc(t("lblInfoId"))} <span class="mono">${esc(found.userId)}</span> • ${esc(t("lblInfoSchool"))} <strong>${esc(found.school)}</strong>${found.studentClass ? " • " + esc(fmtClass(found.studentClass)) : ""}</p>`;
   showMsg("contactMessage", currentLang === "bn" ? "যাচাই সফল! এবার আপনার ইমেইল আইডি ও প্রশ্ন লিখুন।" : "Verified! Now enter your Email ID and query.", "success");
 }
 document.getElementById("contactForm").addEventListener("submit", async (e) => {
@@ -3401,67 +3688,85 @@ function setLanguageSafe() {
 }
 boot();
 
-
-function renderExamReviewBox() {
-  const box = document.getElementById("resReviewBox");
-  if (!box) return;
-  if (!activeQuestions || !activeQuestions.length) { box.classList.add("hidden"); return; }
-  const items = activeQuestions.map((q, idx) => {
-    const ua = String(userAnswers[idx] || "").trim().toUpperCase();
-    const ca = String(q._correctValue || q.answer || "").trim().toUpperCase();
-    const ok = ua && ca && ua === ca;
-    const opts = Array.isArray(q._shuffledOpts) ? q._shuffledOpts : [];
-    const pickObj = opts.find(o => String(o.value).toUpperCase() === ua);
-    const corrObj = opts.find(o => String(o.value).toUpperCase() === ca);
-    const yourTxt = pickObj ? `${pickObj.label}: ${plainMathText(pickObj.text)}` : (ua || "—");
-    const corrTxt = corrObj ? `${corrObj.label}: ${plainMathText(corrObj.text)}` : (ca || "—");
-    return `<div class="review-item">
-      <div class="review-q">Q${idx + 1}. ${fmtMath(q.question)}</div>
-      <div class="${ok ? "review-ok" : "review-bad"}">${ok ? "✓" : "✕"} Your answer: ${esc(yourTxt)}${ok ? "" : ` · Correct: ${esc(corrTxt)}`}</div>
-    </div>`;
-  }).join("");
-  box.innerHTML = `<strong style="display:block;margin-bottom:6px;">Answer Review (${activeQuestions.length} Questions)</strong>${items}`;
-  box.classList.remove("hidden");
+/* ---------- Bulk Student Import (validated, collision-safe, private credentials CSV) ---------- */
+function downloadStudentTemplate(role) {
+  const header = role === "teacher"
+    ? ["Name", "Class", "Phone", "BirthYear"]
+    : ["Name", "Class", "School", "Phone", "BirthYear"];
+  downloadWorkbookOrCsv(`SIDHI_Students_Template_${role}.xlsx`, "Students", [header]);
 }
-
-function downloadStudentTemplate() {
-  downloadWorkbookOrCsv("SIDHI_Students_Template.xlsx", "Students", [
-    ["Name", "Class", "School", "Phone", "BirthYear"],
-    ["Riya Sen", "Class 8", "TARACHAND MV SCHOOL", "9876543210", "2013"],
-    ["Arjun Deb", "Class 7", "TARACHAND MV SCHOOL", "9876543211", "2014"]
-  ]);
-}
-
 async function bulkImportStudents(role) {
   const isTch = role === "teacher";
   const fileEl = document.getElementById(isTch ? "tchBulkStuFile" : "admBulkStuFile");
   const msgId = isTch ? "tchBulkStuMsg" : "admBulkStuMsg";
   const f = fileEl && fileEl.files && fileEl.files[0];
-  if (!f) { showMsg(msgId, "Select a CSV or XLSX file first.", "error"); return; }
+  if (!f) { showMsg(msgId, t("msgSelectImportFile"), "error"); return; }
+  const defaultSchool = isTch ? String(currentTeacher.school || "").trim()
+    : String((document.getElementById("admBulkSchool") || {}).value || "").trim();
   try {
     const rows = await readSheetFile(f);
-    const created = [];
+    const created = [], usedIds = new Set(), seenRows = new Set();
+    [...(db.students || []), ...(db.teachers || [])].forEach(u => usedIds.add(String(u.userId || "").trim().toUpperCase()));
+    let skipped = 0;
     for (const r of rows) {
-      const name = pickField(r, ["Name", "StudentName", "Student Name"]);
-      if (!name) continue;
-      const cls = normalizeClassKey(pickField(r, ["Class", "StudentClass"]) || "Class 6");
-      const school = isTch ? currentTeacher.school : (pickField(r, ["School", "SchoolName"]) || "TARACHAND MV SCHOOL");
-      const phone = (pickField(r, ["Phone", "Mobile", "WhatsApp"]) || "9000000000").replace(/\D/g, "").slice(-10);
-      const birthYear = (pickField(r, ["BirthYear", "PIN", "BirthYearPIN"]) || "2012").replace(/\D/g, "").slice(0, 4);
-      const userId = gen5(), password = gen5();
+      const name = String(pickField(r, ["Name", "StudentName", "Student Name"]) || "").trim();
+      if (!name) { skipped++; continue; }
+      const cls = normalizeClassKey(pickField(r, ["Class", "StudentClass"]) || "");
+      const school = isTch ? defaultSchool : (pickField(r, ["School", "SchoolName"]) || defaultSchool);
+      const phone = (pickField(r, ["Phone", "Mobile", "WhatsApp"]) || "").replace(/\D/g, "");
+      const birthYear = (pickField(r, ["BirthYear", "PIN", "BirthYearPIN"]) || "").replace(/\D/g, "");
+      if (!cls || !school || !/^\d{10}$/.test(phone) || !/^\d{4}$/.test(birthYear)) { skipped++; continue; }
+      const dupKey = normalizeSchoolKey(school) + "|" + name.toLowerCase() + "|" + phone;
+      const exists = (db.students || []).some(s =>
+        normalizeSchoolKey(s.school) === normalizeSchoolKey(school) &&
+        String(s.name || "").trim().toLowerCase() === name.toLowerCase() &&
+        String(s.phone || "").replace(/\D/g, "") === phone
+      );
+      if (seenRows.has(dupKey) || exists) { skipped++; continue; }
+      seenRows.add(dupKey);
+      let userId = gen5(), guard = 0;
+      while (usedIds.has(userId) && guard++ < 200) userId = gen5();
+      if (usedIds.has(userId)) { skipped++; continue; }
+      usedIds.add(userId);
+      const password = gen5();
       const rec = {
         action: "registerStudent", userId, password, name, studentClass: cls,
         school, phone, birthYear, addedBy: isTch ? currentTeacher.userId : "AdminBulk", createdAt: nowStr()
       };
       await postApi(rec);
-      db.students.unshift(rec);
-      created.push(`${name} (${userId}/${password})`);
+      if (!demoMode) db.students.unshift(rec);
+      created.push(rec);
     }
-    if (!created.length) { showMsg(msgId, "No valid student rows found.", "error"); return; }
+    if (!created.length) { showMsg(msgId, t("msgNoValidStuRows"), "error"); return; }
+    let confirmed = created, pending = 0;
+    if (!demoMode) {
+      const ok = await syncAll();
+      if (ok) {
+        confirmed = created.filter(r => db.students.some(s => s.userId === r.userId));
+        pending = created.length - confirmed.length;
+        created.filter(r => !confirmed.includes(r)).forEach(r => enqueuePending(r));
+      } else {
+        confirmed = []; pending = created.length;
+        created.forEach(r => enqueuePending(r));
+      }
+    }
+    if (confirmed.length) {
+      const rowsOut = [["Name", "Class", "School", "User ID", "Password", "Phone"],
+        ...confirmed.map(r => [r.name, r.studentClass, r.school, r.userId, r.password, r.phone])];
+      downloadDelimited(`SIDHI_New_Student_Credentials_${new Date().toISOString().slice(0, 10)}.csv`, rowsOut);
+    }
     if (isTch) renderTeacherDash(); else renderAdminDash();
-    showMsg(msgId, `Imported ${created.length} student(s): ${created.slice(0, 5).join(", ")}${created.length > 5 ? "…" : ""}`, "success");
+    let txt = t("msgBulkImportDone").replace("{n}", String(confirmed.length)).replace("{bad}", String(skipped));
+    if (pending) txt += " " + t("msgBulkImportPending").replace("{n}", String(pending));
+    if (confirmed.length) txt += " " + t("msgCredDownloaded");
+    showMsg(msgId, txt, pending ? "warn" : "success");
     fileEl.value = "";
   } catch (err) {
-    showMsg(msgId, "Import failed: " + (err && err.message ? err.message : "Invalid file"), "error");
+    showMsg(msgId, t("msgBulkImportFailed") + " " + (err && err.message ? err.message : "Invalid file"), "error");
   }
+}
+
+/* ---------- PWA offline shell ---------- */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }

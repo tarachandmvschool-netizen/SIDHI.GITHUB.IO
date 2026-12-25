@@ -7,7 +7,11 @@
   <meta name="description" content="SIDHI — Unified Class 1–10 Learning & Exam Portal for Students, Teachers and Administrators." />
   <title>SIDHI — Unified School Learning &amp; Exam Portal</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e50914'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='26' font-weight='800' fill='white' text-anchor='middle'%3ESI%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=43" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="styles.css?v=44" />
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
@@ -17,7 +21,13 @@
     <!-- ==================== HEADER ==================== -->
     <header class="site-header">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">SI</div>
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 15C16 10 32 10 37 15" stroke="#d4af37" stroke-width="2.2" stroke-linecap="round"/>
+            <text x="24" y="30" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="16" font-weight="900">SI</text>
+            <circle cx="24" cy="39" r="2.2" fill="#d4af37"/>
+          </svg>
+        </div>
         <div class="brand-copy">
           <h1 data-i18n="brandTitle">SIDHI</h1>
           <p class="brand-sub" data-i18n="brandSub">Unified Class 1–10 Learning &amp; Exam Portal</p>
@@ -26,7 +36,7 @@
 
       <div class="header-right">
         <div id="syncStatus" class="sync-pill syncing" role="status" aria-live="polite">
-          <span class="sync-dot"></span><span id="syncStatusText">Connecting…</span>
+          <span class="sync-dot"></span><span id="syncStatusText" data-i18n="syncConnecting">Connecting…</span><span id="syncLastTime" class="sync-time"></span>
         </div>
         <div class="lang-toggle" role="group" aria-label="Language">
           <button id="btnLangEn" class="lang-btn active" type="button" onclick="setLanguage('en')">EN</button>
@@ -89,7 +99,7 @@
                 <div class="form-group">
                   <label for="stuRegClass"><span data-i18n="lblClass">Class</span> <span class="req">*</span></label>
                   <select id="stuRegClass" required>
-                    <option value="" disabled selected>-- Select Class --</option>
+                    <option value="" disabled selected data-i18n="selClass">-- Select Class --</option>
                     <option value="Class 1" data-i18n="cls1">Class 1</option><option value="Class 2" data-i18n="cls2">Class 2</option>
                     <option value="Class 3" data-i18n="cls3">Class 3</option><option value="Class 4" data-i18n="cls4">Class 4</option>
                     <option value="Class 5" data-i18n="cls5">Class 5</option><option value="Class 6" data-i18n="cls6">Class 6</option>
@@ -138,7 +148,7 @@
         <div id="studentDashView" class="hidden">
           <div class="dashboard-header">
             <div>
-              <h2 id="stuDashName">Welcome</h2>
+              <h2 id="stuDashName" data-i18n="lblWelcome">Welcome</h2>
               <p id="stuDashMeta" class="subtitle"></p>
             </div>
             <div class="toolbar">
@@ -172,7 +182,7 @@
             <button id="btnStuChaptersTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('chapters')" data-i18n="btnLearnTab">Learn (Chapters)</button>
             <button id="btnStuExamsTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('exams')" data-i18n="btnTestTab">Test (Admin Exams)</button>
             <button id="btnStuHistoryTab" class="sub-tab-btn" type="button" onclick="switchStudentDashTab('history')" data-i18n="btnMyScoresTab">My Scores</button>
-            <button id="btnStuExtraLearnTab" class="sub-tab-btn" type="button" onclick="openStudentExtraLearn()">Extra Learn</button>
+            <button id="btnStuExtraLearnTab" class="sub-tab-btn" type="button" onclick="openStudentExtraLearn()" data-i18n="btnExtraLearn">Extra Learn</button>
           </div>
 
           <div id="stuHomeView"></div>
@@ -297,7 +307,7 @@
 
         <div id="teacherDashboardView" class="hidden">
           <div class="dashboard-header">
-            <div><h2 id="tchDashTitle">Teacher Dashboard</h2><p id="tchDashSub" class="subtitle"></p></div>
+            <div><h2 id="tchDashTitle" data-i18n="tchDashHeading">Teacher Dashboard</h2><p id="tchDashSub" class="subtitle"></p></div>
             <div class="toolbar">
               <button class="btn btn-secondary" type="button" onclick="refreshAllAndRender('teacher')" data-i18n="btnRefresh">Refresh</button>
               <button class="btn btn-outline" type="button" onclick="teacherLogout()" data-i18n="btnLogout">Logout</button>
@@ -388,12 +398,12 @@
             </form>
             <div id="tchDashMsg" class="status-banner hidden" role="status"></div>
             <div class="upload-box" style="margin-top:16px;">
-              <h3>Bulk Import Students (CSV / XLSX)</h3>
-              <p class="subtitle">Columns: <code>Name, Class, Phone, BirthYear</code> (School defaults to your school; 5-char ID &amp; Password auto-generated).</p>
+              <h3 data-i18n="bulkStuTitle">Bulk Import Students (CSV / XLSX)</h3>
+              <p class="subtitle" data-i18n="bulkStuTchSub">Columns: <code>Name, Class, Phone, BirthYear</code>. School is set to your school; 5-character ID &amp; Password are auto-generated and downloaded privately.</p>
               <div class="toolbar" style="margin-top:8px;">
                 <input type="file" id="tchBulkStuFile" accept=".csv,.xlsx,.xls" />
-                <button class="btn btn-secondary" type="button" onclick="bulkImportStudents('teacher')">Import Students</button>
-                <button class="btn btn-outline" type="button" onclick="downloadStudentTemplate()">Download Template</button>
+                <button class="btn btn-secondary" type="button" onclick="bulkImportStudents('teacher')" data-i18n="btnImportStu">Import Students</button>
+                <button class="btn btn-outline" type="button" onclick="downloadStudentTemplate('teacher')" data-i18n="btnTemplate">Download Template</button>
               </div>
               <div id="tchBulkStuMsg" class="status-banner hidden" role="status"></div>
             </div>
@@ -416,7 +426,7 @@
 
         <div id="adminDashboardView" class="hidden">
           <div class="dashboard-header">
-            <div><h2>Master Admin LMS</h2><p class="subtitle" data-i18n="admDashSub">Bulk Chapter &amp; Exam Control + Live Progress Monitor</p></div>
+            <div><h2 data-i18n="admDashHeading">Master Admin LMS</h2><p class="subtitle" data-i18n="admDashSub">Bulk Chapter &amp; Exam Control + Live Progress Monitor</p></div>
             <div class="toolbar">
               <button class="btn btn-secondary" type="button" onclick="refreshAllAndRender('admin')" data-i18n="btnRefresh">Refresh</button>
               <button class="btn btn-outline" type="button" onclick="adminLogout()" data-i18n="btnLogout">Logout</button>
@@ -445,13 +455,14 @@
 
           <!-- Admin Systematic Hierarchy: Class -> Subject -> Learning Content / Tests -->
           <div id="admOrgView">
+            <div id="admActivityStrip" class="activity-strip hidden"></div>
             <div class="org-banner">
               <div><strong id="orgCrumbTitle">Classes</strong><p class="subtitle" id="orgCrumbSub">Pick a Class → add/delete Subjects → open a Subject to manage Learning Content and Tests.</p></div>
               <div class="crumb-bar" id="orgCrumbs"></div>
             </div>
             <div id="orgViewClasses">
               <form id="orgClassForm" class="org-add-form" onsubmit="event.preventDefault();addAdmClass();" novalidate>
-                <div class="form-group"><label for="orgNewClass"><span data-i18n="lblNewClass">Add New Class</span></label><input type="text" id="orgNewClass" placeholder="e.g. Class 11" /></div>
+                <div class="form-group"><label for="orgNewClass"><span data-i18n="lblNewClass">Add New Class</span></label><input type="text" id="orgNewClass" placeholder="e.g. Class 11" data-i18n-ph="phNewClass" /></div>
                 <button class="btn btn-secondary" type="submit" data-i18n="btnAddClass">Add Class</button>
               </form>
               <div id="orgClassGrid" class="subject-grid"></div>
@@ -487,28 +498,28 @@
               <h3 data-i18n="bulkBuilderTitle">Hierarchy: Class → Subject → Chapter → Upload HTML/Folder to Cloud Repo</h3>
               <p class="subtitle" data-i18n="bulkBuilderSub">Creates a live hosted URL for each chapter and updates the Chapters sheet automatically.</p>
               <div class="form-row-2" style="margin-top:10px;">
-                <div class="form-group"><label for="ghOwnerRepo"><span data-i18n="lblRepo">Cloud Repo Owner / Repo</span> <span class="req">*</span></label><input type="text" id="ghOwnerRepo" placeholder="e.g. owner/repository" /></div>
+                <div class="form-group"><label for="ghOwnerRepo"><span data-i18n="lblRepo">Cloud Repo Owner / Repo</span> <span class="req">*</span></label><input type="text" id="ghOwnerRepo" placeholder="e.g. owner/repository" data-i18n-ph="phRepo" /></div>
                 <div class="form-group"><label for="ghBranch"><span data-i18n="lblBranch">Cloud Repo Branch</span> <span class="req">*</span></label><input type="text" id="ghBranch" value="main" /></div>
               </div>
               <div class="form-row-2">
-                <div class="form-group"><label for="ghToken"><span data-i18n="lblToken">Cloud Repo Access Token</span> <span class="req">*</span></label><input type="password" id="ghToken" placeholder="Paste your access token" autocomplete="off" /></div>
-                <div class="form-group"><label for="ghPagesBase"><span data-i18n="lblPagesBase">Published Content Base URL</span> <span class="req">*</span></label><input type="text" id="ghPagesBase" placeholder="https://portal.example.edu/content" /></div>
+                <div class="form-group"><label for="ghToken"><span data-i18n="lblToken">Cloud Repo Access Token</span> <span class="req">*</span></label><input type="password" id="ghToken" placeholder="Paste your access token" data-i18n-ph="phToken" autocomplete="off" /></div>
+                <div class="form-group"><label for="ghPagesBase"><span data-i18n="lblPagesBase">Published Content Base URL</span> <span class="req">*</span></label><input type="text" id="ghPagesBase" placeholder="https://portal.example.edu/content" data-i18n-ph="phPagesBase" /></div>
               </div>
               <label class="checkbox-row"><input type="checkbox" id="ghTokenRemember" /> <span data-i18n="lblRememberToken">Remember token in this browser (uncheck for session-only use)</span></label>
               <div class="form-row-2">
                 <div class="form-group"><label for="bldClass"><span data-i18n="lblClass">Class</span> <span class="req">*</span></label><select id="bldClass" onchange="refreshSubjectDropdowns()"><option value="Class 1" data-i18n="cls1">Class 1</option><option value="Class 2" data-i18n="cls2">Class 2</option><option value="Class 3" data-i18n="cls3">Class 3</option><option value="Class 4" data-i18n="cls4">Class 4</option><option value="Class 5" data-i18n="cls5">Class 5</option><option value="Class 6" data-i18n="cls6">Class 6</option><option value="Class 7" data-i18n="cls7">Class 7</option><option value="Class 8" data-i18n="cls8">Class 8</option><option value="Class 9" data-i18n="cls9">Class 9</option><option value="Class 10" data-i18n="cls10">Class 10</option></select></div>
                 <div class="form-group">
                   <label for="bldSubjectSelect"><span data-i18n="lblSubject">Subject</span> <span class="req">*</span></label>
-                  <select id="bldSubjectSelect" onchange="toggleNewSubjectInput('bld')"><option value="__NEW__">+ Add New Subject</option></select>
+                  <select id="bldSubjectSelect" onchange="toggleNewSubjectInput('bld')"><option value="__NEW__" data-i18n="lblAddNewSubjectOpt">+ Add New Subject</option></select>
                   <input type="text" id="bldSubject" placeholder="Type new subject (e.g. Mathematics)" data-i18n-ph="phNewSubject" style="margin-top:6px;" />
                 </div>
               </div>
               <div class="form-row-2">
                 <div class="form-group"><label for="bldChapterNo"><span data-i18n="lblChNo">Chapter No</span> <span class="req">*</span></label><input type="text" id="bldChapterNo" placeholder="e.g. 1" /></div>
-                <div class="form-group"><label for="bldTitle"><span data-i18n="lblChTitle">Chapter Title</span> <span class="req">*</span></label><input type="text" id="bldTitle" placeholder="e.g. Real Numbers" /></div>
+                <div class="form-group"><label for="bldTitle"><span data-i18n="lblChTitle">Chapter Title</span> <span class="req">*</span></label><input type="text" id="bldTitle" placeholder="e.g. Real Numbers" data-i18n-ph="phChTitleShort" /></div>
               </div>
               <div class="form-row-2">
-                <div class="form-group"><label for="bldModule" data-i18n="lblModule">Learning Module Name</label><input type="text" id="bldModule" placeholder="e.g. Module 1" value="Module 1" /></div>
+                <div class="form-group"><label for="bldModule" data-i18n="lblModule">Learning Module Name</label><input type="text" id="bldModule" placeholder="e.g. Module 1" data-i18n-ph="phModule1" value="Module 1" /></div>
                 <div class="form-group"><label for="bldNotes" data-i18n="lblNotes">Notes / Summary</label><input type="text" id="bldNotes" placeholder="Optional notes for students" data-i18n-ph="phNotes" /></div>
               </div>
               <div class="form-row-2">
@@ -551,8 +562,8 @@
               <div id="mgrSelectedSubjectBox" class="lms-card" style="margin-top:12px;">
                 <div class="toolbar toolbar-between">
                   <div>
-                    <strong id="mgrActiveSubjectTitle">Select or add a subject</strong>
-                    <p class="subtitle" id="mgrActiveSubjectMeta">Chapters saved under this subject appear below.</p>
+                    <strong id="mgrActiveSubjectTitle" data-i18n="mgrNoSubjectSel">Select or add a subject</strong>
+                    <p class="subtitle" id="mgrActiveSubjectMeta" data-i18n="mgrSubjectMeta">Chapters saved under this subject appear below.</p>
                   </div>
                   <button id="btnDelSubject" class="btn-del-sm hidden" type="button" onclick="delSelectedSubject(this)" data-i18n="btnDelSubject">Delete Subject</button>
                 </div>
@@ -615,15 +626,15 @@
                 <div class="form-group"><label for="exHtmlClass"><span data-i18n="lblClass">Class</span> <span class="req">*</span></label><select id="exHtmlClass" onchange="refreshSubjectDropdowns()"><option value="Class 1" data-i18n="cls1">Class 1</option><option value="Class 2" data-i18n="cls2">Class 2</option><option value="Class 3" data-i18n="cls3">Class 3</option><option value="Class 4" data-i18n="cls4">Class 4</option><option value="Class 5" data-i18n="cls5">Class 5</option><option value="Class 6" data-i18n="cls6">Class 6</option><option value="Class 7" data-i18n="cls7">Class 7</option><option value="Class 8" data-i18n="cls8">Class 8</option><option value="Class 9" data-i18n="cls9">Class 9</option><option value="Class 10" data-i18n="cls10">Class 10</option></select></div>
                 <div class="form-group">
                   <label for="exHtmlSubjectSelect"><span data-i18n="lblSubject">Subject</span> <span class="req">*</span></label>
-                  <select id="exHtmlSubjectSelect" onchange="toggleNewSubjectInput('exHtml')"><option value="__NEW__">+ Add New Subject</option></select>
+                  <select id="exHtmlSubjectSelect" onchange="toggleNewSubjectInput('exHtml')"><option value="__NEW__" data-i18n="lblAddNewSubjectOpt">+ Add New Subject</option></select>
                   <input type="text" id="exHtmlSubject" placeholder="Type new subject (e.g. Mathematics)" data-i18n-ph="phNewSubject" style="margin-top:6px;" />
                 </div>
               </div>
               <div class="form-row-2">
                 <div class="form-group"><label for="exHtmlChapter"><span data-i18n="lblChapter">Chapter</span> <span class="req">*</span></label><input type="text" id="exHtmlChapter" placeholder="e.g. Ch 1" /></div>
-                <div class="form-group"><label for="exHtmlTitle"><span data-i18n="lblTestTitle">Test / Set Title</span> <span class="req">*</span></label><input type="text" id="exHtmlTitle" placeholder="e.g. Ch 1 Test" /></div>
+                <div class="form-group"><label for="exHtmlTitle"><span data-i18n="lblTestTitle">Test / Set Title</span> <span class="req">*</span></label><input type="text" id="exHtmlTitle" placeholder="e.g. Ch 1 Test" data-i18n-ph="phChTest" /></div>
               </div>
-              <div class="form-group"><label for="exHtmlSet" data-i18n="lblSetLabel">Test Set Label</label><input type="text" id="exHtmlSet" placeholder="e.g. Set 1" value="Set 1" /></div>
+              <div class="form-group"><label for="exHtmlSet" data-i18n="lblSetLabel">Test Set Label</label><input type="text" id="exHtmlSet" placeholder="e.g. Set 1" data-i18n-ph="phSet1" value="Set 1" /></div>
               <div class="form-row-2">
                 <div class="form-group"><label for="admExHtml" data-i18n="lblSingleHtml">Single HTML Test (.html)</label><input type="file" id="admExHtml" accept=".html,.htm" /></div>
                 <div class="form-group"><label for="admExFolder" data-i18n="lblFolderTest">OR Test Folder</label><input type="file" id="admExFolder" multiple webkitdirectory directory /></div>
@@ -654,7 +665,7 @@
               <span class="subtitle" data-i18n="admQuizDelHint">Admin can delete any exam result row permanently.</span>
               <button type="button" class="btn-del-sm" onclick="delAllQuizResults()" data-i18n="btnDelAllResults">Delete All Results</button>
             </div>
-            <div class="table-wrap"><table><thead><tr><th>#</th><th>Date</th><th>User ID</th><th>Name</th><th>Class</th><th>School</th><th>Subject</th><th>Exam</th><th>Score</th><th>Status</th><th data-i18n="lblAction">Action</th></tr></thead><tbody id="admQuizBody"></tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>#</th><th>Date</th><th>User ID</th><th>Name</th><th>Class</th><th>School</th><th>Subject</th><th>Exam</th><th>Score</th><th>Status</th><th>Action</th></tr></thead><tbody id="admQuizBody"></tbody></table></div>
           </div>
           <div id="admStudentsView" class="hidden">
             <div class="toolbar toolbar-between" style="margin-bottom:10px;">
@@ -662,12 +673,13 @@
               <button class="btn btn-outline btn-sm-exit" type="button" onclick="toggleCredentialVisibility()" data-i18n="btnShowCreds">Show Credentials</button>
             </div>
             <div class="upload-box" style="margin-bottom:12px;">
-              <h3>Bulk Import Students (CSV / XLSX)</h3>
-              <p class="subtitle">Columns: <code>Name, Class, School, Phone, BirthYear</code></p>
+              <h3 data-i18n="bulkStuTitle">Bulk Import Students (CSV / XLSX)</h3>
+              <p class="subtitle" data-i18n="bulkStuAdmSub">Columns: <code>Name, Class, School, Phone, BirthYear</code>. Blank School uses the Default School below. Generated credentials are downloaded as a private CSV.</p>
+              <div class="form-group" style="margin-top:8px;"><label for="admBulkSchool" data-i18n="lblBulkDefaultSchool">Default School for Import (optional)</label><input type="text" id="admBulkSchool" placeholder="Enter default school name" data-i18n-ph="phSchoolName" /></div>
               <div class="toolbar" style="margin-top:8px;">
                 <input type="file" id="admBulkStuFile" accept=".csv,.xlsx,.xls" />
-                <button class="btn btn-secondary" type="button" onclick="bulkImportStudents('admin')">Import Students</button>
-                <button class="btn btn-outline" type="button" onclick="downloadStudentTemplate()">Download Template</button>
+                <button class="btn btn-secondary" type="button" onclick="bulkImportStudents('admin')" data-i18n="btnImportStu">Import Students</button>
+                <button class="btn btn-outline" type="button" onclick="downloadStudentTemplate('admin')" data-i18n="btnTemplate">Download Template</button>
               </div>
               <div id="admBulkStuMsg" class="status-banner hidden" role="status"></div>
             </div>
@@ -682,20 +694,20 @@
           </div>
           <div id="admNoticesView" class="hidden">
             <form id="admNoticeForm" class="portal-form" novalidate>
-              <div class="form-group"><label for="admNoticeClass">Target Class</label>
+              <div class="form-group"><label for="admNoticeClass" data-i18n="lblTargetClass">Target Class</label>
                 <select id="admNoticeClass">
-                  <option value="ALL">All Classes</option>
-                  <option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
-                  <option value="Class 3">Class 3</option><option value="Class 4">Class 4</option>
-                  <option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
-                  <option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
-                  <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+                  <option value="ALL" data-i18n="allClasses">All Classes</option>
+                  <option value="Class 1" data-i18n="cls1">Class 1</option><option value="Class 2" data-i18n="cls2">Class 2</option>
+                  <option value="Class 3" data-i18n="cls3">Class 3</option><option value="Class 4" data-i18n="cls4">Class 4</option>
+                  <option value="Class 5" data-i18n="cls5">Class 5</option><option value="Class 6" data-i18n="cls6">Class 6</option>
+                  <option value="Class 7" data-i18n="cls7">Class 7</option><option value="Class 8" data-i18n="cls8">Class 8</option>
+                  <option value="Class 9" data-i18n="cls9">Class 9</option><option value="Class 10" data-i18n="cls10">Class 10</option>
                 </select>
               </div>
               <div class="form-group"><label for="admNoticeText"><span data-i18n="lblNewNotice">New Notice</span> <span class="req">*</span></label><textarea id="admNoticeText" rows="2" required></textarea></div>
               <button class="btn btn-primary" type="submit" data-i18n="btnPostNotice">Post Notice</button>
             </form>
-            <div class="table-wrap" style="margin-top:12px;"><table><thead><tr><th>#</th><th>Date</th><th>Message</th><th>Action</th></tr></thead><tbody id="admNoticesBody"></tbody></table></div>
+            <div class="table-wrap" style="margin-top:12px;"><table><thead><tr><th>#</th><th>Date</th><th>Target Class</th><th>Message</th><th>Action</th></tr></thead><tbody id="admNoticesBody"></tbody></table></div>
           </div>
 
           <!-- Admin Session & Promotion -->
@@ -769,14 +781,14 @@
               <h3 data-i18n="settingsTitle">Portal Settings</h3>
               <p class="subtitle" data-i18n="settingsSub">Configure your own Google Apps Script deployment URL and admin login. Stored only in this browser.</p>
               <div class="form-row-2" style="margin-top:10px;">
-                <div class="form-group"><label for="setSheetUrl" data-i18n="lblSheetUrl">Google Apps Script Web App URL</label><input type="url" id="setSheetUrl" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+                <div class="form-group"><label for="setSheetUrl" data-i18n="lblSheetUrl">Google Apps Script Web App URL</label><input type="url" id="setSheetUrl" placeholder="https://script.google.com/macros/s/.../exec" data-i18n-ph="phScriptUrl" /></div>
                 <div class="form-group"><label for="setAdminUser" data-i18n="lblUsername">Username</label><input type="text" id="setAdminUser" /></div>
               </div>
               <div class="form-row-2">
                 <div class="form-group"><label for="setAdminPass" data-i18n="lblPassword">Password</label><input type="password" id="setAdminPass" autocomplete="new-password" /></div>
                 <div class="form-group"><label for="setDemoMode" data-i18n="lblDemoMode">Demo Mode (sample data, no cloud writes)</label><select id="setDemoMode"><option value="auto" data-i18n="demoAuto">Automatic when offline</option><option value="on" data-i18n="demoOn">Always use demo data</option><option value="off" data-i18n="demoOff">Never (cloud only)</option></select></div>
               </div>
-              <div class="form-group"><label for="setSupportEmail" data-i18n="lblSupportEmail">Support Desk Email (optional — leave blank to keep private)</label><input type="email" id="setSupportEmail" placeholder="only visible to Admin" /></div>
+              <div class="form-group"><label for="setSupportEmail" data-i18n="lblSupportEmail">Support Desk Email (optional — leave blank to keep private)</label><input type="email" id="setSupportEmail" placeholder="only visible to Admin" data-i18n-ph="phAdminOnly" /></div>
               <div class="toolbar">
                 <button id="btnSaveSettings" class="btn btn-primary" type="button" onclick="savePortalSettings()" data-i18n="btnSaveSettings">Save Settings</button>
                 <button class="btn btn-outline" type="button" onclick="exportLocalBackup()" data-i18n="btnExportBackup">Download Local Data Backup (JSON)</button>
@@ -784,7 +796,7 @@
               <div id="settingsMsg" class="status-banner hidden" role="status"></div>
             </div>
             <div class="warn-box" style="margin-top:12px;" data-i18n="securityNote">
-              <strong>Security note:</strong> Google Apps Script web apps shared with "Anyone" expose the sheet data (including credentials) to anyone with the URL. Restrict access to your domain where possible and change the default admin password immediately.
+              <strong data-i18n="securityNoteHeading">Security note:</strong> <span data-i18n="securityNote">Google Apps Script web apps shared with "Anyone" expose the sheet data (including credentials) to anyone with the URL. Restrict access to your domain where possible and change the default admin password immediately.</span>
             </div>
           </div>
         </div>
@@ -821,7 +833,7 @@
           <div id="cntVerifiedInfo" class="upload-box"></div>
           <div class="form-group">
             <label for="cntSenderEmail"><span data-i18n="cntEmailLbl">Your Email ID</span> <span class="req">*</span></label>
-            <input type="email" id="cntSenderEmail" placeholder="name@example.com" required />
+            <input type="email" id="cntSenderEmail" placeholder="name@example.com" data-i18n-ph="phEmailExample" required />
           </div>
           <div class="form-group">
             <label for="cntQuery"><span data-i18n="lblQuery">Your Query</span> <span class="req">*</span></label>
@@ -837,7 +849,7 @@
     </main>
 
     <footer class="site-footer">
-      <span>SIDHI · Unified School Learning &amp; Exam Portal</span>
+      <span data-i18n="footerBrand">SIDHI · Unified School Learning &amp; Exam Portal</span>
       <span data-i18n="footerNote">Made for Students, Teachers &amp; Schools</span>
     </footer>
   </div>
@@ -847,7 +859,7 @@
       <div class="modal-head">
         <div>
           <span id="lessonBadge" class="lms-badge"></span>
-          <h2 id="lessonTitle">Lesson</h2>
+          <h2 id="lessonTitle" data-i18n="lblLesson">Lesson</h2>
         </div>
         <button class="btn btn-outline btn-sm-exit" type="button" onclick="closeLesson()" aria-label="Close">✕</button>
       </div>
@@ -858,7 +870,6 @@
       </div>
     </div>
   </div>
-    <!-- ==================== BOTTOM ICON BAR (HOME SCREEN ONLY — HIDDEN AFTER LOGIN) ==================== -->
   <nav id="homeBottomNav" class="bottom-nav" role="tablist" aria-label="Portal role switcher">
     <button id="btnStudentTab" class="bnav-btn active" type="button" role="tab" aria-selected="true" onclick="switchPanel('student')">
       <span class="bnav-icon" aria-hidden="true">🎓</span>
@@ -878,6 +889,6 @@
     </button>
   </nav>
   <div id="toastHost" class="toast-host" aria-live="polite"></div>
-  <script src="app.js?v=43"></script>
+  <script src="app.js?v=44"></script>
 </body>
 </html>

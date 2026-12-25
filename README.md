@@ -21,7 +21,7 @@ A complete, responsive **Student + Teacher + Admin + Contact** learning portal i
 2. **Teacher saw zero students.** Student self-registration stored school `"TARACHAND"` while the teacher's school was `"TARACHAND MV SCHOOL"`. Exact string matching meant no students, chapter logs or exam results appeared. **Fixed** with `sameSchool()` / `normalizeSchoolKey()` (case, punctuation and common suffixes like MV School / High School are normalised).
 
 ### Frontend logic & data bugs
-3. **Incomplete English translations:** switching বাংলা → EN left many labels permanently in Bengali. Both dictionaries now contain the **same 233 keys**, verified at runtime.
+3. **Incomplete English translations:** switching বাংলা → EN left many labels permanently in Bengali. Both dictionaries now contain the **same 477 keys**, verified at runtime.
 4. **Required `*` disappeared on language switch:** `setLanguage` used `textContent`, deleting nested `<span class="req">*</span>` elements. Now only text nodes are replaced.
 5. **Chapter numbering mismatch:** `"Chapter 1"`, `"Ch 1"` and `"1"` did not align between Chapters and ExamBank; exam imports repeatedly auto-created duplicate chapter rows. All chapter numbers now go through `normalizeChapterNo()`.
 6. **Answer key shifted on import:** `bulkUploadExams` used `.filter(Boolean)` on Option1–4, so a blank early option moved the correct letter. Option positions A–D are now preserved.
@@ -45,6 +45,24 @@ A complete, responsive **Student + Teacher + Admin + Contact** learning portal i
 22. `doGet()` returned chapters oldest-first while all other tabs were newest-first; `recoverCredentials` stripped apostrophes inconsistently; class names are normalised on write. All fixed.
 
 ---
+
+## v44 — Attractive, Engaging & Effective Upgrade
+- **School identity & polish:** inline SVG school crest in the header, gradient login hero strips, gold academic accents, focus-visible rings, reduced-motion support, safe-area spacing on the mobile bottom bar and 40px minimum tap targets.
+- **Student engagement:** "Continue Learning" resume card (remembers the last opened chapter per student, with next-unfinished-chapter fallback), SVG progress ring, achievement badges (First Chapter, 5 Chapters, First Exam, 100% Score), and a CSS confetti celebration on passing an exam — all bilingual.
+- **Admin effectiveness:** "Recent Activity" feed from `AccessLogs` plus a pending-retry queue badge on the Admin landing view; last-synced timestamp in the header sync pill.
+- **Notice chips:** colour-coded Exam / Result / Notice tags with class-targeted labels (privacy unchanged).
+- **Installable PWA:** `manifest.json`, `sw.js` offline shell cache and locally generated PNG app icons in `assets/` (192×192, 512×512, 180×180 apple-touch-icon). Deploy the whole folder together so `/manifest.json`, `/sw.js` and `/assets/*` are served.
+- **EN/বাংলা parity:** 477/477 keys; zero console/page errors.
+
+## v43 — Reviewed & Fixed Features (from the modified build)
+The modified build introduced a fatal startup crash (stray `updateHomeBottomNav()` calls before `let` initialisation → `Cannot access 'currentTeacher' before initialization`, killing all scripts) plus several incomplete features. All are fixed here:
+- **Bottom Icon Bar (home only):** 4 glass buttons replace the header panel switcher; hides on Student/Teacher/Admin login and **restores on all three logouts**, with correct active highlighting.
+- **Extra Learn:** class-specific Google Sites button with access-log tracking (URL no longer written into the District column), bilingual label.
+- **Post-Exam Answer Review:** shows every question, your answer and the correct answer on the result screen, in EN/BN.
+- **Bulk Student Import (Teacher & Admin):** header-only CSV/XLSX template (no fabricated sample rows or hardcoded school), configurable Default School for Admin, strict 10-digit Phone and 4-digit Birth Year validation, duplicate-student and User ID collision checks, server-write verification (`syncAll`) with pending-queue fallback, and a **private credentials CSV download** instead of printing IDs/passwords on screen.
+- **Class-Targeted Notices:** `TargetClass` column added to the `Notices` sheet (appended to existing sheets safely), persisted by `addNotice`, returned by `getAll`, shown in Admin's notice table, and displayed to students only when their class matches (never leaked on the login screen). Fully bilingual.
+- **Complete বাংলা coverage:** every clickable label, tab, button, placeholder, status badge, table header, confirmation and feedback message — plus document title, sync status, footer, class names and module labels — now switches to বাংলা. Only data values (student/subject/chapter names, dates, school names), spreadsheet column-name hints and technical tokens (`.html`, `URL`, `CSV`) remain in their original form.
+- **Backend note:** redeploy `google-apps-script.gs` to activate class-targeted notices (and the earlier `deleteQuizResult` / `promoteClass` / `startNewSession` actions).
 
 ## v41.5 Addition — Session & Promotion (Admin)
 - **Admin → Session & Promotion** provides three end-of-year tools:
@@ -93,20 +111,3 @@ A complete, responsive **Student + Teacher + Admin + Contact** learning portal i
 - `postApi` intentionally uses `mode: "no-cors"` with form-encoded POST because that is what Google Apps Script web apps accept cross-origin; the exact response cannot be read, so v41 verifies important writes via a follow-up `getAll` and queues failures for retry.
 - Cloud Repo upload requires an access token with Contents: read/write permission for the target repository and a Published Content Base URL (your own hosting domain). No hosting-provider branding or default address is shown anywhere in the portal.
 - **Contact mail delivery:** queries are always logged to the `SupportQueries` sheet and emailed to the configured support desk address (set in `google-apps-script.gs` as `SUPPORT_EMAIL`, overridable via the `SUPPORT_EMAIL` Script Property, and in **Admin → Settings → Support Desk Email**). The address is never displayed on Student, Teacher or Contact screens. After changing the `.gs` file, **redeploy** the Apps Script (`Deploy → Manage deployments → Edit → New version`) and authorize the `MailApp` scope once as the script owner.
-
-
-## v41 Extra Learn Google Sites Tab
-- Added **Extra Learn** tab in the Student Dashboard that opens each student's class-specific Google Site in a new tab.
-
-- Updated Google Sites links for Class 6 (`tarachandclass6`), Class 7 (`tarachandclass7`), and Class 8 (`tarachandclass8`).
-
-## v42 Improvements
-- **Post-Exam Answer Review:** Displays each question, the student's answer, and the correct answer on the exam result screen.
-- **Bulk Student Import:** Added CSV/XLSX bulk student import and template download for both Teachers and Admins.
-- **Class-Targeted Notices:** Admins can target notices to All Classes or a specific class; students see notices matching their class.
-- **Extra Learn Tracking:** Clicking **Extra Learn** records an access log entry alongside opening the class Google Site (`tarachandclass6`, `tarachandclass7`, `tarachandclass8`).
-
-## v43 — Bottom Icon Bar (Home Only) & High-Scale Notes (100,000+ Students / 10,000+ Teachers)
-- **No Top Tabs:** Removed the top `Student / Teacher / Admin / Contact` tab bar from the header.
-- **Attractive Bottom Icon Bar:** Added a floating glass bottom icon bar (`🎓 Student`, `👩‍🏫 Teacher`, `🛡️ Admin`, `✉️ Contact`) visible **only on the home/login screens**. As soon as a Student, Teacher, or Admin logs in, the bottom bar hides automatically and returns on logout.
-- **Scale Readiness (100,000+ Students / 10,000+ Teachers):** Google Sheets itself hits row/concurrency limits well below 100,000 active students. The frontend (`index.html`, `styles.css`, `app.js`) is static and scales to unlimited users on a CDN, while the backend should be moved to a proper database (such as **Firebase Firestore / Supabase / PostgreSQL**) keeping the same `doGet`/`doPost` JSON contract when you cross ~5,000–10,000 active users.

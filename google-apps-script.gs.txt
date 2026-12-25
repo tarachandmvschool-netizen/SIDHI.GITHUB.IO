@@ -23,7 +23,7 @@ const SHEETS = {
   teachers: { name: "Teachers", headers: ["UserID", "Password", "Name", "SchoolName", "Cluster", "District", "WhatsApp", "CreatedAt", "BirthYearPIN"] },
   logs: { name: "AccessLogs", headers: ["DateTime", "Role", "UserID", "Name", "Class", "SchoolName", "Cluster", "District"] },
   queries: { name: "SupportQueries", headers: ["DateTime", "UserID", "Role", "Name", "Class", "SchoolName", "WhatsApp", "SenderEmail", "Query", "HasImage"] },
-  notices: { name: "Notices", headers: ["ID", "DateTime", "Message"] },
+    notices: { name: "Notices", headers: ["ID", "DateTime", "Message", "TargetClass"] },
   chapters: { name: "Chapters", headers: ["ChapterID", "Class", "Subject", "ChapterNo", "Title", "ContentURL", "Notes", "Active"] },
   progress: { name: "ChapterProgress", headers: ["DateTime", "UserID", "Name", "Class", "SchoolName", "Subject", "ChapterID", "ChapterTitle", "Status"] },
   exams: { name: "ExamBank", headers: ["ExamID", "Class", "Subject", "Chapter", "Title", "TimeMin", "PassPct", "NegMarks", "MinReset", "QuestionsJSON", "Active"] },
@@ -190,7 +190,8 @@ function doPost(e) {
       getSheet(SHEETS.notices).appendRow([
         String(p.id || "N" + Date.now()),
         String(p.timestamp || new Date().toLocaleString()),
-        String(p.message || "")
+        String(p.message || ""),
+        normalizeClass(String(p.targetClass || "ALL"))
       ]);
       return json({ status: "added" });
     }
@@ -531,7 +532,7 @@ function doGet() {
     const notices = [];
     for (let i = notVals.length - 1; i >= 1; i--) {
       const r = notVals[i]; if (!r[2]) continue;
-      notices.push({ id: String(r[0]), timestamp: String(r[1]), message: String(r[2]) });
+      notices.push({ id: String(r[0]), timestamp: String(r[1]), message: String(r[2]), targetClass: normalizeClass(String(r[3] || "ALL")) });
     }
 
     // FIX: newest-first like every other tab

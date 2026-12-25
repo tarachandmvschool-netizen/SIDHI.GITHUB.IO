@@ -1,0 +1,17 @@
+{
+  "name": "SIDHI — Unified School Learning & Exam Portal",
+  "short_name": "SIDHI",
+  "description": "Class 1–10 Student, Teacher and Admin learning & exam portal in English and বাংলা.",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#09090d",
+  "theme_color": "#e50914",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

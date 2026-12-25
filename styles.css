@@ -370,6 +370,9 @@ tbody tr:last-child td { border-bottom: none; }
   .table-wrap { overflow: visible; }
   table { min-width: 0; font-size: 0.78rem; }
 }
+  .table-wrap { overflow: visible; }
+  table { min-width: 0; font-size: 0.78rem; }
+}
 
 /* v42 Post-Exam Answer Review */
 .review-box { background: var(--elevated); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
@@ -433,3 +436,89 @@ body.has-bottom-nav .app-wrapper { padding-bottom: 96px; }
   .bnav-label { font-size: 0.68rem; }
 }
 @media print { .bottom-nav { display: none !important; } }
+
+/* ============================================================
+   v44 — Attractive, Engaging & Effective Polish
+   ============================================================ */
+.brand-icon { display: grid; place-items: center; background: linear-gradient(140deg, #ff313b 0%, #b91c1c 60%, #7f1d1d 100%); }
+.brand-icon svg { display: block; }
+.hero-strip {
+  background: linear-gradient(120deg, rgba(229,9,20,0.10), rgba(59,130,246,0.06) 65%, transparent);
+  border: 1px solid var(--border-soft); border-left: 3px solid var(--red);
+  border-radius: 12px; padding: 14px 16px;
+}
+.hero-orb { box-shadow: 0 8px 22px rgba(229,9,20,0.22); }
+.sync-time { font-size: 0.68rem; color: var(--muted); opacity: 0.85; padding-left: 4px; border-left: 1px solid var(--border); }
+@media (max-width: 600px) { .sync-time { display: none; } }
+
+/* Progress ring & Continue Learning */
+.ring-wrap { display: inline-flex; align-items: center; gap: 12px; }
+.progress-ring { width: 66px; height: 66px; flex-shrink: 0; transform: rotate(-90deg); }
+.progress-ring-bg { fill: none; stroke: #0d0d14; stroke-width: 7; }
+.progress-ring-fill { fill: none; stroke: var(--red); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+.progress-ring-label { font-size: 0.95rem; font-weight: 800; }
+.continue-card {
+  background: linear-gradient(135deg, rgba(229,9,20,0.14), rgba(27,27,38,0.95) 55%);
+  border: 1px solid rgba(229,9,20,0.38); border-radius: 12px; padding: 14px 16px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.continue-card:hover { transform: translateY(-2px); border-color: var(--red); }
+.continue-title { font-weight: 800; font-size: 0.98rem; }
+.continue-meta { font-size: 0.8rem; color: var(--muted); }
+
+/* Achievement badges */
+.badge-strip { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.ach-chip {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 700;
+  padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(212,175,55,0.42);
+  background: rgba(212,175,55,0.12); color: #fde68a;
+}
+.ach-chip.locked { border-color: var(--border); background: rgba(148,163,184,0.08); color: var(--muted); opacity: 0.75; }
+
+/* Admin activity feed */
+.activity-strip {
+  background: var(--elevated); border: 1px solid var(--border); border-left: 3px solid var(--gold);
+  border-radius: 11px; padding: 11px 14px; margin-bottom: 12px;
+}
+.activity-title { font-size: 0.82rem; font-weight: 800; margin-bottom: 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.activity-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.activity-item {
+  font-size: 0.77rem; color: var(--muted); background: #0d0d14; border: 1px solid var(--border-soft);
+  border-radius: 8px; padding: 5px 9px;
+}
+.activity-item strong { color: var(--text); }
+
+/* Notice type chips */
+.notice-chip {
+  display: inline-block; font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 5px;
+  margin-right: 6px; background: rgba(59,130,246,0.2); color: #93c5fd;
+}
+.notice-chip.exam { background: rgba(229,9,20,0.2); color: #fca5a5; }
+.notice-chip.result { background: rgba(22,163,74,0.2); color: #86efac; }
+
+/* Loading skeleton */
+.skeleton {
+  background: linear-gradient(90deg, #171722 25%, #242433 50%, #171722 75%);
+  background-size: 200% 100%; animation: shimmer 1.3s linear infinite; border-radius: 8px;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Exam celebration */
+.celebrate-layer { position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden; }
+.confetti-piece {
+  position: absolute; top: -16px; width: 8px; height: 14px; border-radius: 2px;
+  animation: confettiFall 2.4s ease-out forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+}
+
+/* Accessibility & ergonomics */
+:focus-visible { outline: 2px solid #ff5761; outline-offset: 2px; }
+button, .subject-card, .choice-card { min-height: 40px; }
+body.has-bottom-nav .bottom-nav { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}

@@ -370,3 +370,66 @@ tbody tr:last-child td { border-bottom: none; }
   .table-wrap { overflow: visible; }
   table { min-width: 0; font-size: 0.78rem; }
 }
+
+/* v42 Post-Exam Answer Review */
+.review-box { background: var(--elevated); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.review-item { border-bottom: 1px solid var(--border-soft); padding: 10px 0; }
+.review-item:last-child { border-bottom: none; }
+.review-q { font-weight: 700; margin-bottom: 4px; }
+.review-ok { color: #86efac; font-size: 0.85rem; }
+.review-bad { color: #fca5a5; font-size: 0.85rem; }
+
+/* ==================== v43 ATTRACTIVE BOTTOM ICON BAR (HOME SCREEN ONLY) ==================== */
+body.has-bottom-nav .app-wrapper { padding-bottom: 96px; }
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(74px, 1fr));
+  gap: 6px;
+  width: min(520px, calc(100% - 20px));
+  padding: 7px;
+  border-radius: 20px;
+  background: rgba(16, 16, 24, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(229, 9, 20, 0.18);
+  backdrop-filter: blur(14px);
+}
+.bnav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 9px 6px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.bnav-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-2px);
+}
+.bnav-btn:active { transform: scale(0.96); }
+.bnav-btn.active {
+  color: #fff;
+  background: linear-gradient(145deg, rgba(229, 9, 20, 0.95), rgba(153, 27, 27, 0.95));
+  border-color: rgba(255, 110, 118, 0.55);
+  box-shadow: 0 8px 20px rgba(229, 9, 20, 0.38);
+}
+.bnav-icon { font-size: 1.35rem; line-height: 1; }
+.bnav-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.25px; }
+@media (max-width: 480px) {
+  .bottom-nav { bottom: 8px; width: calc(100% - 14px); border-radius: 16px; }
+  .bnav-btn { padding: 8px 4px; border-radius: 12px; }
+  .bnav-icon { font-size: 1.2rem; }
+  .bnav-label { font-size: 0.68rem; }
+}
+@media print { .bottom-nav { display: none !important; } }

@@ -7,7 +7,7 @@
   <meta name="description" content="SIDHI — Unified Class 1–10 Learning & Exam Portal for Students, Teachers and Administrators." />
   <title>SIDHI — Unified School Learning &amp; Exam Portal</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e50914'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='26' font-weight='800' fill='white' text-anchor='middle'%3ESI%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=41" />
+  <link rel="stylesheet" href="styles.css?v=43" />
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
@@ -32,12 +32,7 @@
           <button id="btnLangEn" class="lang-btn active" type="button" onclick="setLanguage('en')">EN</button>
           <button id="btnLangBn" class="lang-btn" type="button" onclick="setLanguage('bn')">বাংলা</button>
         </div>
-        <nav class="panel-switcher" role="tablist" aria-label="Portal panels">
-          <button id="btnStudentTab" class="tab-btn active" type="button" role="tab" aria-selected="true" onclick="switchPanel('student')" data-i18n="tabStudent">Student</button>
-          <button id="btnTeacherTab" class="tab-btn" type="button" role="tab" aria-selected="false" onclick="switchPanel('teacher')" data-i18n="tabTeacher">Teacher</button>
-          <button id="btnAdminTab" class="tab-btn" type="button" role="tab" aria-selected="false" onclick="switchPanel('admin')" data-i18n="tabAdmin">Admin</button>
-          <button id="btnContactTab" class="tab-btn" type="button" role="tab" aria-selected="false" onclick="switchPanel('contact')" data-i18n="tabContact">Contact</button>
-        </nav>
+
       </div>
     </header>
 
@@ -235,6 +230,7 @@
           <div id="resScoreBig" class="result-score"></div>
           <div id="resStatusText" class="result-status"></div>
           <p id="resSyncMsg" class="subtitle" data-i18n="autoSyncNote">Automatically synced to your Teacher &amp; Admin dashboards.</p>
+          <div id="resReviewBox" class="review-box hidden" style="margin:14px auto;max-width:760px;text-align:left;"></div>
           <div class="cert-frame">
             <canvas id="certCanvas" width="1200" height="850" aria-label="Certificate of Achievement"></canvas>
           </div>
@@ -391,6 +387,16 @@
               <button class="btn btn-primary btn-block" type="submit" data-i18n="btnAddStu">Add Student</button>
             </form>
             <div id="tchDashMsg" class="status-banner hidden" role="status"></div>
+            <div class="upload-box" style="margin-top:16px;">
+              <h3>Bulk Import Students (CSV / XLSX)</h3>
+              <p class="subtitle">Columns: <code>Name, Class, Phone, BirthYear</code> (School defaults to your school; 5-char ID &amp; Password auto-generated).</p>
+              <div class="toolbar" style="margin-top:8px;">
+                <input type="file" id="tchBulkStuFile" accept=".csv,.xlsx,.xls" />
+                <button class="btn btn-secondary" type="button" onclick="bulkImportStudents('teacher')">Import Students</button>
+                <button class="btn btn-outline" type="button" onclick="downloadStudentTemplate()">Download Template</button>
+              </div>
+              <div id="tchBulkStuMsg" class="status-banner hidden" role="status"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -655,6 +661,16 @@
               <span class="subtitle" data-i18n="credPrivacyNote">Student credentials are hidden by default. Reveal only when sharing with students.</span>
               <button class="btn btn-outline btn-sm-exit" type="button" onclick="toggleCredentialVisibility()" data-i18n="btnShowCreds">Show Credentials</button>
             </div>
+            <div class="upload-box" style="margin-bottom:12px;">
+              <h3>Bulk Import Students (CSV / XLSX)</h3>
+              <p class="subtitle">Columns: <code>Name, Class, School, Phone, BirthYear</code></p>
+              <div class="toolbar" style="margin-top:8px;">
+                <input type="file" id="admBulkStuFile" accept=".csv,.xlsx,.xls" />
+                <button class="btn btn-secondary" type="button" onclick="bulkImportStudents('admin')">Import Students</button>
+                <button class="btn btn-outline" type="button" onclick="downloadStudentTemplate()">Download Template</button>
+              </div>
+              <div id="admBulkStuMsg" class="status-banner hidden" role="status"></div>
+            </div>
             <div class="table-wrap"><table><thead><tr><th>#</th><th>User ID</th><th>Password</th><th>Name</th><th>Class</th><th>School</th><th>WhatsApp</th><th>Action</th></tr></thead><tbody id="admStuBody"></tbody></table></div>
           </div>
           <div id="admTeachersView" class="hidden">
@@ -666,6 +682,16 @@
           </div>
           <div id="admNoticesView" class="hidden">
             <form id="admNoticeForm" class="portal-form" novalidate>
+              <div class="form-group"><label for="admNoticeClass">Target Class</label>
+                <select id="admNoticeClass">
+                  <option value="ALL">All Classes</option>
+                  <option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+                  <option value="Class 3">Class 3</option><option value="Class 4">Class 4</option>
+                  <option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
+                  <option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+                  <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+                </select>
+              </div>
               <div class="form-group"><label for="admNoticeText"><span data-i18n="lblNewNotice">New Notice</span> <span class="req">*</span></label><textarea id="admNoticeText" rows="2" required></textarea></div>
               <button class="btn btn-primary" type="submit" data-i18n="btnPostNotice">Post Notice</button>
             </form>
@@ -832,7 +858,26 @@
       </div>
     </div>
   </div>
+    <!-- ==================== BOTTOM ICON BAR (HOME SCREEN ONLY — HIDDEN AFTER LOGIN) ==================== -->
+  <nav id="homeBottomNav" class="bottom-nav" role="tablist" aria-label="Portal role switcher">
+    <button id="btnStudentTab" class="bnav-btn active" type="button" role="tab" aria-selected="true" onclick="switchPanel('student')">
+      <span class="bnav-icon" aria-hidden="true">🎓</span>
+      <span class="bnav-label" data-i18n="tabStudent">Student</span>
+    </button>
+    <button id="btnTeacherTab" class="bnav-btn" type="button" role="tab" aria-selected="false" onclick="switchPanel('teacher')">
+      <span class="bnav-icon" aria-hidden="true">👩‍🏫</span>
+      <span class="bnav-label" data-i18n="tabTeacher">Teacher</span>
+    </button>
+    <button id="btnAdminTab" class="bnav-btn" type="button" role="tab" aria-selected="false" onclick="switchPanel('admin')">
+      <span class="bnav-icon" aria-hidden="true">🛡️</span>
+      <span class="bnav-label" data-i18n="tabAdmin">Admin</span>
+    </button>
+    <button id="btnContactTab" class="bnav-btn" type="button" role="tab" aria-selected="false" onclick="switchPanel('contact')">
+      <span class="bnav-icon" aria-hidden="true">✉️</span>
+      <span class="bnav-label" data-i18n="tabContact">Contact</span>
+    </button>
+  </nav>
   <div id="toastHost" class="toast-host" aria-live="polite"></div>
-  <script src="app.js?v=41"></script>
+  <script src="app.js?v=43"></script>
 </body>
 </html>

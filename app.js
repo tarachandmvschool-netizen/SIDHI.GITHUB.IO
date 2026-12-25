@@ -27,12 +27,15 @@ let lastDbSignature = "";
 let renderPending = false;
 
 let currentStudent = null;
+  updateHomeBottomNav();
 let stuNav = { view: "subjects", subject: "", chapterNo: "", mode: "learn" };
 let currentTeacher = null;
+  updateHomeBottomNav();
 let tchNav = { view: "classes", cls: "", subject: "", mode: "progress" };
 let admNav = { view: "classes", cls: "", subject: "", mode: "learn" };
 let admCustomClasses = [];
 let isAdmin = false;
+  updateHomeBottomNav();
 let verifiedContactUser = null;
 
 // Exam runner state
@@ -1105,11 +1108,26 @@ function renderNotices() {
   const b = document.getElementById("noticeBoardBanner");
   const tx = document.getElementById("noticeListText");
   if (!b || !tx) return;
-  if (!db.notices || !db.notices.length) { b.classList.add("hidden"); return; }
-  tx.textContent = db.notices.map(n => n.message).join("  •  ");
+  const stuCls = currentStudent ? normalizeClassKey(currentStudent.studentClass) : "";
+  const list = (db.notices || []).filter(n => {
+    const target = normalizeClassKey(n.targetClass || "ALL");
+    if (!target || target === "ALL") return true;
+    return !stuCls || target === stuCls;
+  });
+  if (!list.length) { b.classList.add("hidden"); return; }
+  tx.textContent = list.map(n => (n.targetClass && n.targetClass !== "ALL" ? `[${n.targetClass}] ` : "") + n.message).join("  •  ");
   b.classList.remove("hidden");
 }
 /* ==================== PANEL SWITCHING ==================== */
+
+function updateHomeBottomNav() {
+  const nav = document.getElementById("homeBottomNav");
+  if (!nav) return;
+  const loggedIn = Boolean(currentStudent || currentTeacher || isAdmin);
+  nav.classList.toggle("hidden", loggedIn);
+  document.body.classList.toggle("has-bottom-nav", !loggedIn);
+}
+
 function switchPanel(p) {
   ["student", "teacher", "admin", "contact"].forEach(x => {
     const el = document.getElementById(`${x}Panel`);
@@ -1121,6 +1139,7 @@ function switchPanel(p) {
   });
   if (p === "admin") loadGhSettings();
   if (p === "contact") resetContactVerify();
+  updateHomeBottomNav();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function switchStudentAuthTab(tab) {
@@ -1219,6 +1238,7 @@ document.getElementById("studentLoginForm").addEventListener("submit", async (e)
   const stu = db.students.find(s => String(s.userId).trim().toUpperCase() === id && String(s.password).trim().toUpperCase() === pass);
   if (!stu) { showMsg("studentMessage", t("msgInvalidLogin"), "error"); return; }
   currentStudent = stu;
+  updateHomeBottomNav();
   stuNav = { view: "subjects", subject: "", chapterNo: "", mode: "learn" };
   postApi({ action: "logAccess", timestamp: nowStr(), role: "Student", userId: stu.userId, name: stu.name, studentClass: stu.studentClass, school: stu.school }).catch(() => {});
   document.getElementById("studentAuthView").classList.add("hidden");
@@ -1277,6 +1297,14 @@ function getStudentGoogleSiteUrl() {
 
 function openStudentExtraLearn() {
   const url = getStudentGoogleSiteUrl();
+  if (currentStudent) {
+    postApi({
+      action: "logAccess", timestamp: nowStr(), role: "Student",
+      userId: currentStudent.userId, name: currentStudent.name,
+      studentClass: currentStudent.studentClass, school: currentStudent.school,
+      cluster: "ExtraLearn", district: url
+    }).catch(() => {});
+  }
   window.open(url, "_blank", "noopener");
 }
 
@@ -1771,6 +1799,7 @@ async function submitBuiltInExam() {
   document.getElementById("resStatusText").style.color = status === "Passed" ? "#86efac" : "#fde68a";
   const sm = document.getElementById("resSyncMsg");
   if (sm) sm.textContent = demoMode ? t("demoSaved") : (syncedOk ? t("syncedShort") : t("offlineSaved"));
+  renderExamReviewBox();
   drawCertificate({
     name: currentStudent.name, userId: currentStudent.userId,
     studentClass: currentStudent.studentClass, school: currentStudent.school,
@@ -1862,6 +1891,7 @@ document.getElementById("teacherLoginForm").addEventListener("submit", async (e)
   const tch = db.teachers.find(x => String(x.userId).trim().toUpperCase() === id && String(x.password).trim().toUpperCase() === pass);
   if (!tch) { showMsg("teacherAuthMessage", t("msgInvalidLogin"), "error"); return; }
   currentTeacher = tch;
+  updateHomeBottomNav();
   document.getElementById("teacherAuthView").classList.add("hidden");
   document.getElementById("teacherDashboardView").classList.remove("hidden");
   renderTeacherDash();
@@ -2155,6 +2185,7 @@ document.getElementById("adminLoginForm").addEventListener("submit", async (e) =
   const p = document.getElementById("admPass").value;
   if (u === SETTINGS.adminUser && p === SETTINGS.adminPass) {
     isAdmin = true;
+  updateHomeBottomNav();
     document.getElementById("adminLoginView").classList.add("hidden");
     document.getElementById("adminDashboardView").classList.remove("hidden");
     renderAdminDash();
@@ -3071,7 +3102,8 @@ document.getElementById("admNoticeForm").addEventListener("submit", async (e) =>
   e.preventDefault();
   const message = document.getElementById("admNoticeText").value.trim();
   if (!message) return;
-  const item = { action: "addNotice", id: "N" + Date.now(), timestamp: nowStr(), message };
+  const targetClass = (document.getElementById("admNoticeClass") || {}).value || "ALL";
+  const item = { action: "addNotice", id: "N" + Date.now(), timestamp: nowStr(), targetClass, message };
   await postApi(item);
   db.notices.unshift(item);
   renderNotices(); renderAdminDash();
@@ -3338,6 +3370,7 @@ async function boot() {
   loadAdmCustomClasses();
   loadSettingsForm();
   setLanguageSafe();
+  updateHomeBottomNav();
   await Promise.all([syncAll(), flushPendingSync()]);
   lastDbSignature = dbSignature(db);
   setInterval(async () => {
@@ -3367,3 +3400,68 @@ function setLanguageSafe() {
   setLanguage(saved === "bn" ? "bn" : "en");
 }
 boot();
+
+
+function renderExamReviewBox() {
+  const box = document.getElementById("resReviewBox");
+  if (!box) return;
+  if (!activeQuestions || !activeQuestions.length) { box.classList.add("hidden"); return; }
+  const items = activeQuestions.map((q, idx) => {
+    const ua = String(userAnswers[idx] || "").trim().toUpperCase();
+    const ca = String(q._correctValue || q.answer || "").trim().toUpperCase();
+    const ok = ua && ca && ua === ca;
+    const opts = Array.isArray(q._shuffledOpts) ? q._shuffledOpts : [];
+    const pickObj = opts.find(o => String(o.value).toUpperCase() === ua);
+    const corrObj = opts.find(o => String(o.value).toUpperCase() === ca);
+    const yourTxt = pickObj ? `${pickObj.label}: ${plainMathText(pickObj.text)}` : (ua || "—");
+    const corrTxt = corrObj ? `${corrObj.label}: ${plainMathText(corrObj.text)}` : (ca || "—");
+    return `<div class="review-item">
+      <div class="review-q">Q${idx + 1}. ${fmtMath(q.question)}</div>
+      <div class="${ok ? "review-ok" : "review-bad"}">${ok ? "✓" : "✕"} Your answer: ${esc(yourTxt)}${ok ? "" : ` · Correct: ${esc(corrTxt)}`}</div>
+    </div>`;
+  }).join("");
+  box.innerHTML = `<strong style="display:block;margin-bottom:6px;">Answer Review (${activeQuestions.length} Questions)</strong>${items}`;
+  box.classList.remove("hidden");
+}
+
+function downloadStudentTemplate() {
+  downloadWorkbookOrCsv("SIDHI_Students_Template.xlsx", "Students", [
+    ["Name", "Class", "School", "Phone", "BirthYear"],
+    ["Riya Sen", "Class 8", "TARACHAND MV SCHOOL", "9876543210", "2013"],
+    ["Arjun Deb", "Class 7", "TARACHAND MV SCHOOL", "9876543211", "2014"]
+  ]);
+}
+
+async function bulkImportStudents(role) {
+  const isTch = role === "teacher";
+  const fileEl = document.getElementById(isTch ? "tchBulkStuFile" : "admBulkStuFile");
+  const msgId = isTch ? "tchBulkStuMsg" : "admBulkStuMsg";
+  const f = fileEl && fileEl.files && fileEl.files[0];
+  if (!f) { showMsg(msgId, "Select a CSV or XLSX file first.", "error"); return; }
+  try {
+    const rows = await readSheetFile(f);
+    const created = [];
+    for (const r of rows) {
+      const name = pickField(r, ["Name", "StudentName", "Student Name"]);
+      if (!name) continue;
+      const cls = normalizeClassKey(pickField(r, ["Class", "StudentClass"]) || "Class 6");
+      const school = isTch ? currentTeacher.school : (pickField(r, ["School", "SchoolName"]) || "TARACHAND MV SCHOOL");
+      const phone = (pickField(r, ["Phone", "Mobile", "WhatsApp"]) || "9000000000").replace(/\D/g, "").slice(-10);
+      const birthYear = (pickField(r, ["BirthYear", "PIN", "BirthYearPIN"]) || "2012").replace(/\D/g, "").slice(0, 4);
+      const userId = gen5(), password = gen5();
+      const rec = {
+        action: "registerStudent", userId, password, name, studentClass: cls,
+        school, phone, birthYear, addedBy: isTch ? currentTeacher.userId : "AdminBulk", createdAt: nowStr()
+      };
+      await postApi(rec);
+      db.students.unshift(rec);
+      created.push(`${name} (${userId}/${password})`);
+    }
+    if (!created.length) { showMsg(msgId, "No valid student rows found.", "error"); return; }
+    if (isTch) renderTeacherDash(); else renderAdminDash();
+    showMsg(msgId, `Imported ${created.length} student(s): ${created.slice(0, 5).join(", ")}${created.length > 5 ? "…" : ""}`, "success");
+    fileEl.value = "";
+  } catch (err) {
+    showMsg(msgId, "Import failed: " + (err && err.message ? err.message : "Invalid file"), "error");
+  }
+}

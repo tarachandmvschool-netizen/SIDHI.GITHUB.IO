@@ -99,3 +99,14 @@ A complete, responsive **Student + Teacher + Admin + Contact** learning portal i
 - Added **Extra Learn** tab in the Student Dashboard that opens each student's class-specific Google Site in a new tab.
 
 - Updated Google Sites links for Class 6 (`tarachandclass6`), Class 7 (`tarachandclass7`), and Class 8 (`tarachandclass8`).
+
+## v42 Improvements
+- **Post-Exam Answer Review:** Displays each question, the student's answer, and the correct answer on the exam result screen.
+- **Bulk Student Import:** Added CSV/XLSX bulk student import and template download for both Teachers and Admins.
+- **Class-Targeted Notices:** Admins can target notices to All Classes or a specific class; students see notices matching their class.
+- **Extra Learn Tracking:** Clicking **Extra Learn** records an access log entry alongside opening the class Google Site (`tarachandclass6`, `tarachandclass7`, `tarachandclass8`).
+
+## v43 — Bottom Icon Bar (Home Only) & High-Scale Notes (100,000+ Students / 10,000+ Teachers)
+- **No Top Tabs:** Removed the top `Student / Teacher / Admin / Contact` tab bar from the header.
+- **Attractive Bottom Icon Bar:** Added a floating glass bottom icon bar (`🎓 Student`, `👩‍🏫 Teacher`, `🛡️ Admin`, `✉️ Contact`) visible **only on the home/login screens**. As soon as a Student, Teacher, or Admin logs in, the bottom bar hides automatically and returns on logout.
+- **Scale Readiness (100,000+ Students / 10,000+ Teachers):** Google Sheets itself hits row/concurrency limits well below 100,000 active students. The frontend (`index.html`, `styles.css`, `app.js`) is static and scales to unlimited users on a CDN, while the backend should be moved to a proper database (such as **Firebase Firestore / Supabase / PostgreSQL**) keeping the same `doGet`/`doPost` JSON contract when you cross ~5,000–10,000 active users.

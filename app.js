@@ -250,7 +250,45 @@ const I18N = {
     msgEnterTestTitle: "Enter a test paper title.",
     msgNeedOptions: "Provide at least 2 options for the MCQ question.",
     msgTestSaved: "Test paper saved:",
-    lblDate: "Date", lblScore: "Score", lblStatus: "Status",
+    lblDate: "Date", lblScore: "Score", lblStatus: "Status", lblAction: "Action",
+    // Session & Promotion (Admin)
+    admSessionTab: "Session & Promotion",
+    sesPromoteTitle: "🎓 Promote Students to Next Class",
+    sesPromoteSub: "At the end of an academic year, promote students to the next class in one click. Save the year's records first if you need them later.",
+    sesFromClass: "From Class", sesToClass: "To Class", sesSchool: "School (optional filter)", allSchools: "All Schools",
+    sesPromoteBtn: "Promote Selected Class", sesPromoteAllBtn: "Promote All Students +1 Class",
+    sesPromotePreview: "Students in this group:",
+    sesPromotePreviewAll: "Students who will move up one class:",
+    sesNoStudentsToPromote: "No students match this selection.",
+    msgConfirmPromote: "Promote these students to the new class?",
+    msgConfirmPromoteAll: "Promote ALL eligible students one class up (Class 1–9 → next)?",
+    msgPromoted: "Students promoted:",
+    sesBackupTitle: "💾 Save Current Year Records",
+    sesBackupSub: "Download a complete copy of students, teachers, chapters, exams, reading logs, exam results and notices before clearing the year.",
+    sesSessionLabel: "Academic Year / Session Label",
+    btnSaveYearRecords: "Save & Download Year Records",
+    msgSavedYearRecords: "Year records saved and downloaded:",
+    msgArchiveStored: "Saved archive in this browser:",
+    msgArchiveFull: "Downloaded backup (browser storage full, so no local archive copy was kept).",
+    sesSavedArchives: "Saved archives in this browser:",
+    sesNoArchives: "No archives saved in this browser yet.",
+    btnDownloadArchive: "Download",
+    sesClearTitle: "🧹 Delete Year Records & Start New Session",
+    sesClearSub: "Choose which records to clear. Teacher accounts are always kept so teachers can keep logging in.",
+    sesClrStudents: "Students", sesClrProgress: "Chapter Reading Logs", sesClrResults: "Exam Results",
+    sesClrLogs: "Access Logs", sesClrNotices: "Notices", sesClrChapters: "Learning Content / Chapters",
+    sesClrExams: "Exam Bank / Test Papers", sesClrQueries: "Support Queries",
+    btnStartNewSession: "Delete Selected & Start New Session",
+    msgConfirmNewSession: "PERMANENTLY delete the selected year records and start a new session?\nMake sure you saved a backup first.",
+    msgNothingSelected: "Select at least one record type to delete.",
+    msgNewSessionStarted: "New session started. Cleared:",
+    admQuizDelHint: "Admin can delete any exam result row permanently.",
+    msgConfirmDelResult: "Delete this exam result?",
+    btnDelResult: "Delete Result",
+    btnDelAllResults: "Delete All Results",
+    msgConfirmDelAllResults: "Delete ALL exam results for every student?",
+    msgDeletedResult: "Exam result deleted.",
+    msgDeletedAllResults: "All exam results deleted.",
     allSubjects: "All Subjects",
     msgNeedBaseUrl: "Enter your Published Content Base URL in Cloud Repo settings first.",
     subjectsTitle: "Subjects", subjectsSub: "Choose a subject to see its chapters, then pick Learn or Test.",
@@ -457,7 +495,45 @@ const I18N = {
     msgEnterTestTitle: "পরীক্ষাপত্রের শিরোনাম লিখুন।",
     msgNeedOptions: "এমসিকিউ প্রশ্নের জন্য অন্তত ২টি বিকল্প দিন।",
     msgTestSaved: "পরীক্ষাপত্র সংরক্ষিত:",
-    lblDate: "তারিখ", lblScore: "নম্বর", lblStatus: "অবস্থা",
+    lblDate: "তারিখ", lblScore: "নম্বর", lblStatus: "অবস্থা", lblAction: "কাজ",
+    // Session & Promotion (Admin)
+    admSessionTab: "সেশন ও প্রমোশন",
+    sesPromoteTitle: "🎓 শিক্ষার্থীদের পরবর্তী শ্রেণিতে প্রমোশন",
+    sesPromoteSub: "শিক্ষাবর্ষ শেষে এক ক্লিকে শিক্ষার্থীদের পরবর্তী শ্রেণিতে উন্নীত করুন। প্রয়োজনে আগে এই বছরের রেকর্ড সংরক্ষণ করুন।",
+    sesFromClass: "শ্রেণি থেকে", sesToClass: "শ্রেণিতে", sesSchool: "বিদ্যালয় (ঐচ্ছিক)", allSchools: "সব বিদ্যালয়",
+    sesPromoteBtn: "নির্বাচিত শ্রেণি প্রমোট করুন", sesPromoteAllBtn: "সব শিক্ষার্থী +১ শ্রেণি প্রমোট করুন",
+    sesPromotePreview: "এই গ্রুপের শিক্ষার্থী:",
+    sesPromotePreviewAll: "যে শিক্ষার্থীরা এক শ্রেণি উপরে যাবেন:",
+    sesNoStudentsToPromote: "এই নির্বাচনে কোনো শিক্ষার্থী নেই।",
+    msgConfirmPromote: "এই শিক্ষার্থীদের নতুন শ্রেণিতে প্রমোট করবেন?",
+    msgConfirmPromoteAll: "সব যোগ্য শিক্ষার্থীকে এক শ্রেণি উপরে প্রমোট করবেন (শ্রেণি ১–৯ → পরবর্তী)?",
+    msgPromoted: "প্রমোট করা হয়েছে:",
+    sesBackupTitle: "💾 চলতি বছরের রেকর্ড সংরক্ষণ",
+    sesBackupSub: "রেকর্ড মুছে ফেলার আগে শিক্ষার্থী, শিক্ষক, অধ্যায়, পরীক্ষা, পড়ার লগ, ফলাফল ও নোটিশের পূর্ণ কপি ডাউনলোড করুন।",
+    sesSessionLabel: "শিক্ষাবর্ষ / সেশনের নাম",
+    btnSaveYearRecords: "বছরের রেকর্ড সংরক্ষণ ও ডাউনলোড",
+    msgSavedYearRecords: "বছরের রেকর্ড সংরক্ষিত ও ডাউনলোড হয়েছে:",
+    msgArchiveStored: "এই ব্রাউজারে আর্কাইভ সংরক্ষিত:",
+    msgArchiveFull: "ব্যাকআপ ডাউনলোড হয়েছে (ব্রাউজার স্টোরেজ পূর্ণ, স্থানীয় কপি রাখা যায়নি)।",
+    sesSavedArchives: "এই ব্রাউজারে সংরক্ষিত আর্কাইভ:",
+    sesNoArchives: "এখনো কোনো আর্কাইভ সংরক্ষিত নেই।",
+    btnDownloadArchive: "ডাউনলোড",
+    sesClearTitle: "🧹 বছরের রেকর্ড মুছে নতুন সেশন শুরু",
+    sesClearSub: "কোন রেকর্ড মুছতে হবে বেছে নিন। শিক্ষক অ্যাকাউন্ট সবসময় রাখা হবে যাতে শিক্ষকরা লগইন করতে পারেন।",
+    sesClrStudents: "শিক্ষার্থী", sesClrProgress: "অধ্যায় পড়ার লগ", sesClrResults: "পরীক্ষার ফলাফল",
+    sesClrLogs: "অ্যাক্সেস লগ", sesClrNotices: "নোটিশ", sesClrChapters: "শিক্ষামূলক বিষয়বস্তু / অধ্যায়",
+    sesClrExams: "পরীক্ষাপত্র / প্রশ্নব্যাংক", sesClrQueries: "সহায়তা অনুরোধ",
+    btnStartNewSession: "নির্বাচিত মুছে নতুন সেশন শুরু",
+    msgConfirmNewSession: "নির্বাচিত বছরের রেকর্ড স্থায়ীভাবে মুছে নতুন সেশন শুরু করবেন?\nআগে ব্যাকআপ সংরক্ষণ করেছেন কি না নিশ্চিত হুন।",
+    msgNothingSelected: "মুছে ফেলার জন্য অন্তত একটি রেকর্ড বেছে নিন।",
+    msgNewSessionStarted: "নতুন সেশন শুরু হয়েছে। মুছে ফেলা হয়েছে:",
+    admQuizDelHint: "অ্যাডমিন যেকোনো পরীক্ষার ফলাফল স্থায়ীভাবে মুছে ফেলতে পারেন।",
+    msgConfirmDelResult: "এই পরীক্ষার ফলাফলটি মুছে ফেলবেন?",
+    btnDelResult: "ফল মুছুন",
+    btnDelAllResults: "সব ফলাফল মুছুন",
+    msgConfirmDelAllResults: "সব শিক্ষার্থীর পরীক্ষার সব ফলাফল মুছে ফেলবেন?",
+    msgDeletedResult: "পরীক্ষার ফলাফল মুছে ফেলা হয়েছে।",
+    msgDeletedAllResults: "সব পরীক্ষার ফলাফল মুছে ফেলা হয়েছে।",
     allSubjects: "সব বিষয়",
     msgNeedBaseUrl: "আগে ক্লাউড রেপো সেটিংসে প্রকাশিত কনটেন্ট বেস URL দিন।",
     subjectsTitle: "বিষয়সমূহ", subjectsSub: "অধ্যায় দেখতে একটি বিষয় বেছে নিন, তারপর পড়াশোনা বা পরীক্ষা নির্বাচন করুন।",
@@ -930,12 +1006,46 @@ function applyDemoMutation(p) {
       break;
     }
     case "deleteExam": d.exams = d.exams.filter(e => e.examId !== p.examId); break;
+    case "deleteAllQuizResults": d.quizResults = []; break;
+    case "deleteQuizResult": {
+      const rowNo = Number(p.rowNo || 0);
+      const subId = String(p.submissionId || "").trim();
+      d.quizResults = d.quizResults.filter(r => {
+        if (rowNo && Number(r.rowNo || 0) === rowNo) return false;
+        if (subId && String(r.breakdown || "").includes(subId)) return false;
+        return true;
+      });
+      break;
+    }
     case "deleteExamGroup": {
       const cls = normalizeClassKey(p.studentClass), subj = String(p.subject || "").toLowerCase(), ch = normalizeChapterNo(p.chapter);
       d.exams = d.exams.filter(e => !(normalizeClassKey(e.studentClass) === cls && String(e.subject || "").toLowerCase() === subj && normalizeChapterNo(e.chapter) === ch));
       break;
     }
     case "toggleExamActive": { const e = d.exams.find(x => x.examId === p.examId); if (e) e.active = p.active; break; }
+    case "promoteClass": {
+      const school = String(p.school || "ALL"), allNext = String(p.allClasses || "") === "Yes";
+      const to = normalizeClassKey(p.toClass || ""), from = normalizeClassKey(p.fromClass || "");
+      d.students.forEach(s => {
+        if (school !== "ALL" && !sameSchool(s.school, school)) return;
+        const cur = normalizeClassKey(s.studentClass);
+        const nxt = nextClassOf(cur);
+        if (allNext) { if (nxt) s.studentClass = nxt; }
+        else if ((from === "ALL" || cur === from) && to) s.studentClass = to;
+      });
+      break;
+    }
+    case "startNewSession": {
+      let keys = []; try { keys = JSON.parse(p.sheets || "[]"); } catch {}
+      if (keys.includes("students")) d.students = [];
+      if (keys.includes("progress")) d.chapterProgress = [];
+      if (keys.includes("quiz")) d.quizResults = [];
+      if (keys.includes("logs")) d.logs = [];
+      if (keys.includes("notices")) d.notices = [];
+      if (keys.includes("chapters")) d.chapters = [];
+      if (keys.includes("exams")) d.exams = [];
+      break;
+    }
     case "deleteStudent": d.students = d.students.filter(s => s.userId !== p.userId); break;
     case "deleteTeacher": d.teachers = d.teachers.filter(t => t.userId !== p.userId); break;
     case "sendContactQuery": d.logs.unshift({ timestamp: p.timestamp, role: p.role, userId: p.userId, name: p.name, studentClass: p.studentClass, school: p.school, cluster: "Contact", district: p.senderEmail }); break;
@@ -1052,7 +1162,7 @@ function switchTeacherDashTab(tab) {
   if (tab === "org") renderTeacherOrg();
 }
 function switchAdminTab(tab) {
-  ["org", "builder", "chapters", "exams", "progress", "quiz", "students", "teachers", "notices", "settings"].forEach(k => {
+  ["org", "builder", "chapters", "exams", "progress", "quiz", "students", "teachers", "session", "notices", "settings"].forEach(k => {
     const cap = k === "org" ? "Org" : k.charAt(0).toUpperCase() + k.slice(1);
     const v = document.getElementById(`adm${cap}View`), b = document.getElementById(`btnAdm${cap}Tab`);
     if (v) v.classList.toggle("hidden", k !== tab);
@@ -1060,6 +1170,7 @@ function switchAdminTab(tab) {
   });
   if (tab === "builder") renderAdminSubjectExplorer();
   if (tab === "org") renderAdminOrg();
+  if (tab === "session") renderAdminSession();
 }
 function updateCredentialButtons() {
   document.querySelectorAll("#tchStudentsView [data-i18n='btnShowCreds'], #admStudentsView [data-i18n='btnShowCreds'], #admTeachersView [data-i18n='btnShowCreds']").forEach(b => {
@@ -2436,6 +2547,151 @@ function renderAdminOrg() {
       </button>
     </div>${isLearn ? learnForm + learnBody : testForm + testBody}`;
 }
+/* ---------- Admin Session & Promotion ---------- */
+const YEAR_ARCHIVES_KEY = "sidhi_v41_year_archives";
+function loadYearArchives() {
+  try { const a = JSON.parse(localStorage.getItem(YEAR_ARCHIVES_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+function saveYearArchiveRecord(rec) {
+  try {
+    const list = loadYearArchives();
+    list.unshift(rec);
+    localStorage.setItem(YEAR_ARCHIVES_KEY, JSON.stringify(list.slice(0, 5)));
+    return true;
+  } catch { return false; }
+}
+function downloadJsonObject(obj, filename) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function getPromotionTargets() {
+  const from = (document.getElementById("sesFromClass") || {}).value || "Class 1";
+  const school = (document.getElementById("sesSchool") || {}).value || "ALL";
+  const to = (document.getElementById("sesToClass") || {}).value || "Class 2";
+  return { from, school, to };
+}
+function matchingPromoteStudents(from, school) {
+  return (db.students || []).filter(s =>
+    normalizeClassKey(s.studentClass) === normalizeClassKey(from) &&
+    (school === "ALL" || sameSchool(s.school, school))
+  );
+}
+function nextClassOf(cls) {
+  const m = String(cls || "").match(/^Class\s*(\d+)$/i);
+  return m && Number(m[1]) >= 1 && Number(m[1]) < 10 ? "Class " + (Number(m[1]) + 1) : "";
+}
+function renderAdminSession() {
+  if (!document.getElementById("admSessionView")) return;
+  const schoolSel = document.getElementById("sesSchool");
+  if (schoolSel) {
+    const cur = schoolSel.value || "ALL";
+    const schools = Array.from(new Set([
+      ...(db.students || []).map(s => String(s.school || "").trim()),
+      ...(db.teachers || []).map(x => String(x.school || "").trim())
+    ])).filter(Boolean).sort((a, b) => a.localeCompare(b));
+    schoolSel.innerHTML = `<option value="ALL">${esc(t("allSchools"))}</option>` + schools.map(s => `<option value="${escAttr(s)}">${esc(s)}</option>`).join("");
+    schoolSel.value = schools.includes(cur) ? cur : "ALL";
+  }
+  const fromSel = document.getElementById("sesFromClass"), toSel = document.getElementById("sesToClass");
+  if (fromSel && toSel) {
+    const next = nextClassOf(fromSel.value);
+    if (next) toSel.value = next;
+    const { school } = getPromotionTargets();
+    const matches = matchingPromoteStudents(fromSel.value, school);
+    const info = document.getElementById("sesPromoteInfo");
+    if (info) info.textContent = `${t("sesPromotePreview")} ${matches.length} · ${fromSel.value} → ${toSel.value}${school !== "ALL" ? " · " + school : ""}`;
+  }
+  const archEl = document.getElementById("sesArchiveList");
+  if (archEl) {
+    const archives = loadYearArchives();
+    archEl.innerHTML = archives.length ? archives.map((a, i) => `<div class="quick-item">
+      <span><strong>${esc(a.label || "-")}</strong> · ${esc(a.savedAt || "")} · ${(a.db && a.db.students || []).length} ${esc(t("statStudents"))} · ${(a.db && a.db.quizResults || []).length} ${esc(t("statExamResults"))}</span>
+      <button type="button" class="btn btn-outline btn-sm-exit" onclick="downloadYearArchive(${i})">${esc(t("btnDownloadArchive"))}</button>
+    </div>`).join("") : `<p class="subtitle">${esc(t("sesNoArchives"))}</p>`;
+  }
+}
+async function promoteStudents() {
+  const { from, school, to } = getPromotionTargets();
+  const matches = matchingPromoteStudents(from, school);
+  if (!matches.length) { showMsg("sesPromoteMsg", t("sesNoStudentsToPromote"), "error"); return; }
+  if (!confirmDelete(`${t("msgConfirmPromote")}\n${matches.length} ${t("statStudents")}: ${from} → ${to}${school !== "ALL" ? " · " + school : ""}`)) return;
+  const payload = { action: "promoteClass", fromClass: from, toClass: to, school };
+  matches.forEach(s => { s.studentClass = to; });
+  try {
+    await postApi(payload);
+    await syncAll();
+    renderAdminDash();
+    showMsg("sesPromoteMsg", `${t("msgPromoted")} ${matches.length} ${t("statStudents")} (${from} → ${to})`, "success");
+    toast(t("toastSaved"), "success");
+  } catch { showMsg("sesPromoteMsg", t("syncOffline"), "error"); }
+}
+async function promoteAllNext() {
+  const { school } = getPromotionTargets();
+  const matches = (db.students || []).filter(s =>
+    nextClassOf(s.studentClass) && (school === "ALL" || sameSchool(s.school, school))
+  );
+  if (!matches.length) { showMsg("sesPromoteMsg", t("sesNoStudentsToPromote"), "error"); return; }
+  if (!confirmDelete(`${t("msgConfirmPromoteAll")}\n${matches.length} ${t("statStudents")}${school !== "ALL" ? " · " + school : ""}`)) return;
+  const payload = { action: "promoteClass", allClasses: "Yes", school };
+  matches.forEach(s => { s.studentClass = nextClassOf(s.studentClass); });
+  try {
+    await postApi(payload);
+    await syncAll();
+    renderAdminDash();
+    showMsg("sesPromoteMsg", `${t("msgPromoted")} ${matches.length} ${t("statStudents")}`, "success");
+    toast(t("toastSaved"), "success");
+  } catch { showMsg("sesPromoteMsg", t("syncOffline"), "error"); }
+}
+function saveYearRecords() {
+  const raw = String((document.getElementById("sesYearLabel") || {}).value || "").trim();
+  const label = raw || `${new Date().getFullYear()}-${new Date().getFullYear() + 1}`;
+  const record = { label, savedAt: nowStr(), db };
+  const safe = label.replace(/[^A-Za-z0-9_-]+/g, "_");
+  downloadJsonObject(record, `SIDHI_Year_Records_${safe}.json`);
+  const stored = saveYearArchiveRecord(record);
+  showMsg("sesBackupMsg", `${t("msgSavedYearRecords")} ${label}${stored ? " · " + t("msgArchiveStored") + " " + label : " · " + t("msgArchiveFull")}`, "success");
+  renderAdminSession();
+}
+function downloadYearArchive(idx) {
+  const a = loadYearArchives()[idx];
+  if (!a) return;
+  const safe = String(a.label || "archive").replace(/[^A-Za-z0-9_-]+/g, "_");
+  downloadJsonObject(a, `SIDHI_Year_Records_${safe}.json`);
+}
+async function startNewSession() {
+  const map = [
+    ["sesClrStudents", "students", "students"],
+    ["sesClrProgress", "progress", "chapterProgress"],
+    ["sesClrResults", "quiz", "quizResults"],
+    ["sesClrLogs", "logs", "logs"],
+    ["sesClrNotices", "notices", "notices"],
+    ["sesClrChapters", "chapters", "chapters"],
+    ["sesClrExams", "exams", "exams"],
+    ["sesClrQueries", "queries", ""]
+  ];
+  const keys = [], labels = [];
+  map.forEach(([id, key, dbKey]) => {
+    const el = document.getElementById(id);
+    if (el && el.checked) {
+      keys.push(key);
+      labels.push(`${(document.querySelector(`label[for="${id}"]`) || {}).textContent || key}${dbKey ? " (" + ((db[dbKey] || []).length) + ")" : ""}`);
+    }
+  });
+  if (!keys.length) { showMsg("sesClearMsg", t("msgNothingSelected"), "error"); return; }
+  if (!confirmDelete(`${t("msgConfirmNewSession")}\n\n${labels.join("\n")}`)) return;
+  map.forEach(([id, , dbKey]) => { const el = document.getElementById(id); if (el && el.checked && dbKey) db[dbKey] = []; });
+  try {
+    await postApi({ action: "startNewSession", sheets: JSON.stringify(keys) });
+    await syncAll();
+    renderAdminDash();
+    showMsg("sesClearMsg", `${t("msgNewSessionStarted")} ${labels.join(", ")}`, "success");
+    toast(t("toastDeleted"), "success");
+  } catch { showMsg("sesClearMsg", t("syncOffline"), "error"); }
+}
 function renderAdminDash() {
   document.getElementById("admStatStu").textContent = db.students.length;
   document.getElementById("admStatCh").textContent = db.chapters.length;
@@ -2446,6 +2702,7 @@ function renderAdminDash() {
   refreshSubjectDropdowns();
   renderAdminSubjectExplorer();
   renderAdminOrg();
+  renderAdminSession();
 
   const chSort = (document.getElementById("admChSort") || {}).value || "chapter";
   const sortedChapters = chSort === "recent" ? db.chapters.slice() : db.chapters.slice().sort((a, b) => {
@@ -2487,7 +2744,8 @@ function renderAdminDash() {
     <tr><td>${i + 1}</td><td>${esc(p.timestamp)}</td><td class="mono">${esc(p.userId)}</td><td>${esc(p.name)}</td><td>${esc(p.studentClass)}</td><td>${esc(p.school)}</td><td>${esc(p.subject)}</td><td>${esc(p.chapterTitle)}</td><td>${statusBadge(p.status)}</td></tr>`).join("") : emptyRow(9, t("msgNoProgress"));
 
   document.getElementById("admQuizBody").innerHTML = db.quizResults.length ? db.quizResults.map((r, i) => `
-    <tr><td>${i + 1}</td><td>${esc(r.timestamp)}</td><td class="mono">${esc(r.userId)}</td><td>${esc(r.name)}</td><td>${esc(r.studentClass)}</td><td>${esc(r.school)}</td><td>${esc(r.subject)}</td><td>${fmtMath(r.quizTitle)}</td><td>${scoreBadge(r.score)}</td><td>${statusBadge(r.status)}</td></tr>`).join("") : emptyRow(10, t("msgNoQuiz"));
+    <tr><td>${i + 1}</td><td>${esc(r.timestamp)}</td><td class="mono">${esc(r.userId)}</td><td>${esc(r.name)}</td><td>${esc(r.studentClass)}</td><td>${esc(r.school)}</td><td>${esc(r.subject)}</td><td>${fmtMath(r.quizTitle)}</td><td>${scoreBadge(r.score)}</td><td>${statusBadge(r.status)}</td>
+    <td><button type="button" class="btn-del-sm" title="${esc(t("msgConfirmDelResult"))}" onclick="delQuizResult('${esc(r.rowNo || "")}','${jsAttr(r.userId || "")}')">${esc(t("btnDelResult"))}</button></td></tr>`).join("") : emptyRow(11, t("msgNoQuiz"));
 
   document.getElementById("admStuBody").innerHTML = db.students.length ? db.students.map((s, i) => `
     <tr><td>${i + 1}</td><td class="mono">${esc(s.userId)}</td><td>${credCell(s.password)}</td><td>${esc(s.name)}</td><td>${esc(s.studentClass)}</td><td>${esc(s.school)}</td><td>${esc(s.phone)}</td>
@@ -2700,6 +2958,45 @@ async function delEx(id) {
   db.exams = db.exams.filter(x => x.examId !== id);
   await postApi({ action: "deleteExam", examId: id });
   renderAdminDash(); toast(t("msgDeletedPaper"), "success");
+}
+async function delQuizResult(rowNo, userId) {
+  const row = (db.quizResults || []).find(r => Number(r.rowNo || 0) === Number(rowNo));
+  const label = row ? `${row.name || ""} (${row.userId || ""}) — ${row.quizTitle || ""} · ${row.score || ""}` : `${userId || ""}`;
+  if (!confirmDelete(`${t("msgConfirmDelResult")}\n${label}`)) return;
+  const subMatch = row ? String(row.breakdown || "").match(/\[ID:([^\]]+)\]/) : null;
+  const payload = {
+    action: "deleteQuizResult",
+    rowNo: Number(rowNo || 0),
+    userId: String(userId || (row && row.userId) || ""),
+    submissionId: subMatch ? subMatch[1] : ""
+  };
+  db.quizResults = db.quizResults.filter(r =>
+    !(Number(r.rowNo || 0) === Number(rowNo) && String(r.userId || "").trim().toUpperCase() === String(userId || "").trim().toUpperCase()) &&
+    !(subMatch && String(r.breakdown || "").includes(subMatch[1]))
+  );
+  renderAdminDash();
+  try {
+    await postApi(payload);
+    // Refresh row numbers because deleting a Sheet row shifts all rows below it.
+    await syncAll();
+    renderAdminDash();
+    toast(t("msgDeletedResult"), "success");
+  } catch (err) {
+    toast(t("syncOffline"), "warn");
+  }
+}
+async function delAllQuizResults() {
+  if (!confirmDelete(t("msgConfirmDelAllResults"))) return;
+  db.quizResults = [];
+  renderAdminDash();
+  try {
+    await postApi({ action: "deleteAllQuizResults" });
+    await syncAll();
+    renderAdminDash();
+    toast(t("msgDeletedAllResults"), "success");
+  } catch (err) {
+    toast(t("syncOffline"), "warn");
+  }
 }
 async function delSelectedSubject() {
   const cls = normalizeClassKey((document.getElementById("mgrClass") || {}).value || "Class 1");

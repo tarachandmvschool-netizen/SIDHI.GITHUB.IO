@@ -105,16 +105,41 @@ function doPost(e) {
     if (action === "promoteClass") {
       const school = String(p.school || "ALL");
       const fromClass = String(p.fromClass || "");
-      const toClass = String(p.toClass || "");
+      const toClass = normalizeClass(String(p.toClass || ""));
+      const allNext = String(p.allClasses || "") === "Yes";
+      if (!allNext && !toClass) return json({ status: "error", message: "Target class is required." });
       const sh = getSheet(SHEETS.students);
       const vals = sh.getDataRange().getValues();
+      let count = 0;
       for (let i = 1; i < vals.length; i++) {
-        const matchSchool = school === "ALL" || String(vals[i][4] || "") === school;
-        if (matchSchool && String(vals[i][3] || "") === fromClass) {
-          sh.getRange(i + 1, 4).setValue(toClass);
+        const matchSchool = school === "ALL" || normSchoolKey(school) === normSchoolKey(vals[i][4]);
+        const cur = normalizeClass(String(vals[i][3] || ""));
+        if (!matchSchool || !cur) continue;
+        let target = "";
+        if (allNext) {
+          const m = cur.match(/^Class\s*(\d+)$/i);
+          const next = m ? Number(m[1]) + 1 : 0;
+          if (next >= 1 && next <= 10) target = "Class " + next;
+        } else if (fromClass === "ALL" || normalizeClass(fromClass) === cur) {
+          target = toClass;
         }
+        if (target) { sh.getRange(i + 1, 4).setValue("'" + target); count++; }
       }
-      return json({ status: "promoted" });
+      return json({ status: "promoted", count });
+    }
+    if (action === "startNewSession") {
+      const allowed = {
+        students: SHEETS.students, logs: SHEETS.logs, notices: SHEETS.notices,
+        chapters: SHEETS.chapters, progress: SHEETS.progress, exams: SHEETS.exams,
+        quiz: SHEETS.quiz, queries: SHEETS.queries
+      };
+      let items = [];
+      try { items = JSON.parse(p.sheets || "[]"); } catch (e) { items = []; }
+      const cleared = [];
+      items.forEach(key => {
+        if (allowed[key]) { deleteWhere(allowed[key], () => true); cleared.push(key); }
+      });
+      return json({ status: "cleared", cleared });
     }
 
     // --- TEACHERS ---
@@ -313,6 +338,29 @@ function doPost(e) {
       return json({ status: "logged" });
     }
 
+    if (action === "deleteQuizResult") {
+      const rowNo = Number(p.rowNo || 0);
+      const sh = getSheet(SHEETS.quiz);
+      if (rowNo >= 2 && rowNo <= sh.getMaxRows()) {
+        const vals = sh.getRange(rowNo, 1, 1, 11).getValues()[0];
+        if (p.userId && String(vals[1] || "").trim().toUpperCase() !== String(p.userId || "").trim().toUpperCase()) {
+          return json({ status: "not_found", message: "Result row did not match the expected user." });
+        }
+        sh.deleteRow(rowNo);
+        return json({ status: "deleted" });
+      }
+      const subId = String(p.submissionId || "").trim();
+      if (subId) {
+        deleteWhere(SHEETS.quiz, r => String(r[10] || "").indexOf(subId) !== -1);
+        return json({ status: "deleted" });
+      }
+      return json({ status: "not_found", message: "Result row not found." });
+    }
+    if (action === "deleteAllQuizResults") {
+      deleteWhere(SHEETS.quiz, () => true);
+      return json({ status: "deleted" });
+    }
+
     // --- SECURE RECOVERY (Phone + 4-Digit Birth Year PIN) ---
     if (action === "recoverCredentials") {
       const role = String(p.role || "student").toLowerCase();
@@ -399,6 +447,10 @@ function doPost(e) {
 function normalizeClass(s) {
   const m = String(s || "").trim().match(/^class\s*[-]?\s*(\d+)$/i);
   return m ? "Class " + m[1] : String(s || "").trim();
+}
+function normSchoolKey(s) {
+  return String(s || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "")
+    .replace(/(mvschool|highschool|school)$/, "");
 }
 function normalizeChapterNo(ch) {
   let s = String(ch || "").trim().replace(/^(chapter|ch\.?|unit)\s*/i, "").replace(/^0+$/, "").trim();
@@ -529,7 +581,7 @@ function doGet() {
         studentClass: String(r[3]), school: String(r[4]),
         subject: String(r[5] || "-"), examId: String(r[6] || "-"),
         quizTitle: String(r[7]), score: String(r[8]), status: String(r[9]),
-        breakdown: String(r[10] || "")
+        breakdown: String(r[10] || ""), rowNo: i + 1
       });
     }
 

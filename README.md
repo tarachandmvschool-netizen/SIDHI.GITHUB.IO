@@ -46,6 +46,16 @@ A complete, responsive **Student + Teacher + Admin + Contact** learning portal i
 
 ---
 
+## v41.5 Addition — Session & Promotion (Admin)
+- **Admin → Session & Promotion** provides three end-of-year tools:
+  1. **Promote Students to Next Class** — promote a selected class (From → To, optional School filter) or promote **all** Class 1–9 students one class up in one click. Uses the `promoteClass` backend action with normalised class/school matching.
+  2. **Save Current Year Records** — enter an Academic Year label and download a complete JSON backup of all sheets; also keeps up to 5 best-effort archive copies in this browser for re-download.
+  3. **Delete Year Records & Start New Session** — choose exactly which records to clear (Students, Reading Logs, Exam Results, Access Logs, Notices, Learning Content, Exam Bank, Support Queries) with confirmed counts. Teacher accounts are never deleted, so teachers keep logging in. Uses `startNewSession` backend action.
+
+## v41.4 Addition — Admin Can Delete Exam Results
+- **Admin → Exam Results** now has a **Delete Result** button on every row and a **Delete All Results** button. Deletion uses the exact Sheet row number (`rowNo` returned by `getAll`) with a User ID safety check, plus `[ID:...]` submission-ID fallback. Row numbers are refreshed after each delete so subsequent deletions always target the correct row.
+- Requires redeploying `google-apps-script.gs` for live Sheet deletion (`deleteQuizResult`, `deleteAllQuizResults`). Demo mode works immediately.
+
 ## v41.3 Additions — Systematic Admin & Teacher Hierarchy
 - **Admin → Class → Subject Manager** (first tab): a clean step-by-step workflow instead of all tables at once.
   1. **Classes:** add a new class or delete a class (with all its subjects, learning content and test papers). Click a class to open it.

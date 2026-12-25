@@ -1254,6 +1254,32 @@ function studentLogout() {
 function baseChapterTitle(title) {
   return String(title || "").replace(/\s*[—–-]\s*Module\s*\d+\s*$/i, "").trim();
 }
+
+const CLASS_GOOGLE_SITES = {
+  "Class 1": "https://sites.google.com/view/shikhasahay/class-1",
+  "Class 2": "https://sites.google.com/view/shikhasahay/class-2",
+  "Class 3": "https://sites.google.com/view/shikhasahay/class-3",
+  "Class 4": "https://sites.google.com/view/shikhasahay/class-4",
+  "Class 5": "https://sites.google.com/view/shikhasahay/class-5",
+  "Class 6": "https://sites.google.com/view/tarachandclass6/home",
+  "Class 7": "https://sites.google.com/view/tarachandclass7/home",
+  "Class 8": "https://sites.google.com/view/tarachandclass8/home",
+  "Class 9": "https://sites.google.com/view/shikhasahay/class-9",
+  "Class 10": "https://sites.google.com/view/shikhasahay/class-10"
+};
+
+function getStudentGoogleSiteUrl() {
+  if (!currentStudent) return "https://sites.google.com/view/shikhasahay/home";
+  const raw = String(currentStudent.studentClass || "").trim();
+  const key = /^class\s*\d+$/i.test(raw) ? "Class " + raw.replace(/\D+/g, "") : raw;
+  return CLASS_GOOGLE_SITES[key] || "https://sites.google.com/view/shikhasahay/home";
+}
+
+function openStudentExtraLearn() {
+  const url = getStudentGoogleSiteUrl();
+  window.open(url, "_blank", "noopener");
+}
+
 function openStudentLearn() {
   stuNav.view = "subjects";
   stuNav.subject = "";

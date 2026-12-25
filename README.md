@@ -93,3 +93,9 @@ A complete, responsive **Student + Teacher + Admin + Contact** learning portal i
 - `postApi` intentionally uses `mode: "no-cors"` with form-encoded POST because that is what Google Apps Script web apps accept cross-origin; the exact response cannot be read, so v41 verifies important writes via a follow-up `getAll` and queues failures for retry.
 - Cloud Repo upload requires an access token with Contents: read/write permission for the target repository and a Published Content Base URL (your own hosting domain). No hosting-provider branding or default address is shown anywhere in the portal.
 - **Contact mail delivery:** queries are always logged to the `SupportQueries` sheet and emailed to the configured support desk address (set in `google-apps-script.gs` as `SUPPORT_EMAIL`, overridable via the `SUPPORT_EMAIL` Script Property, and in **Admin → Settings → Support Desk Email**). The address is never displayed on Student, Teacher or Contact screens. After changing the `.gs` file, **redeploy** the Apps Script (`Deploy → Manage deployments → Edit → New version`) and authorize the `MailApp` scope once as the script owner.
+
+
+## v41 Extra Learn Google Sites Tab
+- Added **Extra Learn** tab in the Student Dashboard that opens each student's class-specific Google Site in a new tab.
+
+- Updated Google Sites links for Class 6 (`tarachandclass6`), Class 7 (`tarachandclass7`), and Class 8 (`tarachandclass8`).
